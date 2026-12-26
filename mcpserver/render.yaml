@@ -1,5 +1,5 @@
 # ==============================================================================
-# Horizon MCP Server — Render Infrastructure as Code (render.yaml Blueprint)
+# Horizon MCP Server — Render Infrastructure as Code (render.yaml Blueprint). The website does not run here.
 # ==============================================================================
 services:
   - type: web

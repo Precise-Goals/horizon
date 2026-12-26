@@ -50,7 +50,6 @@ const ROUTES = [
   ['GET', '/api/v1/urgency/{node_id}', 'How urgent a failure of one service is'],
   ['POST', '/api/v1/chaos', 'Fail or heal a simulated service'],
   ['POST', '/api/v1/topology/custom-pipeline', 'Load your own dependency map'],
-  ['POST', '/api/v1/ai/chat', 'Ask the AI model. 20 requests a minute per client'],
   ['POST', '/api/v1/incidents/webhook', 'Send in an alert. Needs the X-Horizon-Webhook-Secret header'],
 ];
 

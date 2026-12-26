@@ -92,8 +92,16 @@ This document tracks major architectural decisions for the Horizon platform.
 
 ## ADR-012: One Python Backend
 
-*   **Status:** Accepted, 27 December 2026.
+*   **Status:** Accepted, 27 December 2026. Hosting changed by ADR-013.
 *   **Context:** The repository had a Python server and a separate Vercel API that the website never called.
 *   **Decision:** Keep the Python server only. Vercel forwards `/api` to it.
 *   **Consequences:** One place for keys, limits and state.
 *   **Alternatives Considered:** Moving everything to TypeScript (weaker support for AI and search).
+
+## ADR-013: Website Backend on Vercel, MCP Server on Render
+
+*   **Status:** Accepted, 27 December 2026. Changes the hosting in ADR-012.
+*   **Context:** Render's free plan sleeps when idle, so the website's AI and pipeline could take a long time to answer.
+*   **Decision:** Keep one Python code base. Vercel runs `app/web.py` as a function for the website. Render runs `app/main.py` for MCP clients and alerts only.
+*   **Consequences:** The website no longer waits for Render. Functions share no disk, so runs and approvals need a Redis database.
+*   **Alternatives Considered:** Rewriting the pipeline in TypeScript (a second copy to keep in step), a paid always-on server.

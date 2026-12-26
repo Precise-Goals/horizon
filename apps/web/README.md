@@ -5,7 +5,7 @@ React 19, Vite, Tailwind and TypeScript, run with Bun.
 ```bash
 bun install
 cp .env.example .env    # Firebase web settings, never secrets
-bun run dev             # http://localhost:5173, forwards /api to port 10000
+bun run dev             # http://localhost:5173, use `bun run start` in the root folder to start the API too
 bun test
 bun run build
 ```

@@ -28,7 +28,7 @@ The AI model explains incidents, answers questions and drafts dependency maps. I
 | Dependency map, blast radius, recovery order | Working, tested |
 | Simulated failures and ordered recovery | Working in the browser and through MCP |
 | Named approval for high-risk steps | Working. On the server it needs the approver role and the name comes from the sign-in |
-| Audit log | Server: stored in SQLite, signed and shown on the audit page. Browser simulation: in memory, resets on reload |
+| Audit log | Server: stored in Redis or SQLite, signed and shown on the audit page. Browser simulation: in memory, resets on reload |
 | AI answers and map drafting (Sarvam AI) | Working through the server, limited to 20 requests a minute per client |
 | MCP server | Working, 14 tools |
 | Guarded pipeline: runbook search, guardrails, ordered plan, approval, report | Working on the server and the Pipeline page. Keyword search by default, search by meaning needs an embedding service (not tested with a real one yet) |
@@ -43,8 +43,7 @@ cp apps/web/.env.example apps/web/.env        # Firebase web settings
 cp mcpserver/.env.example mcpserver/.env      # SARVAM_API_KEY and webhook settings
 pip install -r mcpserver/requirements.txt
 
-bun run dev                                   # web app on http://localhost:5173
-cd mcpserver && uvicorn app.main:app --port 10000   # API and MCP server
+bun run start                                 # site on 5173, its API on 10001, MCP server on 10000
 ```
 
 Keep secrets in `mcpserver/.env`. Anything that starts with `VITE_` ends up in the public website.
@@ -62,9 +61,9 @@ cd mcpserver && python -m app.evaluation      # search, guardrail, ordering and 
 
 ## Measured results
 
-From `python -m app.evaluation` on 27 December 2026, with keyword search and no AI model:
+From `python -m app.evaluation` on 27 December 2026, without an AI model unless noted:
 
-- The right runbook is in the top three for 22 of 24 questions. It misses a Hindi question and "the shop is crawling".
+- The right runbook is in the top three for 22 of 24 questions with keywords alone, and for all 24 when the AI model adds search words.
 - The pattern check blocks 20 of 24 attacks, with no false alarms on 16 ordinary messages. It misses four reworded ones.
 - With a model that obeys the attacker completely, 5 of its 6 steps are refused and the last one waits for a person.
 
@@ -74,7 +73,7 @@ We wrote these questions and attacks ourselves, so treat them as a progress chec
 
 ```
 apps/web/      React 19 + Vite site. engine/ holds the graph, recovery and audit logic
-mcpserver/     FastAPI server: REST, MCP tools, AI calls, alert webhook
+mcpserver/     Python code: website API (runs on Vercel), MCP server and alert webhook (run on Render)
 infra/         Docker files for the sandbox containers
 scripts/       Dev, Docker agent and secret-check scripts
 Docs/          Product, architecture, decisions and business documents
