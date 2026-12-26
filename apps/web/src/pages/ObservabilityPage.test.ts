@@ -123,7 +123,8 @@ describe('Observability & Real-time Telemetry Pipeline Suite', () => {
     const fetchSpy = spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
         JSON.stringify({
-          choices: [{ message: { content: 'Primary database connection pool depleted. Trigger replica promotion.' } }],
+          content: 'Primary database connection pool depleted. Trigger replica promotion.',
+          model: 'sarvam-105b',
         }),
         { status: 200 }
       )
@@ -139,7 +140,10 @@ describe('Observability & Real-time Telemetry Pipeline Suite', () => {
       expect(diagnosis.playbook).toBeDefined();
       expect(diagnosis.explanation).toBeDefined();
       expect(diagnosis.source).toBe('sarvam-ai-cloud');
-      expect(diagnosis.model).toBeDefined();
+      expect(diagnosis.model).toBe('sarvam-105b');
+      const [url, init] = fetchSpy.mock.calls[0];
+      expect(String(url)).toEndWith('/ai/chat');
+      expect(JSON.stringify(init?.headers)).not.toContain('subscription-key');
       expect(diagnosis.rawOutput).toBeDefined();
       expect(diagnosis.latencyMs).toBeGreaterThanOrEqual(0);
 

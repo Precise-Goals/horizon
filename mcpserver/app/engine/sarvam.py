@@ -37,7 +37,8 @@ class SarvamAiEngine:
                     data = res.json()
                     choices = data.get("choices", [])
                     if choices and "message" in choices[0]:
-                        return choices[0]["message"].get("content", "").strip()
+                        msg = choices[0]["message"]
+                        return (msg.get("content") or msg.get("reasoning_content") or "").strip()
                 else:
                     logger.warning(f"Sarvam API responded with status {res.status_code}")
         except Exception as e:

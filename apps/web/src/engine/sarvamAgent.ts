@@ -1,7 +1,6 @@
 /**
  * Sarvam AI SRE Copilot & Multi-Agent Orchestrator
- * Connects directly to Sarvam AI completions API using configured model.
- * Zero hardcoded keys or URLs; strictly loaded via validated env.ts.
+ * Calls the Horizon server's AI route. The provider key never reaches the browser.
  */
 import type { SystemNode } from '@/types';
 import { env } from '../env';
@@ -28,17 +27,13 @@ export interface DetailedAiDiagnosis {
   checksum?: string;
 }
 
-export class SarvamAgentService {
-  private apiKey: string;
-  private endpoint: string;
-  private model: string;
+interface ChatMessage {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}
 
-  constructor() {
-    this.apiKey = env.VITE_SARVAM_API_KEY;
-    this.endpoint = `${env.VITE_SARVAM_BASE_URL.replace(/\/$/, '')}/v1/chat/completions`;
-    const cfg = env.VITE_SARVAM_MODEL;
-    this.model = (!cfg || cfg === 'sarvam-105b') ? 'sarvam-105b-conversations' : cfg;
-  }
+export class SarvamAgentService {
+  private readonly endpoint = `${env.VITE_API_BASE.replace(/\/$/, '')}/ai/chat`;
 
   /**
    * Checks whether the user prompt strictly relates to AIOps, workflows,
@@ -166,57 +161,25 @@ export class SarvamAgentService {
     return cleaned;
   }
 
-  public async chat(messages: { role: 'system' | 'user' | 'assistant'; content: string }[]): Promise<string> {
-    if (!this.apiKey || this.apiKey === 'test-sarvam-key' || this.apiKey.startsWith('test-')) {
-      return '';
+  /** Sends messages to the Horizon server, which holds the provider key. Never throws. */
+  private async complete(messages: ChatMessage[]): Promise<{ content: string; model: string; httpStatus?: number }> {
+    try {
+      const res = await fetch(this.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages }),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) return { content: '', model: '', httpStatus: res.status };
+      const data = (await res.json()) as { content?: string; model?: string };
+      return { content: data.content?.trim() ?? '', model: data.model ?? '', httpStatus: res.status };
+    } catch {
+      return { content: '', model: '' }; // callers fall back to local heuristics
     }
+  }
 
-    const modelsToTry = [
-      this.model,
-      this.model === 'sarvam-105b-conversations' ? 'sarvam-105b' : 'sarvam-105b-conversations',
-    ];
-
-    for (const modelName of modelsToTry) {
-      try {
-        const res = await fetch(this.endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'api-subscription-key': this.apiKey,
-          },
-          body: JSON.stringify({
-            model: modelName,
-            messages,
-            temperature: 0.3,
-            max_tokens: 1024,
-          }),
-          signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
-        });
-
-        if (!res.ok) {
-          throw new Error(`Sarvam API returned HTTP ${res.status}: ${res.statusText}`);
-        }
-
-        const data = (await res.json()) as {
-          choices?: {
-            message?: {
-              content?: string | null;
-              reasoning_content?: string | null;
-            };
-          }[];
-        };
-
-        const choice = data.choices?.[0]?.message;
-        const rawContent = choice?.content?.trim() || choice?.reasoning_content?.trim() || '';
-        if (rawContent) {
-          return rawContent;
-        }
-      } catch (err: unknown) {
-        console.warn(`[SarvamAgent] Notice for model ${modelName}:`, err);
-      }
-    }
-
-    return '';
+  public async chat(messages: ChatMessage[]): Promise<string> {
+    return (await this.complete(messages)).content;
   }
 
   /**
@@ -286,54 +249,14 @@ Total cluster topology: ${allNodes.map((n) => n.id).join(', ')}
 
 Explain the primary root cause and state whether high-risk human approval is required for recovery. Keep under 120 words.`;
 
-    let rawResponse = '';
-    let source: 'sarvam-ai-cloud' | 'sre-heuristic-guardrail' = 'sre-heuristic-guardrail';
-    let httpStatus: number | undefined;
-
-    if (this.apiKey) {
-      try {
-        const res = await fetch(this.endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'api-subscription-key': this.apiKey,
-          },
-          body: JSON.stringify({
-            model: this.model,
-            messages: [
-              {
-                role: 'system',
-                content: 'You are the Horizon Autonomous Recovery Copilot, an expert AI SRE specializing in topological dependency orchestration.',
-              },
-              { role: 'user', content: prompt },
-            ],
-            temperature: 0.3,
-            max_tokens: 512,
-          }),
-          signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
-        });
-
-        httpStatus = res.status;
-        if (res.ok) {
-          const data = (await res.json()) as {
-            choices?: {
-              message?: {
-                content?: string | null;
-                reasoning_content?: string | null;
-              };
-            }[];
-          };
-          const choice = data.choices?.[0]?.message;
-          const content = choice?.content?.trim() || choice?.reasoning_content?.trim();
-          if (content) {
-            rawResponse = content;
-            source = 'sarvam-ai-cloud';
-          }
-        }
-      } catch {
-        // Gracefully fall back to local SRE heuristics
-      }
-    }
+    const { content: rawResponse, model, httpStatus } = await this.complete([
+      {
+        role: 'system',
+        content: 'You are the Horizon Autonomous Recovery Copilot, an expert AI SRE specializing in topological dependency orchestration.',
+      },
+      { role: 'user', content: prompt },
+    ]);
+    const source = rawResponse ? 'sarvam-ai-cloud' : 'sre-heuristic-guardrail';
 
     const latencyMs = Date.now() - startTime;
     const hasDb = downNodes.some((n) => n.type === 'database');
@@ -348,7 +271,7 @@ Explain the primary root cause and state whether high-risk human approval is req
       playbook,
       explanation,
       source,
-      model: this.model,
+      model: model || 'local heuristics',
       promptSent: prompt,
       rawOutput: explanation,
       latencyMs,

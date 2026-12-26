@@ -23,11 +23,6 @@ const clientEnvSchema = z.object({
   VITE_OPERATOR_PRIVATE_KEY: z.string().optional(),
   VITE_MIN_BALANCE: z.coerce.number().positive().default(0.1),
 
-  // Sarvam AI Intelligent Copilot
-  VITE_SARVAM_API_KEY: z.string().min(1, 'VITE_SARVAM_API_KEY is required'),
-  VITE_SARVAM_BASE_URL: z.string().url().default('https://api.sarvam.ai'),
-  VITE_SARVAM_MODEL: z.string().default('sarvam-105b-conversations'),
-
   // Application Settings
   VITE_API_BASE: z.string().default('/api/v1'),
   VITE_DEMO_MODE: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
@@ -57,7 +52,6 @@ const parseEnv = () => {
     VITE_MST_TESTNET_RPC: 'https://testnet-rpc.mstscan.com',
     VITE_MST_CHAIN_ID: '91562037',
     VITE_AUTHORIZED_WALLETS: '0x71C8360216b7e0dfBE7A9cDE7eBaeA2b53b8110b',
-    VITE_SARVAM_API_KEY: 'test-sarvam-key',
   };
 
   const raw = {
