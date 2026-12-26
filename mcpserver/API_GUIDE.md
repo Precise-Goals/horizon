@@ -70,7 +70,7 @@ Edit `%APPDATA%\Claude\claude_desktop_config.json` (Windows) or `~/Library/Appli
       "command": "D:\\Workspace\\Projects\\veltrix\\mcpserver\\.venv\\Scripts\\python.exe",
       "args": ["-m", "app.main", "--stdio"],
       "env": {
-        "SARVAM_API_KEY": "sk_mhp6zj2k_CZWnzOpKIR4wrCdCDUwa6hJY",
+        "SARVAM_API_KEY": "your_sarvam_api_key",
         "MST_CHAIN_ID": "91562037"
       }
     }

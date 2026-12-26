@@ -75,7 +75,7 @@ Under the **Environment Variables** section, add:
 ```env
 PYTHON_VERSION=3.11.9
 ENVIRONMENT=production
-SARVAM_API_KEY=sk_mhp6zj2k_CZWnzOpKIR4wrCdCDUwa6hJY
+SARVAM_API_KEY=your_sarvam_api_key
 SARVAM_BASE_URL=https://api.sarvam.ai
 SARVAM_MODEL=sarvam-105b
 MST_TESTNET_RPC=https://testnetrpc.mstblockchain.com

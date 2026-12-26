@@ -31,7 +31,7 @@ class Settings(BaseModel):
     SARVAM_API_KEY: str = Field(
         default_factory=lambda: os.getenv(
             "SARVAM_API_KEY",
-            os.getenv("VITE_SARVAM_API_KEY", "sk_mhp6zj2k_CZWnzOpKIR4wrCdCDUwa6hJY")
+            os.getenv("VITE_SARVAM_API_KEY", "")
         )
     )
     SARVAM_BASE_URL: str = Field(

@@ -18,6 +18,8 @@ class SarvamAiEngine:
 
     async def _call_sarvam_chat(self, messages: List[Dict[str, str]]) -> Optional[str]:
         """Async call to Sarvam AI completions endpoint."""
+        if not self.api_key:
+            return None
         try:
             async with httpx.AsyncClient(timeout=15.0) as client:
                 res = await client.post(
@@ -37,7 +39,7 @@ class SarvamAiEngine:
                     if choices and "message" in choices[0]:
                         return choices[0]["message"].get("content", "").strip()
                 else:
-                    logger.warning(f"Sarvam API responded with status {res.status_code}: {res.text}")
+                    logger.warning(f"Sarvam API responded with status {res.status_code}")
         except Exception as e:
             logger.warning(f"Sarvam AI API connection notice (using SRE heuristics): {e}")
         return None
