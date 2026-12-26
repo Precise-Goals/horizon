@@ -1,4 +1,5 @@
 import asyncio
+import hmac
 import json
 import logging
 import os
@@ -475,6 +476,12 @@ async def inbound_incident_webhook(request: Request):
     Ingests firing alerts, detects affected topology nodes, and automatically triggers
     the Kahn DAG autonomous recovery pipeline.
     """
+    if not settings.INCIDENT_WEBHOOK_SECRET:
+        raise HTTPException(status_code=503, detail="Incident webhook is off. Set INCIDENT_WEBHOOK_SECRET on the server.")
+    sent = request.headers.get("x-horizon-webhook-secret", "")
+    if not hmac.compare_digest(sent.encode(), settings.INCIDENT_WEBHOOK_SECRET.encode()):
+        raise HTTPException(status_code=401, detail="Missing or wrong webhook secret.")
+
     try:
         body = await request.json()
     except Exception:
@@ -488,7 +495,6 @@ async def inbound_incident_webhook(request: Request):
     source = "alertmanager"
     reason = "Alertmanager firing notification"
     strategy = "automatic"
-    auto_approve = True
 
     if isinstance(body, dict):
         if body.get("target_node_id"):
@@ -498,9 +504,6 @@ async def inbound_incident_webhook(request: Request):
 
         if body.get("strategy"):
             strategy = body["strategy"]
-
-        if "auto_approve_low_risk" in body:
-            auto_approve = bool(body["auto_approve_low_risk"])
 
         # Check Prometheus Alertmanager structure
         if "alerts" in body and isinstance(body["alerts"], list) and len(body["alerts"]) > 0:
@@ -566,7 +569,7 @@ async def inbound_incident_webhook(request: Request):
     # Trigger Kahn DAG autonomous recovery pipeline
     recovery_result = topology_engine.trigger_recovery(
         target_node_id=target_node_id,
-        auto_approve_low_risk=auto_approve,
+        auto_approve_low_risk=True,
         strategy=strategy,
     )
 

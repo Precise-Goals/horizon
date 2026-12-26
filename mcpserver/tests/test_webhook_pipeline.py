@@ -184,3 +184,22 @@ async def test_webhook_invalid_json_payload_error(async_client: AsyncClient):
     assert res.status_code == 400
     data = res.json()
     assert "Invalid JSON payload" in data["detail"]
+
+
+@pytest.mark.asyncio
+async def test_webhook_rejects_missing_or_wrong_secret(async_client: AsyncClient):
+    """A caller without the shared secret cannot start a recovery."""
+    for secret in ("", "wrong"):
+        res = await async_client.post(
+            "/api/v1/incidents/webhook", json={"node_id": "db-primary"}, headers={"X-Horizon-Webhook-Secret": secret}
+        )
+        assert res.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_webhook_is_off_without_a_configured_secret(async_client: AsyncClient, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "INCIDENT_WEBHOOK_SECRET", "")
+    res = await async_client.post("/api/v1/incidents/webhook", json={"node_id": "db-primary"})
+    assert res.status_code == 503

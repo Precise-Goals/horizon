@@ -29,6 +29,11 @@ class Settings(BaseModel):
         "CORS_ORIGINS", "https://horizon-aiops.vercel.app,http://localhost:5173,http://localhost:4173"
     ))
 
+    # Shared secret that alert sources must send in the X-Horizon-Webhook-Secret header
+    INCIDENT_WEBHOOK_SECRET: str = Field(default_factory=lambda: os.getenv("INCIDENT_WEBHOOK_SECRET", ""))
+    # The only address incident alerts are ever sent to
+    ALERT_WEBHOOK_URL: str = Field(default_factory=lambda: os.getenv("ALERT_WEBHOOK_URL", ""))
+
     # Sarvam AI
     SARVAM_API_KEY: str = Field(
         default_factory=lambda: os.getenv(

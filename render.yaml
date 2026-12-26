@@ -25,6 +25,8 @@ services:
         value: "91562037"
       - key: ENVIRONMENT
         value: "production"
+      - key: INCIDENT_WEBHOOK_SECRET
+        generateValue: true
       - key: CORS_ORIGINS
         value: "https://horizon-aiops.vercel.app"
     healthCheckPath: /health
