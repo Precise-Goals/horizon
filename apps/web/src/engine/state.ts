@@ -4,8 +4,8 @@
  */
 import type { SystemNode, AuditLogEntry } from '@/types';
 import { DependencyGraph } from './dependencyGraph';
-import { mstBlockchain, MST_CONFIG } from './mstBlockchain';
-import { autoLoggingRateLimiter } from './nftMetadata';
+import { GENESIS_HASH, hashAuditEntry } from '../lib/auditChain';
+import { autoLoggingRateLimiter } from './logRateLimiter';
 
 export interface RecoveryJobStep {
   id: number;
@@ -24,7 +24,7 @@ export interface RecoveryJobState {
   targetNodeName: string;
   status: 'PENDING' | 'RUNNING' | 'PAUSED_APPROVAL' | 'COMPLETED' | 'FAILED';
   currentStepIndex: number;
-  approvalSignature?: string;
+  approvedBy?: string;
   blastRadius: string[];
   detectedAt: number;
   resolvedAt?: number;
@@ -38,6 +38,7 @@ class ClusterStateManager {
   private auditLogs: AuditLogEntry[] = [];
   private activeJob: RecoveryJobState | null = null;
   private listeners: Set<() => void> = new Set();
+  private lastHash: Promise<string> = Promise.resolve(GENESIS_HASH);
   private autoRemediate: boolean = true;
 
   constructor() {
@@ -77,15 +78,23 @@ class ClusterStateManager {
         details: 'All 7 nodes reporting 200 OK across cluster.',
         severity: 'info',
       },
-      {
-        id: '2',
-        timestamp: new Date(Date.now() - 1800000).toISOString(),
-        actor: 'HUMAN (Commander)',
-        action: 'MST Testnet Validator Ping',
-        details: 'Verified MST Testnet RPC connection (Chain ID 91562037).',
-        severity: 'info',
-      },
     ];
+    this.lastHash = Promise.resolve(GENESIS_HASH);
+    this.auditLogs.forEach((entry) => this.link(entry));
+  }
+
+  /** Adds the hash link in order. Hashing is async, so records are chained through one promise. */
+  private link(entry: AuditLogEntry): void {
+    this.lastHash = this.lastHash.then(async (prev) => {
+      entry.prevHash = prev;
+      entry.hash = await hashAuditEntry(entry, prev);
+      return entry.hash;
+    });
+  }
+
+  /** Resolves once every record written so far has its hash. */
+  public async auditSettled(): Promise<void> {
+    await this.lastHash;
   }
 
   public subscribe(listener: () => void): () => void {
@@ -160,6 +169,7 @@ class ClusterStateManager {
       },
     };
     this.auditLogs.unshift(enrichedEntry);
+    this.link(enrichedEntry);
     if (this.auditLogs.length > 200) this.auditLogs.pop();
     this.notify();
   }
@@ -196,14 +206,14 @@ class ClusterStateManager {
     const requiresHighRiskApproval = target.type === 'database' || blast.severity === 'critical';
     steps.push({
       id: stepId++,
-      title: 'Human Commander Approval Gate',
-      service: 'Horizon Cryptographic Orchestrator',
+      title: 'Human approval gate',
+      service: 'Horizon approval policy',
       action: requiresHighRiskApproval
-        ? `Cryptographic authorization for ${target.name} state failover (EIP-712)`
+        ? `A person must approve the ${target.name} failover`
         : `Service mutation verification for ${target.name}`,
       isHighRisk: true,
       status: 'waiting_approval',
-      log: '[00:02.0] Execution paused at gate: Awaiting BridgeKey EIP-712 cryptographic signature.',
+      log: 'Paused. Nothing changes until a named person approves.',
       tier: 0,
     });
 
@@ -266,12 +276,12 @@ class ClusterStateManager {
     // Final Verification Step
     steps.push({
       id: stepId++,
-      title: 'Cryptographic Audit & Merkle Proof Anchoring',
-      service: 'MST Testnet Validator (Chain 91562037)',
-      action: 'Anchor recovery transaction hash and Merkle root on-chain',
+      title: 'Write the recovery record',
+      service: 'Audit log',
+      action: 'Add the result to the hash-linked audit log',
       isHighRisk: false,
       status: 'pending',
-      log: 'Post-recovery verification and immutable ledger anchoring.',
+      log: 'Checks passed. Writing the recovery record.',
       tier: 4,
     });
 
@@ -298,28 +308,22 @@ class ClusterStateManager {
     this.notify();
   }
 
-  public async approveGate(commanderAddress?: string): Promise<void> {
-    if (!this.activeJob) return;
+  /** Approves the waiting job in the name of a signed-in person. Returns false when nothing was approved. */
+  public approveGate(approver: string): boolean {
+    const name = approver.trim();
+    if (!name || this.activeJob?.status !== 'PAUSED_APPROVAL') return false;
 
-    const address = commanderAddress || MST_CONFIG.operatorAddress;
-    const sigResult = await mstBlockchain.signApprovalGate({
-      incidentId: this.activeJob.id,
-      stepTitle: 'Human Commander Approval Gate',
-      targetService: this.activeJob.targetNodeId,
-      commanderAddress: address,
-    });
-
-    this.activeJob.approvalSignature = sigResult.signature;
+    this.activeJob.approvedBy = name;
     this.activeJob.steps[1].status = 'completed';
-    this.activeJob.steps[1].log = `[00:03.1] Cryptographically signed on MST Testnet (TxHash: ${sigResult.hash.slice(0, 10)}...). Resuming execution.`;
+    this.activeJob.steps[1].log = `Approved by ${name}. Continuing.`;
     this.activeJob.status = 'RUNNING';
 
     this.addAuditLog({
       id: Math.random().toString(36).substring(2, 9),
       timestamp: new Date().toISOString(),
-      actor: `COMMANDER (${address.slice(0, 8)}...)`,
-      action: `EIP-712 Gate Approved: ${this.activeJob.targetNodeName}`,
-      details: `Cryptographic approval verified on MST Testnet (TxHash: ${sigResult.hash}).`,
+      actor: name,
+      action: `Recovery approved: ${this.activeJob.targetNodeName}`,
+      details: `Approved ${this.activeJob.steps.length} steps for incident ${this.activeJob.id}.`,
       severity: 'info',
     });
 
@@ -355,6 +359,7 @@ class ClusterStateManager {
 
     setTimeout(advanceNext, 600);
     this.notify();
+    return true;
   }
 
   public resetRecovery(): void {

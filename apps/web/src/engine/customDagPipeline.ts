@@ -80,7 +80,7 @@ metadata:
 spec:
   governanceGate:
     required: true
-    standard: EIP-712
+    standard: human-approval
     chainId: 91562037
     contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
@@ -198,7 +198,7 @@ metadata:
 spec:
   governanceGate:
     required: true
-    standard: EIP-712
+    standard: human-approval
     chainId: 91562037
     contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
@@ -295,7 +295,7 @@ metadata:
 spec:
   governanceGate:
     required: true
-    standard: EIP-712
+    standard: human-approval
     chainId: 91562037
     contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
@@ -352,8 +352,8 @@ spec:
         playbook: dynamic_traffic_shift
         requiresApproval: false
 
-    - id: merkle-audit-logger
-      name: MST On-Chain Merkle Audit Notary
+    - id: audit-logger
+      name: Audit Log Writer
       type: application
       dependencies:
         - immutable-ledger-db
@@ -371,7 +371,7 @@ spec:
       type: application
       dependencies:
         - fix-trading-gateway
-        - merkle-audit-logger
+        - audit-logger
       healthProbe:
         protocol: HTTP_GET
         endpoint: /terminal/ready
@@ -391,7 +391,7 @@ metadata:
 spec:
   governanceGate:
     required: true
-    standard: EIP-712
+    standard: human-approval
     chainId: 91562037
   nodes:
     - id: db-core
@@ -444,7 +444,7 @@ metadata:
 spec:
   governanceGate:
     required: true
-    standard: EIP-712
+    standard: human-approval
     chainId: 91562037
     contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
@@ -516,7 +516,7 @@ metadata:
 spec:
   governanceGate:
     required: true
-    standard: EIP-712
+    standard: human-approval
     chainId: 91562037
     contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
@@ -612,7 +612,7 @@ metadata:
 spec:
   governanceGate:
     required: true
-    standard: EIP-712
+    standard: human-approval
     chainId: 91562037
     contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
@@ -709,7 +709,7 @@ metadata:
 spec:
   governanceGate:
     required: true
-    standard: EIP-712
+    standard: human-approval
     chainId: 91562037
     contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
@@ -846,8 +846,8 @@ export const PIPELINE_TEMPLATES: PipelineTemplate[] = [
   {
     id: 'fintech',
     name: 'FinTech Trading & Immutable Ledger (6 Tiers)',
-    category: 'FinTech / Web3',
-    description: 'Ledger DB → In-Memory Order Book → Pre-Trade Risk → FIX Gateway & Merkle Notary → Trader Terminal',
+    category: 'FinTech',
+    description: 'Ledger DB → In-Memory Order Book → Pre-Trade Risk → FIX Gateway & Audit Log → Trader Terminal',
     nodeCount: 6,
     tierCount: 4,
     yaml: FINTECH_TRADING_TEMPLATE_YAML,
@@ -1239,7 +1239,7 @@ export function serializePipelineToYaml(
         timeoutMs: ${timeoutMs}
       recoveryPolicy:
         playbook: ${playbook}
-        requiresHumanApproval: ${requiresApproval ? 'true # Gated by EIP-712' : 'false'}`;
+        requiresHumanApproval: ${requiresApproval ? 'true # A person must approve' : 'false'}`;
   });
 
   return `apiVersion: horizon.recovery.io/v1alpha1
@@ -1251,7 +1251,7 @@ metadata:
 spec:
   governanceGate:
     required: true
-    standard: "EIP-712"
+    standard: "human-approval"
     chainId: 91562037
     contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   recoveryTiers:

@@ -1,7 +1,7 @@
 /**
  * Horizon Pipeline Cryptographic Checksum & Structured Logger Utility
  * Computes deterministic SHA-256 hashes across all 7 autonomous recovery pipelines
- * to guarantee provenance, tamper-evidence, and blockchain audit integrity.
+ * to guarantee provenance, and tamper evidence.
  */
 
 export interface PipelineChecksumRecord {
@@ -10,7 +10,7 @@ export interface PipelineChecksumRecord {
   stage: number;
   timestamp: string;
   checksum: string;
-  source: 'sarvam-cloud-llm' | 'sre-heuristic-guardrail' | 'kahn-dag' | 'eip712-gate' | 'telemetry-apm' | 'system';
+  source: 'sarvam-cloud-llm' | 'sre-heuristic-guardrail' | 'kahn-dag' | 'human-approval' | 'telemetry-apm' | 'system';
   payloadSummary: string;
 }
 
@@ -18,7 +18,14 @@ export interface PipelineChecksumRecord {
  * Deterministically computes a hex SHA-256 checksum from any string or object.
  */
 export async function computeSha256(data: string | object): Promise<string> {
-  const content = typeof data === 'string' ? data : JSON.stringify(data, Object.keys(data as Record<string, unknown>).sort());
+  const content =
+    typeof data === 'string'
+      ? data
+      : JSON.stringify(data, (_key, value) =>
+          value && typeof value === 'object' && !Array.isArray(value)
+            ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+            : value
+        );
   const encoder = new TextEncoder();
   const dataBytes = encoder.encode(content);
 
@@ -67,7 +74,7 @@ export async function generateFullRecoveryChecksumManifest(params: {
   incident: { id: string; severity: string; source: string; blastRadius: string[] };
   dagPlan: { tiers: { tier: number; services: string[]; action: string }[] };
   aiDiagnosis: { source: string; model: string; rootCause: string; rawOutput: string };
-  governance: { chainId: number; contract: string; signer: string; signature: string };
+  approval: { approver: string; approvedAt: string };
   execution: { recoveredNodes: string[]; resolvedAt: string; elapsedSec: number };
 }): Promise<PipelineChecksumRecord[]> {
   const now = new Date().toISOString();
@@ -77,17 +84,17 @@ export async function generateFullRecoveryChecksumManifest(params: {
     computeSha256(params.incident),
     computeSha256(params.dagPlan),
     computeSha256(params.aiDiagnosis),
-    computeSha256(params.governance),
+    computeSha256(params.approval),
     computeSha256(params.execution),
   ]);
 
-  // Pipeline 7 is the Merkle Root aggregating all upstream pipeline hashes
-  const merkleRoot = await computeSha256({
+  // Stage 7 hashes all upstream pipeline hashes
+  const recordHash = await computeSha256({
     stage1_telemetry: c1,
     stage2_incident: c2,
     stage3_dag: c3,
     stage4_ai: c4,
-    stage5_governance: c5,
+    stage5_approval: c5,
     stage6_execution: c6,
   });
 
@@ -129,13 +136,13 @@ export async function generateFullRecoveryChecksumManifest(params: {
       payloadSummary: `Model: ${params.aiDiagnosis.model} | Root Cause: ${params.aiDiagnosis.rootCause.slice(0, 60)}...`,
     },
     {
-      pipelineId: 'pipe-eip712-governance-gate',
-      pipelineName: 'EIP-712 Cryptographic Approval Gate',
+      pipelineId: 'pipe-human-approval',
+      pipelineName: 'Human approval',
       stage: 5,
       timestamp: now,
       checksum: c5,
-      source: 'eip712-gate',
-      payloadSummary: `Commander Signer: ${params.governance.signer.slice(0, 10)}... on MST Chain ${params.governance.chainId}`,
+      source: 'human-approval',
+      payloadSummary: `Approved by ${params.approval.approver}`,
     },
     {
       pipelineId: 'pipe-execution-self-healing',
@@ -147,13 +154,13 @@ export async function generateFullRecoveryChecksumManifest(params: {
       payloadSummary: `Restored ${params.execution.recoveredNodes.length} nodes in ${params.execution.elapsedSec}s (MTTR)`,
     },
     {
-      pipelineId: 'pipe-merkle-audit-anchoring',
-      pipelineName: 'Merkle Audit Root Proof Anchoring',
+      pipelineId: 'pipe-recovery-record',
+      pipelineName: 'Recovery record',
       stage: 7,
       timestamp: now,
-      checksum: merkleRoot,
+      checksum: recordHash,
       source: 'system',
-      payloadSummary: `Final on-chain audit proof hash anchored to MST Testnet block header`,
+      payloadSummary: `One hash over all six stages`,
     },
   ];
 

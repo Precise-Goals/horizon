@@ -48,14 +48,14 @@ describe('DagArchitectAgent Engine Suite', () => {
     expect(result.topologicalLevels[0]).toContain('vector-milvus');
   });
 
-  it('synthesizes FinTech Core Banking & Ledger mesh with EIP-712 governance flag', () => {
+  it('synthesizes FinTech Core Banking & Ledger mesh with a human approval flag', () => {
     const prompt = 'FinTech banking platform with PostgreSQL ledger, Kafka event log, fraud detection worker, core accounts API, and PCI edge gateway.';
     const result = dagArchitectAgent.synthesizeArchitecture(prompt);
 
     expect(result.cycleDetected).toBe(false);
     expect(result.architectureName).toContain('FinTech');
     expect(result.nodes.some((n) => n.id === 'db-ledger-master')).toBe(true);
-    expect(result.yamlPipeline).toContain('BridgeKey EIP-712');
+    expect(result.yamlPipeline).toContain('A person must approve');
   });
 
   it('accurately catches circular dependency deadlock trap and flags cycle warning', () => {

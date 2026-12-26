@@ -130,10 +130,6 @@ export function auditEnvExampleHygiene(): { errors: string[]; warnings: string[]
     'FIREBASE_API_KEY',
     'FIREBASE_PROJECT_ID',
     'SARVAM_API_KEY',
-    'MST_TESTNET_RPC',
-    'CHAIN_ID',
-    'AUTHORIZED_WALLETS',
-    'TICK_SECRET',
   ];
 
   for (const k of essentialKeys) {

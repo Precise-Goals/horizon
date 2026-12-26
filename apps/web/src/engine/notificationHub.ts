@@ -47,10 +47,10 @@ class NotificationHubService {
       {
         id: 'msg-2',
         channel: '#secops-governance',
-        sender: 'BridgeKey Sentry',
+        sender: 'Approval gate',
         timestamp: new Date(now - 600000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        badge: 'MST TESTNET',
-        text: 'MST Testnet Validator online (Chain ID 91562037). EIP-712 multi-signature gate primed for High-Risk mutations.',
+        badge: 'READY',
+        text: 'High-risk steps wait here until a signed-in person approves them.',
       },
     ];
   }
@@ -101,7 +101,7 @@ class NotificationHubService {
         sender: 'DB Cluster Watchdog',
         timestamp: time,
         badge: 'FAILOVER REQUIRED',
-        text: `Primary database connection pool depleted on ${incident.nodeName}. Gated by BridgeKey EIP-712 before promoting standby replica.`,
+        text: `Primary database connection pool depleted on ${incident.nodeName}. A person must approve before the standby replica is promoted.`,
       });
 
       this.messages.unshift({
@@ -110,7 +110,7 @@ class NotificationHubService {
         sender: 'Governance Sentry',
         timestamp: time,
         badge: 'APPROVAL GATE',
-        text: `Awaiting cryptographic EIP-712 signature from authorized Commander wallet on MST Testnet (91562037).`,
+        text: `Waiting for a named person to approve the recovery.`,
       });
     }
 

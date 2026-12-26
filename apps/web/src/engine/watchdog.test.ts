@@ -49,7 +49,7 @@ describe('Autonomous Watchdog & Notification Hub Suite', () => {
     expect(dbOpsMessages.some((m) => m.badge === 'FAILOVER REQUIRED')).toBe(true);
 
     const secOpsMessages = notificationHub.getMessages('#secops-governance');
-    expect(secOpsMessages.some((m) => m.text.includes('MST Testnet'))).toBe(true);
+    expect(secOpsMessages.some((m) => m.text.includes('named person'))).toBe(true);
   });
 
   it('triggers autonomous chaos injection and generates dynamic recovery steps in clusterState', () => {
@@ -60,8 +60,8 @@ describe('Autonomous Watchdog & Notification Hub Suite', () => {
     expect(activeJob?.status).toBe('PAUSED_APPROVAL');
     expect(activeJob?.steps.length).toBeGreaterThanOrEqual(3);
 
-    // Step 2 must be the Human Commander Approval Gate
-    expect(activeJob?.steps[1].title).toBe('Human Commander Approval Gate');
+    // Step 2 must be the approval gate
+    expect(activeJob?.steps[1].title).toBe('Human approval gate');
     expect(activeJob?.steps[1].isHighRisk).toBe(true);
     expect(activeJob?.steps[1].status).toBe('waiting_approval');
 

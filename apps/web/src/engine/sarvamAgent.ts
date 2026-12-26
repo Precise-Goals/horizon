@@ -73,8 +73,8 @@ export class SarvamAgentService {
       'database', 'postgres', 'postgresql', 'mysql', 'scylladb', 'cassandra', 'redis',
       'cache', 'kafka', 'nats', 'rabbitmq', 'microservice', 'microservices',
       'cloud', 'aws', 'gcp', 'azure', 'infrastructure', 'network', 'mesh',
-      'cluster', 'node', 'server', 'horizon', 'bridgekey', 'eip-712', 'web3',
-      'smart contract', 'nft', 'latency', 'cpu', 'memory', 'crash', 'fail',
+      'cluster', 'node', 'server', 'horizon',
+      'latency', 'cpu', 'memory', 'crash', 'fail',
       'health', 'probe', 'system', 'systems', 'architecture', 'architect',
       'load balancer', 'connection pool', 'replication', 'sharding', 'vector',
       'sentinel', 'watchdog', 'audit', 'telemetry', 'failover', 'resilience',
@@ -205,7 +205,7 @@ STRICT DOMAIN: Answer only about AIOps, site reliability engineering, autonomous
 MULTILINGUAL CONVERSATIONAL INTELLIGENCE:
 1. Always respond fluently and conversationally in the EXACT SAME LANGUAGE and SCRIPT that the user asks in (e.g., Hindi, Tamil, Telugu, Kannada, Bengali, Marathi, Gujarati, Spanish, French, German, Japanese, English, Hinglish, etc.).
 2. If the user writes in Hinglish (Hindi in Roman script), respond in natural Hinglish. If the user writes in Hindi Devanagari script, respond in fluent Hindi Devanagari script.
-3. Keep technical concepts (like DAG, Kahn sort, Redis, Kafka, Kubernetes, MTTR, EIP-712) clear and accurate in context.
+3. Keep technical concepts (like DAG, Kahn sort, Redis, Kafka, Kubernetes, MTTR) clear and accurate in context.
 RESPONSE CONSTRAINTS:
 1. Length: Exactly around 350 to 500 characters.
 2. Structure & Grammar: The response must begin with a complete, coherent sentence and conclude with a fully finished, grammatically complete sentence with terminal punctuation (. or ! or । or 。).

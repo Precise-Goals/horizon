@@ -14,23 +14,12 @@ const clientEnvSchema = z.object({
   VITE_FIREBASE_MESSAGING_SENDER_ID: z.string().min(1, 'VITE_FIREBASE_MESSAGING_SENDER_ID is required'),
   VITE_FIREBASE_APP_ID: z.string().min(1, 'VITE_FIREBASE_APP_ID is required'),
   VITE_FIREBASE_MEASUREMENT_ID: z.string().optional(),
-  VITE_FIREBASE_DATABASE_URL: z.string().url('VITE_FIREBASE_DATABASE_URL must be a valid URL'),
-
-  // MST Blockchain Testnet
-  VITE_MST_TESTNET_RPC: z.string().url('VITE_MST_TESTNET_RPC must be a valid RPC URL'),
-  VITE_MST_CHAIN_ID: z.coerce.number().int().positive('VITE_MST_CHAIN_ID must be a positive integer'),
-  VITE_AUTHORIZED_WALLETS: z.string().min(1, 'VITE_AUTHORIZED_WALLETS is required'),
-  VITE_MIN_BALANCE: z.coerce.number().positive().default(0.1),
 
   // Application Settings
   VITE_API_BASE: z.string().default('/api/v1'),
   VITE_DEMO_MODE: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
   VITE_ENVIRONMENT: z.enum(['development', 'staging', 'production']).default('production'),
 
-  // Smart Contracts & Explorer on MST Testnet (Chain ID 91562037)
-  VITE_MST_EXPLORER_URL: z.string().default('https://testnet.mstscan.com'),
-  VITE_NFT_SUBSCRIPTION_CONTRACT: z.string().default('0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7'),
-  VITE_AUDIT_VAULT_CONTRACT: z.string().default('0x8192305827361a29384756281938472619284756'),
 });
 
 // List each variable by name. Passing import.meta.env as a whole makes Vite copy every VITE_ variable
@@ -43,17 +32,9 @@ const viteEnv = () => ({
   VITE_FIREBASE_MESSAGING_SENDER_ID: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   VITE_FIREBASE_APP_ID: import.meta.env.VITE_FIREBASE_APP_ID,
   VITE_FIREBASE_MEASUREMENT_ID: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
-  VITE_FIREBASE_DATABASE_URL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
-  VITE_MST_TESTNET_RPC: import.meta.env.VITE_MST_TESTNET_RPC,
-  VITE_MST_CHAIN_ID: import.meta.env.VITE_MST_CHAIN_ID,
-  VITE_AUTHORIZED_WALLETS: import.meta.env.VITE_AUTHORIZED_WALLETS,
-  VITE_MIN_BALANCE: import.meta.env.VITE_MIN_BALANCE,
   VITE_API_BASE: import.meta.env.VITE_API_BASE,
   VITE_DEMO_MODE: import.meta.env.VITE_DEMO_MODE,
   VITE_ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT,
-  VITE_MST_EXPLORER_URL: import.meta.env.VITE_MST_EXPLORER_URL,
-  VITE_NFT_SUBSCRIPTION_CONTRACT: import.meta.env.VITE_NFT_SUBSCRIPTION_CONTRACT,
-  VITE_AUDIT_VAULT_CONTRACT: import.meta.env.VITE_AUDIT_VAULT_CONTRACT,
 });
 
 const definedOnly = (vars: Record<string, unknown>) =>
@@ -73,10 +54,6 @@ const parseEnv = () => {
     VITE_FIREBASE_STORAGE_BUCKET: 'horizon-test.appspot.com',
     VITE_FIREBASE_MESSAGING_SENDER_ID: '123456789',
     VITE_FIREBASE_APP_ID: '1:123456789:web:abcdef',
-    VITE_FIREBASE_DATABASE_URL: 'https://horizon-test.firebaseio.com',
-    VITE_MST_TESTNET_RPC: 'https://testnet-rpc.mstscan.com',
-    VITE_MST_CHAIN_ID: '91562037',
-    VITE_AUTHORIZED_WALLETS: '0x71C8360216b7e0dfBE7A9cDE7eBaeA2b53b8110b',
   };
 
   const raw = {
@@ -97,15 +74,7 @@ const parseEnv = () => {
     );
   }
 
-  const authorizedWallets = result.data.VITE_AUTHORIZED_WALLETS
-    .split(',')
-    .map((addr) => addr.trim())
-    .filter(Boolean);
-
-  return {
-    ...result.data,
-    AUTHORIZED_WALLETS_LIST: authorizedWallets,
-  };
+  return result.data;
 };
 
 export const env = parseEnv();

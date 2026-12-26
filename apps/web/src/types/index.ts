@@ -25,6 +25,9 @@ export interface AuditLogEntry {
   actor: 'system' | 'human' | 'llm_agent' | string;
   details: string;
   severity: 'info' | 'warning' | 'critical' | string;
+  /** Links each record to the one before it. Set by the store. */
+  prevHash?: string;
+  hash?: string;
   rateLimitStatus?: {
     limit: number;
     remaining: number;

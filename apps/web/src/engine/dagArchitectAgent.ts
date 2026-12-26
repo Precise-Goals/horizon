@@ -438,7 +438,7 @@ Rules:
       architectureName: 'FinTech Core Banking & Ledger Mesh',
       summary:
         aiSummary ||
-        'Decoded mission-critical double-entry ledger architecture with CDC Kafka streams and multi-tier fraud validation. High-risk failover gated by BridgeKey EIP-712.',
+        'Decoded mission-critical double-entry ledger architecture with CDC Kafka streams and multi-tier fraud validation. High-risk failover needs human approval.',
       cycleDetected: false,
       nodes,
       edges,
@@ -756,7 +756,7 @@ spec:
         recoveryPolicy:
           playbook: ${playbook}
           rollbackStrategy: ${rollback}
-          requiresHumanApproval: ${requiresApproval ? 'true # Gated by BridgeKey EIP-712' : 'false'}`;
+          requiresHumanApproval: ${requiresApproval ? 'true # A person must approve' : 'false'}`;
       })
       .join('\n');
 
@@ -784,8 +784,8 @@ spec:
         strategy: ${strategy}
         concurrency: parallel_batch_with_barrier
         preFlightBarrier: "${idx === 0 ? 'storage_volume_readiness' : `tier_${idx - 1}_probes_healthy`}"
-        governanceGate: "${isGated ? 'bridgekey_eip712_multisig' : 'autonomous_orchestrator'}"
-        risk: ${isGated ? 'high # Gated by BridgeKey EIP-712' : 'low'}`;
+        governanceGate: "${isGated ? 'human_approval' : 'autonomous_orchestrator'}"
+        risk: ${isGated ? 'high # A person must approve' : 'low'}`;
       })
       .join('\n');
 
@@ -805,9 +805,7 @@ metadata:
 spec:
   governance:
     mode: autonomous-with-human-gate
-    chain: MST-Testnet-91562037
-    approvalContract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
-    requireSignatureFor:
+    requireApprovalFor:
       - database_failover
       - stateful_volume_restore
       - dns_traffic_cutover

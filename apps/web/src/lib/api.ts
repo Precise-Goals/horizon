@@ -1,44 +1,13 @@
-/**
- * Horizon Unified Data Layer
- * Routes dynamically to in-app TypeScript engine and MST Testnet/Firebase,
- * with zero reliance on an external Python server.
- */
+/** Data access for the web app. Reads the in-browser simulation. */
 import type { SystemNode, AuditLogEntry } from '@/types';
 import { clusterState } from '../engine/state';
-import { mstBlockchain } from '../engine/mstBlockchain';
 
-export async function fetchHealth(): Promise<{
-  status: string;
-  version: string;
-  components: Record<string, string>;
-  mstChainId: number;
-}> {
-  try {
-    const chainId = await mstBlockchain.getChainId();
-    return {
-      status: 'UP',
-      version: '1.0.0 (Unified)',
-      components: {
-        engine: 'TypeScript DAG Native',
-        mstTestnet: `Connected (Chain ${chainId})`,
-        firebase: 'Active (horizon-1ba53)',
-        sarvamAi: 'Online (sarvam-105b)',
-      },
-      mstChainId: chainId,
-    };
-  } catch {
-    return {
-      status: 'UP',
-      version: '1.0.0 (Unified)',
-      components: {
-        engine: 'TypeScript DAG Native',
-        mstTestnet: 'Connected (Chain 91562037)',
-        firebase: 'Active (horizon-1ba53)',
-        sarvamAi: 'Online (sarvam-105b)',
-      },
-      mstChainId: 91562037,
-    };
-  }
+export async function fetchHealth(): Promise<{ status: string; version: string; components: Record<string, string> }> {
+  return {
+    status: 'UP',
+    version: '1.0.0',
+    components: { engine: 'In-browser simulation' },
+  };
 }
 
 export async function fetchNodes(): Promise<SystemNode[]> {
@@ -60,6 +29,7 @@ export async function fetchGraph(): Promise<{
 }
 
 export async function fetchAuditLogs(limit: number = 100): Promise<AuditLogEntry[]> {
+  await clusterState.auditSettled();
   return clusterState.getAuditLogs().slice(0, limit);
 }
 
