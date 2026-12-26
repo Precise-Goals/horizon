@@ -20,7 +20,6 @@ const clientEnvSchema = z.object({
   VITE_MST_TESTNET_RPC: z.string().url('VITE_MST_TESTNET_RPC must be a valid RPC URL'),
   VITE_MST_CHAIN_ID: z.coerce.number().int().positive('VITE_MST_CHAIN_ID must be a positive integer'),
   VITE_AUTHORIZED_WALLETS: z.string().min(1, 'VITE_AUTHORIZED_WALLETS is required'),
-  VITE_OPERATOR_PRIVATE_KEY: z.string().optional(),
   VITE_MIN_BALANCE: z.coerce.number().positive().default(0.1),
 
   // Application Settings
