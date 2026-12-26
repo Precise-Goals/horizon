@@ -163,8 +163,7 @@ class GateApprovalSubmission(BaseModel):
     job_id: Optional[str] = None
     incident_id: Optional[str] = None
     step_id: int
-    signature: str
-    approver_address: Optional[str] = None
+    approver: str
 
 
 class ProbeResult(BaseModel):

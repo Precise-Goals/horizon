@@ -162,8 +162,7 @@ class SarvamAiEngine:
             "spec:",
             "  governance:",
             "    mode: autonomous-with-human-gate",
-            "    chain: MST-Testnet-91562037",
-            '    approvalContract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"',
+            "    approval: named-person",
             "  topology:",
             f"    totalNodes: {len(nodes)}",
             "    acyclicVerified: true",
@@ -179,7 +178,7 @@ class SarvamAiEngine:
                 f"        dependencies: {json.dumps(n['deps'])}",
                 f"        recoveryPolicy:",
                 f"          playbook: {'database_failover' if is_db else 'service_restart'}",
-                f"          requiresHumanApproval: {'true # Gated by BridgeKey EIP-712' if is_db else 'false'}",
+                f"          requiresHumanApproval: {'true' if is_db else 'false'}",
             ])
 
         yaml_lines.extend([
@@ -193,7 +192,7 @@ class SarvamAiEngine:
                 f"      - tier: {idx}",
                 f"        nodes: {json.dumps(lvl)}",
                 f"        preFlightBarrier: \"{'storage_volume_ready' if idx == 0 else f'tier_{idx-1}_probes_healthy'}\"",
-                f"        governanceGate: \"{'bridgekey_eip712_multisig' if idx == 0 else 'autonomous_orchestrator'}\"",
+                f"        governanceGate: \"{'human_approval' if idx == 0 else 'autonomous_orchestrator'}\"",
             ])
 
         yaml_lines.extend([

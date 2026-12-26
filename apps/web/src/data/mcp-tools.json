@@ -1,0 +1,275 @@
+[
+  {
+    "name": "horizon_get_topology",
+    "description": "Inspect the live infrastructure topology graph, active nodes, dependency edges, health metrics, and Kahn topological levels.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Optional status filter ('all', 'healthy', 'degraded', 'down', 'recovering')",
+          "enum": [
+            "all",
+            "healthy",
+            "degraded",
+            "down",
+            "recovering"
+          ],
+          "default": "all"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "horizon_simulate_failure",
+    "description": "Simulate an infrastructure node outage or chaos drill, and calculate the downstream blast radius using Breadth-First Search (BFS) and Kahn's algorithm.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "node_id": {
+          "type": "string",
+          "description": "Unique identifier of the node to fail (e.g., 'db-primary', 'redis-cache', 'auth-service', 'kafka-queue')"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Operational reason or chaos drill scenario for the outage",
+          "default": "Chaos engineering drill"
+        }
+      },
+      "required": [
+        "node_id"
+      ]
+    }
+  },
+  {
+    "name": "horizon_trigger_recovery",
+    "description": "Trigger an autonomous multi-tier recovery sequence executed in Kahn topological bottom-up order with playbooks for database failover, service restart, or backup restoration. Automatically flags human-in-the-loop approval gates for stateful or high-blast-radius nodes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target_node_id": {
+          "type": "string",
+          "description": "Identifier of the failed or degraded target node to recover (e.g. 'db-primary', 'redis-cache')"
+        },
+        "auto_approve_low_risk": {
+          "type": "boolean",
+          "description": "Whether to automatically approve and execute low-risk recovery steps",
+          "default": true
+        },
+        "strategy": {
+          "type": "string",
+          "description": "Recovery playbook strategy: 'automatic', 'database_failover', 'service_restart', or 'restore_from_backup'",
+          "enum": [
+            "automatic",
+            "database_failover",
+            "service_restart",
+            "restore_from_backup"
+          ],
+          "default": "automatic"
+        }
+      },
+      "required": [
+        "target_node_id"
+      ]
+    }
+  },
+  {
+    "name": "horizon_verify_audit_log",
+    "description": "Recompute the hash links of the audit log and report whether any record was edited, removed or reordered.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "log_id": {
+          "type": "string",
+          "description": "Optional recovery job or incident ID. The whole log is always checked, and only matching records are returned."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "horizon_synthesize_yaml",
+    "description": "Synthesize production-grade Kubernetes CRD (AutonomousRecoveryPipeline) or Terraform infrastructure recovery manifests using Sarvam AI (sarvam-105b).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "Natural language description of the target architecture (e.g. 'E-commerce microservices with MySQL master and Redis cache' or 'GenAI RAG pipeline with pgvector')"
+        }
+      },
+      "required": [
+        "prompt"
+      ]
+    }
+  },
+  {
+    "name": "horizon_ask_sre",
+    "description": "Query the Horizon SRE Copilot (powered by Sarvam AI) for autonomous site reliability engineering advice, incident triage, and multilingual recovery instructions.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Technical SRE question in any supported language (English, Hindi, Spanish, etc.)"
+        }
+      },
+      "required": [
+        "query"
+      ]
+    }
+  },
+  {
+    "name": "horizon_diagnose_cluster",
+    "description": "Execute a cluster health and resilience audit: detects acyclic safety (Kahn sort), single points of failure (SPOFs), and unhedged blast radii.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "detailed": {
+          "type": "boolean",
+          "description": "Include detailed per-node metric breakdowns",
+          "default": false
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "horizon_probe_health",
+    "description": "Evaluates node and cluster health using a 3-consecutive-miss sliding window threshold before declaring a hard failure.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "node_id": {
+          "type": "string",
+          "description": "Optional identifier of a specific node to probe. If omitted, probes all cluster nodes."
+        },
+        "simulate_miss": {
+          "type": "boolean",
+          "description": "Simulate a probe timeout or missed heartbeat to evaluate the consecutive failure threshold",
+          "default": false
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "horizon_submit_gate_approval",
+    "description": "Records the named person who approved a waiting high-risk step, then completes the paused recovery job.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "description": "Recovery job identifier or incident identifier currently paused awaiting approval"
+        },
+        "step_id": {
+          "type": "integer",
+          "description": "Playbook step number being authorized (e.g., 1)"
+        },
+        "approver": {
+          "type": "string",
+          "description": "Name of the person who approved this step. An agent must not approve on its own."
+        }
+      },
+      "required": [
+        "job_id",
+        "step_id",
+        "approver"
+      ]
+    }
+  },
+  {
+    "name": "horizon_get_incident_timeline",
+    "description": "Retrieves recovery timeline, live RTO stopwatch seconds, step milestones, and rolling MTTR metrics.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "job_id_or_incident_id": {
+          "type": "string",
+          "description": "Identifier of the recovery job or incident to inspect"
+        }
+      },
+      "required": [
+        "job_id_or_incident_id"
+      ]
+    }
+  },
+  {
+    "name": "horizon_broadcast_incident",
+    "description": "Dispatches War Room notifications to incident channels and the server's configured webhook.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "incident_id": {
+          "type": "string",
+          "description": "Identifier of the incident to broadcast"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of Slack/Discord channels or teams to alert (e.g. ['#war-room-critical', '#sre-alerts'])"
+        }
+      },
+      "required": [
+        "incident_id"
+      ]
+    }
+  },
+  {
+    "name": "horizon_apply_custom_dag_pipeline",
+    "description": "Mounts and verifies a user-defined custom DAG infrastructure pipeline with custom nodes, types, and dependencies. Enforces acyclic Kahn's topological sorting O(V+E) and computes blast radiuses.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pipeline_name": {
+          "type": "string",
+          "description": "Descriptive name for the custom infrastructure pipeline (e.g. 'e-commerce-mesh')",
+          "default": "custom-dag-pipeline"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "database",
+                  "cache",
+                  "application",
+                  "gateway",
+                  "queue",
+                  "ingress",
+                  "frontend"
+                ]
+              },
+              "dependencies": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "description": "List of node definitions with IDs, display names, node types, and dependency IDs"
+        }
+      },
+      "required": [
+        "nodes"
+      ]
+    }
+  }
+]

@@ -54,38 +54,6 @@ class Settings(BaseModel):
         )
     )
 
-    # MST Blockchain (Testnet 91562037)
-    MST_TESTNET_RPC: str = Field(
-        default_factory=lambda: os.getenv(
-            "MST_TESTNET_RPC",
-            os.getenv("VITE_MST_TESTNET_RPC", "https://testnetrpc.mstblockchain.com")
-        )
-    )
-    MST_CHAIN_ID: int = Field(
-        default_factory=lambda: int(os.getenv(
-            "MST_CHAIN_ID",
-            os.getenv("CHAIN_ID", os.getenv("VITE_MST_CHAIN_ID", "91562037"))
-        ))
-    )
-    MST_EXPLORER_URL: str = Field(
-        default_factory=lambda: os.getenv(
-            "MST_EXPLORER_URL",
-            os.getenv("VITE_MST_EXPLORER_URL", "https://testnet.mstscan.com")
-        )
-    )
-    HORIZON_AUDIT_CONTRACT: str = Field(
-        default_factory=lambda: os.getenv(
-            "HORIZON_AUDIT_CONTRACT",
-            os.getenv("VITE_NFT_SUBSCRIPTION_CONTRACT", "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7")
-        )
-    )
-    HORIZON_SUBSCRIPTION_CONTRACT: str = Field(
-        default_factory=lambda: os.getenv(
-            "HORIZON_SUBSCRIPTION_CONTRACT",
-            os.getenv("VITE_NFT_SUBSCRIPTION_CONTRACT", "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7")
-        )
-    )
-
     def get_allowed_origins_list(self) -> list[str]:
         """Returns parsed list of allowed CORS origins."""
         if self.CORS_ORIGINS == "*":

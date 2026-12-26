@@ -59,7 +59,7 @@ async def test_webhook_prometheus_alertmanager_firing(async_client: AsyncClient)
     """
     Verifies that inbound Prometheus Alertmanager firing notification:
     - Matches PostgreSQL master database from alert labels
-    - Triggers database failover requiring EIP-712 human-in-the-loop gate
+    - Triggers database failover requiring human approval
     - Returns requiresGateApproval=True and paused recovery plan
     """
     alertmanager_payload = {

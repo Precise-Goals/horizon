@@ -3,7 +3,6 @@ from typing import Any, Dict, List, Optional
 from app.models import McpToolDefinition, McpToolParameter, McpToolResult, McpTextContent
 from app.engine.topology import topology_engine
 from app.engine.sarvam import sarvam_engine
-from app.engine.blockchain import blockchain_engine
 
 
 MCP_TOOLS: List[McpToolDefinition] = [
@@ -68,43 +67,17 @@ MCP_TOOLS: List[McpToolDefinition] = [
         )
     ),
     McpToolDefinition(
-        name="horizon_sign_approval_gate",
-        description="Generate an EIP-712 structured cryptographic approval payload for Human-in-the-Loop high blast-radius recovery actions anchored to the MST Testnet smart contract.",
-        inputSchema=McpToolParameter(
-            type="object",
-            properties={
-                "incident_id": {
-                    "type": "string",
-                    "description": "Incident identifier requiring governance authorization (e.g. 'INC-8820')"
-                },
-                "step_id": {
-                    "type": "integer",
-                    "description": "Playbook step number requiring signature (e.g. 1)"
-                },
-                "signer_address": {
-                    "type": "string",
-                    "description": "Ethereum/MST wallet address authorizing the recovery gate (e.g. '0x73595081334A18D4298A160b162faB4Fb4B3c85B')"
-                }
-            },
-            required=["incident_id", "step_id"]
-        )
-    ),
-    McpToolDefinition(
-        name="horizon_verify_audit_proof",
-        description="Verify a SHA-256 Merkle root audit proof against immutable MST Testnet block logs for compliance and tamper-evident incident response.",
+        name="horizon_verify_audit_log",
+        description="Recompute the hash links of the audit log and report whether any record was edited, removed or reordered.",
         inputSchema=McpToolParameter(
             type="object",
             properties={
                 "log_id": {
                     "type": "string",
-                    "description": "Audit log or incident ID to verify against on-chain block states"
-                },
-                "expected_hash": {
-                    "type": "string",
-                    "description": "Optional expected cryptographic state root hash"
+                    "description": "Optional recovery job or incident ID. The whole log is always checked, and only matching records are returned."
                 }
             },
-            required=["log_id"]
+            required=[]
         )
     ),
     McpToolDefinition(
@@ -171,7 +144,7 @@ MCP_TOOLS: List[McpToolDefinition] = [
     ),
     McpToolDefinition(
         name="horizon_submit_gate_approval",
-        description="Submits a cryptographic EIP-712 signature to unblock a paused recovery job gate and complete all downstream tiers.",
+        description="Records the named person who approved a waiting high-risk step, then completes the paused recovery job.",
         inputSchema=McpToolParameter(
             type="object",
             properties={
@@ -183,16 +156,12 @@ MCP_TOOLS: List[McpToolDefinition] = [
                     "type": "integer",
                     "description": "Playbook step number being authorized (e.g., 1)"
                 },
-                "signature": {
+                "approver": {
                     "type": "string",
-                    "description": "Hex cryptographic signature (0x...) authorizing execution of the gated tier"
-                },
-                "approver_address": {
-                    "type": "string",
-                    "description": "Optional Ethereum/MST wallet address authorizing the gate (e.g. '0x73595081334A18D4298A160b162faB4Fb4B3c85B')"
+                    "description": "Name of the person who approved this step. An agent must not approve on its own."
                 }
             },
-            required=["job_id", "step_id", "signature"]
+            required=["job_id", "step_id", "approver"]
         )
     ),
     McpToolDefinition(
@@ -227,22 +196,6 @@ MCP_TOOLS: List[McpToolDefinition] = [
             },
             required=["incident_id"]
         )
-    ),
-    McpToolDefinition(
-        name="horizon_get_nft_rate_limits",
-        description="Inspects Web3 NFT subscription plans, AutoLogging rate limits (5, 10, 15, 20 events/min), Cobalt Blue (#0047AB) theme configuration, canonical image URL, and complete OpenSea/ERC-721 metadata schemas.",
-        inputSchema=McpToolParameter(
-            type="object",
-            properties={
-                "tier": {
-                    "type": "string",
-                    "description": "Optional tier name ('explorer', 'guardian', 'sentinel', 'enterprise') or token ID (1, 2, 3, 4)",
-                    "enum": ["all", "explorer", "guardian", "sentinel", "enterprise", "1", "2", "3", "4"],
-                    "default": "all"
-                }
-            },
-            required=[],
-        ),
     ),
     McpToolDefinition(
         name="horizon_apply_custom_dag_pipeline",
@@ -337,32 +290,10 @@ async def execute_tool(name: str, arguments: Optional[Dict[str, Any]] = None) ->
                 isError=False,
             )
 
-        elif name == "horizon_sign_approval_gate":
-            incident_id = args.get("incident_id")
-            step_id = args.get("step_id")
-            if not incident_id or step_id is None:
-                return McpToolResult(
-                    content=[McpTextContent(type="text", text="Error: 'incident_id' and 'step_id' are required.")],
-                    isError=True,
-                )
-            signer = args.get("signer_address")
-            payload = blockchain_engine.format_eip712_payload(incident_id, int(step_id), signer)
+        elif name == "horizon_verify_audit_log":
+            result = topology_engine.verify_audit_log(args.get("log_id"))
             return McpToolResult(
-                content=[McpTextContent(type="text", text=json.dumps(payload, indent=2))],
-                isError=False,
-            )
-
-        elif name == "horizon_verify_audit_proof":
-            log_id = args.get("log_id")
-            if not log_id:
-                return McpToolResult(
-                    content=[McpTextContent(type="text", text="Error: 'log_id' is required.")],
-                    isError=True,
-                )
-            expected_hash = args.get("expected_hash")
-            proof = await blockchain_engine.verify_audit_proof(log_id, expected_hash)
-            return McpToolResult(
-                content=[McpTextContent(type="text", text=json.dumps(proof, indent=2))],
+                content=[McpTextContent(type="text", text=json.dumps(result, indent=2))],
                 isError=False,
             )
 
@@ -455,18 +386,16 @@ async def execute_tool(name: str, arguments: Optional[Dict[str, Any]] = None) ->
         elif name == "horizon_submit_gate_approval":
             job_id = args.get("job_id") or args.get("incident_id") or args.get("job_id_or_incident_id")
             step_id = args.get("step_id")
-            signature = args.get("signature")
-            if not job_id or step_id is None or not signature:
+            approver = args.get("approver")
+            if not job_id or step_id is None or not approver:
                 return McpToolResult(
-                    content=[McpTextContent(type="text", text="Error: 'job_id', 'step_id', and 'signature' are required.")],
+                    content=[McpTextContent(type="text", text="Error: 'job_id', 'step_id', and 'approver' are required.")],
                     isError=True,
                 )
-            approver = args.get("approver_address")
             result = topology_engine.submit_gate_approval(
                 job_id=job_id,
                 step_id=int(step_id),
-                signature=signature,
-                approver_address=approver,
+                approver=approver,
             )
             return McpToolResult(
                 content=[McpTextContent(type="text", text=json.dumps(result, indent=2))],
@@ -500,60 +429,6 @@ async def execute_tool(name: str, arguments: Optional[Dict[str, Any]] = None) ->
             )
             return McpToolResult(
                 content=[McpTextContent(type="text", text=json.dumps(result, indent=2))],
-                isError=False,
-            )
-
-        elif name == "horizon_get_nft_rate_limits":
-            tier = str(args.get("tier", "all")).lower()
-            limits = {
-                "explorer": {
-                    "tier_number": 1,
-                    "name": "Explorer Tier",
-                    "autologging_rate_limit": 5,
-                    "unit": "events/min",
-                    "price": "5.0 MST",
-                    "monitored_nodes_cap": 10,
-                },
-                "guardian": {
-                    "tier_number": 2,
-                    "name": "Guardian Tier",
-                    "autologging_rate_limit": 10,
-                    "unit": "events/min",
-                    "price": "15.0 MST",
-                    "monitored_nodes_cap": 50,
-                },
-                "sentinel": {
-                    "tier_number": 3,
-                    "name": "Sentinel Tier",
-                    "autologging_rate_limit": 15,
-                    "unit": "events/min",
-                    "price": "25.0 MST",
-                    "monitored_nodes_cap": 250,
-                },
-                "enterprise": {
-                    "tier_number": 4,
-                    "name": "Enterprise Tier",
-                    "autologging_rate_limit": 20,
-                    "unit": "events/min",
-                    "price": "50.0 MST",
-                    "monitored_nodes_cap": "Unlimited",
-                },
-            }
-            output_payload = {
-                "status": "success",
-                "design_theme": {
-                    "color_name": "Cobalt Blue",
-                    "hex": "#0047AB",
-                    "bg_hex": "0047AB",
-                    "secondary_color": "#FFF8F0",
-                },
-                "canonical_image_url": "https://horizon-aiops.vercel.app/horizon.jpg",
-                "rate_limits": limits,
-                "metadata_standard": "ERC-721 / EIP-747 / OpenSea",
-                "requested_tier": tier,
-            }
-            return McpToolResult(
-                content=[McpTextContent(type="text", text=json.dumps(output_payload, indent=2))],
                 isError=False,
             )
 

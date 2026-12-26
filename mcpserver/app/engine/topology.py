@@ -1,3 +1,5 @@
+import hashlib
+import json
 import logging
 from collections import deque
 from datetime import datetime, timezone
@@ -6,10 +8,11 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import httpx
 
 from app.config import settings
-from app.engine.blockchain import blockchain_engine
 from app.models import DependencyEdge, PlaybookStep, ProbeResult, SystemNode
 
 logger = logging.getLogger("horizon.topology")
+
+GENESIS_HASH = "0" * 64
 
 
 class TopologyEngine:
@@ -19,6 +22,8 @@ class TopologyEngine:
         self._consecutive_failures: Dict[str, int] = {}
         self._recovery_jobs: Dict[str, Dict[str, Any]] = {}
         self._timeline_events: Dict[str, List[Dict[str, Any]]] = {}
+        # shortcut: kept in memory, move to SQLite so the log survives a restart
+        self._audit_log: List[Dict[str, Any]] = []
         self._mttr_history: List[float] = [38.5, 42.0, 48.5, 36.2, 44.0]
         self._reset_to_default_topology()
 
@@ -250,7 +255,7 @@ class TopologyEngine:
                 {
                     "id": "fintech",
                     "name": "FinTech Trading & Immutable Ledger (6 Tiers)",
-                    "category": "FinTech / Web3",
+                    "category": "FinTech",
                     "description": "Ledger DB -> Order Book -> Risk Engine -> FIX Gateway -> Trader Terminal",
                     "nodes_count": 6,
                     "default_target": "immutable-ledger-db",
@@ -577,7 +582,7 @@ class TopologyEngine:
             "endTimeEpoch": end_epoch,
             "elapsedRtoSeconds": elapsed_rto,
             "steps": [s.model_dump() for s in steps],
-            "approvalSignatures": [],
+            "approvals": [],
             "milestones": milestones,
         }
         self._recovery_jobs[job_id] = job_record
@@ -604,18 +609,17 @@ class TopologyEngine:
         }
 
     # ==========================================================================
-    # Human Approval Gate Unblocking (EIP-712 Signature Verification)
+    # Human Approval Gate
     # ==========================================================================
 
     def submit_gate_approval(
         self,
         job_id: str,
         step_id: int,
-        signature: str,
-        approver_address: Optional[str] = None,
+        approver: str,
     ) -> Dict[str, Any]:
         """
-        Validates EIP-712 cryptographic signature, unblocks paused recovery job,
+        Records who approved the waiting step, unblocks the paused recovery job,
         executes remaining downstream tiers (setting statuses to 'completed'),
         updates resolution time, and adds to rolling MTTR history.
         """
@@ -630,26 +634,20 @@ class TopologyEngine:
         if not job:
             raise ValueError(f"Recovery job or incident '{job_id}' not found.")
 
-        # Cryptographically verify the EIP-712 signature
-        verification = blockchain_engine.verify_eip712_signature(
-            job_id_or_incident_id=job["jobId"],
-            step_id=step_id,
-            signature=signature,
-            approver_address=approver_address,
-        )
-        if not verification.get("valid"):
-            raise ValueError(f"Cryptographic EIP-712 verification failed: {verification.get('error')}")
+        # shortcut: the name is what the caller typed, check it against the signed-in user once the server has sign-in
+        approver = (approver or "").strip()
+        if len(approver) < 2:
+            raise ValueError("An approver name is required.")
+        if not any(st["id"] == step_id and st["status"] == "pending_approval" for st in job["steps"]):
+            raise ValueError(f"Step {step_id} is not waiting for approval.")
 
-        approver = verification["signer"]
         now_epoch = time.time()
         now_iso = datetime.now(timezone.utc).isoformat()
 
-        # Record signature in job audit log
-        job["approvalSignatures"].append({
+        # Record the approval on the job
+        job["approvals"].append({
             "stepId": step_id,
-            "signature": signature,
-            "approverAddress": approver,
-            "chainId": verification["chainId"],
+            "approver": approver,
             "timestamp": now_iso,
         })
 
@@ -658,9 +656,9 @@ class TopologyEngine:
             step["status"] = "completed"
             step["completed_at"] = now_iso
             if step["id"] == step_id:
-                step["output"] = f"Cryptographically approved by {approver} (EIP-712 sig: {signature[:12]}...)"
+                step["output"] = f"Approved by {approver}"
             else:
-                step["output"] = "Downstream tier executed successfully following cryptographic gate clearance"
+                step["output"] = "Downstream tier executed successfully after approval"
 
         job["status"] = "completed"
         job["requiresGateApproval"] = False
@@ -707,7 +705,7 @@ class TopologyEngine:
             event_type="gate_approved",
             message=f"Gate approval submitted for step {step_id} by {approver}. Job unblocked.",
             step_id=step_id,
-            details={"signature": signature, "approver": approver},
+            details={"approver": approver},
         )
         self._record_timeline_event(
             job_id=job["jobId"],
@@ -722,13 +720,12 @@ class TopologyEngine:
             "jobId": job["jobId"],
             "incidentId": job.get("incidentId"),
             "stepId": step_id,
-            "approverAddress": approver,
-            "signature": signature,
+            "approver": approver,
             "status": "completed",
             "elapsedRtoSeconds": elapsed_rto,
             "rollingMttrSeconds": rolling_mttr,
             "steps": job["steps"],
-            "message": f"Cryptographic gate approval verified. Recovery job {job['jobId']} unblocked and completed.",
+            "message": f"Approval recorded. Recovery job {job['jobId']} unblocked and completed.",
         }
 
     # ==========================================================================
@@ -830,7 +827,7 @@ class TopologyEngine:
             f"Target Node: {target_node}\n"
             f"Downstream Blast Radius: {blast_radius}\n"
             f"Outage Reason: {reason}\n"
-            f"Autonomous Status: Awaiting EIP-712 Gate Approval\n"
+            f"Autonomous Status: Waiting for human approval\n"
             f"Timestamp: {now_iso}"
         )
 
@@ -901,7 +898,12 @@ class TopologyEngine:
             "message": message,
             "stepId": step_id,
             "details": details or {},
+            "jobId": job_id,
+            "incidentId": incident_id,
+            "prevHash": self._audit_log[-1]["hash"] if self._audit_log else GENESIS_HASH,
         }
+        event["hash"] = self._hash_event(event)
+        self._audit_log.append(event)
         keys = []
         if job_id:
             keys.append(job_id)
@@ -911,6 +913,30 @@ class TopologyEngine:
             if k not in self._timeline_events:
                 self._timeline_events[k] = []
             self._timeline_events[k].append(event)
+
+    @staticmethod
+    def _hash_event(event: Dict[str, Any]) -> str:
+        body = {k: v for k, v in event.items() if k != "hash"}
+        return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+    def verify_audit_log(self, log_id: Optional[str] = None) -> Dict[str, Any]:
+        """Recomputes every link of the log. Finds edits, removals and reordering, except removal of the newest records."""
+        prev, broken_at = GENESIS_HASH, None
+        for i, event in enumerate(self._audit_log):
+            if event["prevHash"] != prev or event["hash"] != self._hash_event(event):
+                broken_at = i
+                break
+            prev = event["hash"]
+        records = [e for e in self._audit_log if log_id is None or log_id in (e["jobId"], e["incidentId"])]
+        if log_id and not records:
+            raise ValueError(f"No audit records found for '{log_id}'.")
+        return {
+            "verified": broken_at is None,
+            "brokenAt": broken_at,
+            "totalRecords": len(self._audit_log),
+            "headHash": self._audit_log[-1]["hash"] if self._audit_log else GENESIS_HASH,
+            "records": records,
+        }
 
     def _get_timeline_events(self, key: str) -> List[Dict[str, Any]]:
         return self._timeline_events.get(key, [])

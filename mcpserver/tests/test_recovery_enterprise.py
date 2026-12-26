@@ -131,25 +131,7 @@ async def test_human_approval_gate_unblocking_and_mttr(async_client: AsyncClient
     assert rec_data["status"] == "pending_approval"
     assert rec_data["requiresGateApproval"] is True
 
-    # Step 2: Sign approval gate using horizon_sign_approval_gate
-    sign_res = await async_client.post("/mcp", json={
-        "jsonrpc": "2.0",
-        "id": 107,
-        "method": "tools/call",
-        "params": {
-            "name": "horizon_sign_approval_gate",
-            "arguments": {
-                "incident_id": rec_data["incidentId"],
-                "step_id": 1,
-                "signer_address": "0x73595081334A18D4298A160b162faB4Fb4B3c85B"
-            }
-        }
-    })
-    sign_data = json.loads(sign_res.json()["result"]["content"][0]["text"])
-    tx_hash = sign_data["txHash"]
-    assert tx_hash.startswith("0x")
-
-    # Step 3: Submit cryptographic gate approval using horizon_submit_gate_approval
+    # Step 2: Approve by name
     submit_res = await async_client.post("/mcp", json={
         "jsonrpc": "2.0",
         "id": 108,
@@ -159,8 +141,7 @@ async def test_human_approval_gate_unblocking_and_mttr(async_client: AsyncClient
             "arguments": {
                 "job_id": job_id,
                 "step_id": 1,
-                "signature": tx_hash,
-                "approver_address": "0x73595081334A18D4298A160b162faB4Fb4B3c85B"
+                "approver": "Asha Rao"
             }
         }
     })
@@ -175,7 +156,7 @@ async def test_human_approval_gate_unblocking_and_mttr(async_client: AsyncClient
     for step in submit_data["steps"]:
         assert step["status"] == "completed"
 
-    # Step 4: Verify incident timeline via horizon_get_incident_timeline
+    # Step 3: Verify incident timeline via horizon_get_incident_timeline
     timeline_res = await async_client.post("/mcp", json={
         "jsonrpc": "2.0",
         "id": 109,
@@ -199,8 +180,8 @@ async def test_human_approval_gate_unblocking_and_mttr(async_client: AsyncClient
 
 
 @pytest.mark.asyncio
-async def test_tool_submit_gate_approval_invalid_signature(async_client: AsyncClient):
-    """Verifies that submitting an invalid cryptographic signature fails with error."""
+async def test_tool_submit_gate_approval_wrong_step(async_client: AsyncClient):
+    """Verifies that only the step waiting for approval can be approved."""
     # Trigger gated recovery
     rec_res = await async_client.post("/mcp", json={
         "jsonrpc": "2.0",
@@ -214,7 +195,7 @@ async def test_tool_submit_gate_approval_invalid_signature(async_client: AsyncCl
     rec_data = json.loads(rec_res.json()["result"]["content"][0]["text"])
     job_id = rec_data["jobId"]
 
-    # Submit bad signature (non-hex, invalid format)
+    # Step 2 is not the gated step
     bad_res = await async_client.post("/mcp", json={
         "jsonrpc": "2.0",
         "id": 111,
@@ -223,16 +204,15 @@ async def test_tool_submit_gate_approval_invalid_signature(async_client: AsyncCl
             "name": "horizon_submit_gate_approval",
             "arguments": {
                 "job_id": job_id,
-                "step_id": 1,
-                "signature": "invalid_sig_xyz",
-                "approver_address": "0x73595081334A18D4298A160b162faB4Fb4B3c85B"
+                "step_id": 2,
+                "approver": "Asha Rao"
             }
         }
     })
     assert bad_res.status_code == 200
     result_data = bad_res.json()["result"]
     assert result_data["isError"] is True
-    assert "Execution error" in result_data["content"][0]["text"]
+    assert "not waiting for approval" in result_data["content"][0]["text"]
 
 
 @pytest.mark.asyncio

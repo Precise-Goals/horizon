@@ -192,7 +192,7 @@ async def test_tool_trigger_recovery_restore_from_backup_playbook(async_client: 
     - Step 3: Flush Stale Cache & Warm In-Memory Store (low risk, pending)
     - Step 4: Rebalance Event Consumer Partitions (low risk, pending)
     - Step 5: Release Ingress Traffic Barrier & Reset Probes (low risk, pending)
-    - Job is paused awaiting cryptographic EIP-712 human-in-the-loop gate approval.
+    - Job is paused awaiting human approval.
     """
     # 1. Simulate failure on database
     topology_engine.simulate_failure("db-primary", reason="Disk block corruption detected")
@@ -257,14 +257,14 @@ async def test_tool_trigger_recovery_restore_from_backup_playbook(async_client: 
 
 
 # ==============================================================================
-# horizon_submit_gate_approval: EIP-712 Unblocking & RTO/MTTR Calculation
+# horizon_submit_gate_approval: Unblocking & RTO/MTTR Calculation
 # ==============================================================================
 
 @pytest.mark.asyncio
 async def test_tool_submit_gate_approval_unblocks_and_completes_job(async_client: AsyncClient):
     """
-    Verifies that submitting a valid 0x EIP-712 signature:
-    - Cryptographically authorizes step 1
+    Verifies that a named approval:
+    - Authorizes step 1
     - Unblocks the paused recovery job
     - Executes and marks all remaining downstream tiers as completed
     - Restores cluster node states to healthy
@@ -281,9 +281,8 @@ async def test_tool_submit_gate_approval_unblocks_and_completes_job(async_client
     assert rec_res["status"] == "pending_approval"
     assert rec_res["requiresGateApproval"] is True
 
-    # 2. Submit EIP-712 cryptographic signature approval
-    valid_sig = "0x" + "9f" * 32
-    signer = "0x73595081334A18D4298A160b162faB4Fb4B3c85B"
+    # 2. Approve by name
+    approver = "Asha Rao"
 
     payload = {
         "jsonrpc": "2.0",
@@ -294,8 +293,7 @@ async def test_tool_submit_gate_approval_unblocks_and_completes_job(async_client
             "arguments": {
                 "job_id": job_id,
                 "step_id": 1,
-                "signature": valid_sig,
-                "approver_address": signer,
+                "approver": approver,
             },
         },
     }
@@ -307,8 +305,7 @@ async def test_tool_submit_gate_approval_unblocks_and_completes_job(async_client
     assert data["jobId"] == job_id
     assert data["stepId"] == 1
     assert data["status"] == "completed"
-    assert data["approverAddress"] == signer
-    assert data["signature"] == valid_sig
+    assert data["approver"] == approver
 
     # Verify RTO and MTTR metrics calculation
     assert isinstance(data["elapsedRtoSeconds"], float)
@@ -323,8 +320,8 @@ async def test_tool_submit_gate_approval_unblocks_and_completes_job(async_client
         assert s["status"] == "completed"
         assert s["completed_at"] is not None
 
-    # Step 1 should record cryptographic approval
-    assert signer in steps[0]["output"]
+    # Step 1 records who approved it
+    assert approver in steps[0]["output"]
 
     # Verify cluster node health is fully restored
     assert topology_engine.get_node("db-primary").status == "healthy"
@@ -333,8 +330,8 @@ async def test_tool_submit_gate_approval_unblocks_and_completes_job(async_client
 
 
 @pytest.mark.asyncio
-async def test_tool_submit_gate_approval_invalid_signature_error(async_client: AsyncClient):
-    """Verifies that non-hex or malformed signature is rejected with error."""
+async def test_tool_submit_gate_approval_needs_a_real_name(async_client: AsyncClient):
+    """Verifies that a blank approver is rejected."""
     rec_res = topology_engine.trigger_recovery(
         target_node_id="db-primary",
         strategy="database_failover",
@@ -350,7 +347,7 @@ async def test_tool_submit_gate_approval_invalid_signature_error(async_client: A
             "arguments": {
                 "job_id": job_id,
                 "step_id": 1,
-                "signature": "invalid-non-hex-sig",
+                "approver": "  ",
             },
         },
     }
@@ -358,7 +355,7 @@ async def test_tool_submit_gate_approval_invalid_signature_error(async_client: A
     assert res.status_code == 200
     data = res.json()
     assert data["result"]["isError"] is True
-    assert "Invalid signature format" in data["result"]["content"][0]["text"]
+    assert "approver name is required" in data["result"]["content"][0]["text"]
 
 
 # ==============================================================================
@@ -529,17 +526,6 @@ def test_sarvam_prompt_sanitization():
     assert "\x00" not in cleaned
     assert "\x08" not in cleaned
     assert "What happened to database?" in cleaned
-
-
-def test_blockchain_merkle_leaf_formatting():
-    """Verifies deterministic SHA-256 leaf hash calculation for audit anchoring."""
-    from app.engine.blockchain import blockchain_engine
-    leaf = blockchain_engine.format_audit_merkle_leaf("INC-100", "RESTART_POD", "Commander")
-    assert leaf.startswith("0x")
-    assert len(leaf) == 66
-    leaf2 = blockchain_engine.format_audit_merkle_leaf("INC-100", "RESTART_POD", "Commander")
-    assert leaf == leaf2
-
 
 
 def test_sarvam_indic_response_formatter():
