@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, useLocation } from 'react-router';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { OnboardingGate } from '../auth/OnboardingGate';
@@ -54,18 +54,16 @@ export const RootLayout: React.FC = () => {
                 : 'max-w-6xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12'
             )}
           >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={location.pathname}
-                initial={{ opacity: 0, y: 14, scale: 0.995 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.995 }}
-                transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                className={cn('w-full', !isHome && !isTopology && 'tech-scope')}
-              >
-                <Outlet />
-              </motion.div>
-            </AnimatePresence>
+            {/* No exit animation: the outlet is live, so it would show the next page while the old one leaves. */}
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+              className={cn('w-full min-h-[70vh]', !isHome && !isTopology && 'tech-scope')}
+            >
+              <Outlet />
+            </motion.div>
           </div>
         </main>
         {/* Antigravity-Style Monumental Footer (Maintains Poppins / font-sans) */}
