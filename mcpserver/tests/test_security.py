@@ -27,7 +27,7 @@ async def test_signed_out_requests_change_nothing(async_client):
 def test_every_changing_tool_has_a_role():
     open_tools = {t["name"] for t in get_tool_definitions()} - set(TOOL_ROLES)
     assert open_tools == {"horizon_get_topology", "horizon_verify_audit_log", "horizon_synthesize_yaml", "horizon_ask_sre",
-                          "horizon_diagnose_cluster", "horizon_get_incident_timeline"}
+                          "horizon_diagnose_cluster", "horizon_get_incident_timeline", "horizon_search_runbooks"}
 
 
 @pytest.mark.asyncio

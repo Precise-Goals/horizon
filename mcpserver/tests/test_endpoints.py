@@ -10,7 +10,7 @@ async def test_health_check(async_client: AsyncClient):
     data = res.json()
     assert data["status"] == "healthy"
     assert data["service"] == "horizon-mcp-server"
-    assert data["tools_registered"] == 12
+    assert data["tools_registered"] == 14
     assert "timestamp" in data
 
     # Verify alias /api/v1/health
@@ -80,7 +80,7 @@ async def test_direct_mcp_tools_list(async_client: AsyncClient):
     data = res.json()
     assert "tools" in data["result"]
     tools = data["result"]["tools"]
-    assert len(tools) == 12
+    assert len(tools) == 14
     tool_names = [t["name"] for t in tools]
     expected_tools = [
         "horizon_get_topology",
@@ -179,8 +179,8 @@ async def test_rest_tools_catalogue_endpoint(async_client: AsyncClient):
     assert res.status_code == 200
     data = res.json()
     assert data["status"] == "success"
-    assert data["count"] == 12
-    assert len(data["tools"]) == 12
+    assert data["count"] == 14
+    assert len(data["tools"]) == 14
     tool_names = [t["name"] for t in data["tools"]]
     assert "horizon_probe_health" in tool_names
     assert "horizon_submit_gate_approval" in tool_names

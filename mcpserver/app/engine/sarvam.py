@@ -2,7 +2,7 @@ import json
 import logging
 import re
 from datetime import datetime, timezone
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 import httpx
 from app.config import settings
 
@@ -16,34 +16,35 @@ class SarvamAiEngine:
         self.endpoint = f"{self.base_url}/v1/chat/completions"
         self.model = settings.SARVAM_MODEL
 
-    async def chat(self, messages: List[Dict[str, str]]) -> Optional[str]:
-        """Async call to Sarvam AI completions endpoint."""
-        if not self.api_key:
+    async def complete(self, messages: List[Dict[str, str]], timeout: float = 15.0) -> Optional[Dict[str, Any]]:
+        """Calls Sarvam's cloud or a local OpenAI-style server. Returns the text and token counts, or None."""
+        is_cloud = self.base_url == "https://api.sarvam.ai"
+        if is_cloud and not self.api_key:
             return None
         try:
-            async with httpx.AsyncClient(timeout=15.0) as client:
+            async with httpx.AsyncClient(timeout=timeout) as client:
                 res = await client.post(
                     self.endpoint,
-                    headers={
-                        "Content-Type": "application/json",
-                        "api-subscription-key": self.api_key,
-                    },
-                    json={
-                        "model": self.model,
-                        "messages": messages,
-                    },
+                    # The key is only ever sent to Sarvam
+                    headers={"api-subscription-key": self.api_key} if is_cloud else {},
+                    json={"model": self.model, "messages": messages},
                 )
-                if res.status_code == 200:
-                    data = res.json()
-                    choices = data.get("choices", [])
-                    if choices and "message" in choices[0]:
-                        msg = choices[0]["message"]
-                        return (msg.get("content") or msg.get("reasoning_content") or "").strip()
-                else:
-                    logger.warning(f"Sarvam API responded with status {res.status_code}")
-        except Exception as e:
-            logger.warning(f"Sarvam AI API connection notice (using SRE heuristics): {e}")
-        return None
+            if res.status_code != 200:
+                logger.warning("AI model responded with status %s", res.status_code)
+                return None
+            data = res.json()
+            msg = data["choices"][0]["message"]
+            text = (msg.get("content") or msg.get("reasoning_content") or "").strip()
+            usage = data.get("usage") or {}
+            return {"text": text, "tokensIn": usage.get("prompt_tokens"), "tokensOut": usage.get("completion_tokens")}
+        except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
+            logger.warning("AI model not reachable, using fixed rules: %s", type(exc).__name__)
+            return None
+
+    async def chat(self, messages: List[Dict[str, str]]) -> Optional[str]:
+        """Returns the model's answer, or None when it is unavailable."""
+        result = await self.complete(messages)
+        return result["text"] if result else None
 
     def is_domain_query(self, query: str) -> bool:
         """Domain guardrail: verifies question relates to SRE, AIOps, or infrastructure."""

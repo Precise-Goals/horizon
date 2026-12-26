@@ -499,6 +499,20 @@ Loads your own services and dependencies, rejects cycles and computes blast radi
   - `nodes` (*array*, required): Services with `id`, and optionally `name`, `type` and `dependencies`.
   - `pipeline_name` (*string*, optional).
 
+### 13. `horizon_search_runbooks`
+Searches runbooks and past incidents. Results depend on your role, and documents that give orders to an AI are left out.
+
+- **Parameters**: `query` (*string*, required), `service` (*string*, optional).
+
+### 14. `horizon_plan_recovery`
+Drafts a recovery plan. Every step has a trusted source and the dependency graph sets the order. Nothing is run.
+
+- **Parameters**: `text` (*string*, required): alert text or a description of the problem.
+
+### Sign-in
+
+Tools that change something need an `Authorization: Bearer <token>` header: `engineer` for simulations and plans, `approver` for approvals. Offline operators get a token from `POST /api/v1/auth/login`.
+
 ---
 
 ## ⚡ Inbound Alert Webhook Pipeline
