@@ -125,7 +125,7 @@ export const AlertSoundToast: React.FC<AlertSoundToastProps> = ({
             {/* Remediation Workflow Notice */}
             <div className="pt-2 border-t border-[#E8DAC8] flex items-center justify-between text-xs font-mono text-[#6E6258]">
               <span>Recovery:</span>
-              <span className="font-semibold text-[#0047AB]">{isResolved ? 'Done' : 'Waiting for a person'}</span>
+              <span className="font-semibold text-[#0047AB]">{isResolved ? 'Done' : 'See the alert on the page'}</span>
             </div>
           </motion.div>
         </div>

@@ -1,5 +1,7 @@
 """Search, guardrails, ordering, approval and the routes of the guarded pipeline."""
 import json
+import re
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -196,3 +198,16 @@ async def test_mcp_tools_search_and_plan(async_client):
     assert found["removedAsUnsafe"] == 1 and "UP-001" not in [d["id"] for d in found["documents"]]
     plan = json.loads((await call("horizon_plan_recovery", {"text": "Redis is evicting keys, people are signed out"}))["content"][0]["text"])
     assert plan["status"] == "planned" and all(s["status"] == "pending" for s in plan["plan"])
+
+
+async def test_every_drill_on_the_observability_page_finds_a_plan_without_the_model():
+    source = (Path(__file__).parents[2] / "apps/web/src/lib/useDrillRecovery.ts").read_text(encoding="utf-8")
+    drills = dict(re.findall(r"^  '([a-z-]+)': '(.+)',$", source, re.M))
+    pipeline = Pipeline(TopologyEngine(), knowledge, Store(), 0)
+    assert set(drills) == {n.id for n in pipeline.graph.get_nodes()}
+    for service, message in drills.items():
+        run = pipeline.new_run(message, ENGINEER, [{"service": service, "message": message, "severity": "critical"}], None)
+        async for _ in pipeline.start(run):
+            pass
+        assert run["incident"]["root"] == service
+        assert run["status"] == ("waiting" if service == "db-primary" else "recovered"), (service, run["message"])

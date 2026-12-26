@@ -117,7 +117,13 @@ async function follow(path: string, body: unknown, getToken: GetToken, onRun: (r
   await readLines(res.body, (line) => onRun(JSON.parse(line)));
 }
 
-export const startRun = (body: { scenario?: string; text?: string }, getToken: GetToken, onRun: (run: PipelineRun) => void) =>
+export interface ServiceAlert {
+  service: string;
+  message: string;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+}
+
+export const startRun = (body: { scenario?: string; text?: string; alerts?: ServiceAlert[] }, getToken: GetToken, onRun: (run: PipelineRun) => void) =>
   follow('/pipeline/runs', body, getToken, onRun);
 
 export const decideStep = (run: PipelineRun, stepId: number, approve: boolean, getToken: GetToken, onRun: (run: PipelineRun) => void) =>

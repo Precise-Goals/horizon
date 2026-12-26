@@ -68,9 +68,9 @@ export const DEFAULT_PROBES: ServiceProbe[] = [
 ];
 
 export const DEFAULT_BLAST_RADIUS: Record<string, string[]> = {
-  'db-primary': ['redis-cache', 'auth-service', 'payment-worker'],
-  'redis-cache': ['auth-service', 'api-gateway'],
-  'kafka-queue': ['payment-worker', 'api-gateway'],
+  'db-primary': ['redis-cache', 'kafka-queue', 'auth-service', 'payment-worker', 'api-gateway', 'web-frontend'],
+  'redis-cache': ['auth-service', 'api-gateway', 'web-frontend'],
+  'kafka-queue': ['payment-worker', 'api-gateway', 'web-frontend'],
   'auth-service': ['api-gateway', 'web-frontend'],
   'payment-worker': ['api-gateway', 'web-frontend'],
   'api-gateway': ['web-frontend'],

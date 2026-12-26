@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence, type BezierDefinition } from 'framer-motion';
-import { Link } from 'react-router';
-import { Activity, ArrowRight, Flame, Radio, RotateCcw, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
+import { Activity, Flame, Radio, RotateCcw, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
 import { Card } from '../components/common/Card';
 import { AlertSoundToast } from '../components/observability/AlertSoundToast';
 import { DeploySteps } from '../components/observability/DeploySteps';
 import { DetailsPanel, type DetailsTab } from '../components/observability/DetailsPanel';
+import { DrillAlert } from '../components/observability/DrillAlert';
 import { FailureCards } from '../components/observability/FailureCards';
 import { LatencyChart } from '../components/observability/LatencyChart';
 import { PipelineYamlEditor } from '../components/observability/PipelineYamlEditor';
@@ -33,7 +33,9 @@ import {
   type ServiceProbe,
   type TelemetryPoint,
 } from '../lib/observability';
+import type { PipelineRun } from '../lib/pipeline';
 import { useAlertSound } from '../lib/useAlertSound';
+import { DRILL_SYMPTOMS, useDrillRecovery } from '../lib/useDrillRecovery';
 import { cn } from '../lib/utils';
 
 const EASE: BezierDefinition = [0.16, 1, 0.3, 1];
@@ -128,6 +130,34 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
     () => initialPipeline?.validation ?? compileYaml(ECOMMERCE_TEMPLATE_YAML)
   );
 
+  // Copies each server update onto the page, so services turn green as the run brings them back
+  const showRecovery = (run: PipelineRun) => {
+    const { health } = run;
+    setServices((prev) =>
+      prev.map((s) => {
+        const status = health[s.id];
+        if (!status || status === s.status) return s;
+        clusterState.setNodeStatus(s.id, status);
+        if (status === 'healthy') return { ...s, status, latencyMs: healthyLatency(s.type), errorRate: 0, consecutiveMisses: 0 };
+        return { ...s, status };
+      })
+    );
+    const line = run.status === 'running' ? run.stages.filter((s) => s.status === 'passed').map((s) => `${s.label}: ${s.summary}`).pop() : run.message;
+    if (line) setAiLogs((prev) => (prev[prev.length - 1] === line ? prev : [...prev, line]));
+    if (run.status === 'recovered') {
+      stopAlertAudio();
+      closeAlertToast();
+      setActiveIncident((prev) => prev && { ...prev, status: 'RESOLVED', consecutiveMisses: 0 });
+    }
+  };
+  const recovery = useDrillRecovery(showRecovery);
+
+  // The server knows the default services. A custom pipeline is repaired by redeploying it here.
+  const recoverDrill = (nodeId: string) => {
+    if (nodeId in DRILL_SYMPTOMS) void recovery.start(nodeId);
+    else void deployPipeline(true);
+  };
+
   const handleYamlChange = (newYaml: string) => {
     setCustomYaml(newYaml);
     setPipelineValidation(compileYaml(newYaml));
@@ -137,6 +167,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
     setAutoRemediate(enabled);
     pipelineDeployer.setAutoRemediate(enabled);
     clusterState.setAutoRemediate(enabled);
+    if (enabled && activeIncident?.status === 'FIRING' && !recovery.run && !recovery.busy) recoverDrill(activeIncident.targetNode);
   };
 
   // Re-compute production Kubernetes manifests and background cryptographic checksums
@@ -186,7 +217,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
   }, [initialPipeline]);
 
   // Deploys the custom pipeline to the simulated cluster, node by node
-  const deployPipeline = async () => {
+  const deployPipeline = async (repair = autoRemediate) => {
     if (!pipelineValidation.isValid || pipelineValidation.nodes.length === 0) return;
 
     if (isDeploying) {
@@ -206,7 +237,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
       pipelineName: pipelineValidation.pipelineName,
       nodes: pipelineValidation.nodes,
       topologicalLevels: pipelineValidation.topologicalLevels,
-      autoRemediate: autoRemediate,
+      autoRemediate: repair,
       isNodeFailing: (nodeId) => {
         const probe = servicesRef.current.find((s) => s.id === nodeId);
         const clusterNode = clusterState.getNode(nodeId);
@@ -270,6 +301,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
 
   // Goes back to the default services
   const resetToDefaultCluster = () => {
+    recovery.clear();
     stopAlertAudio();
     closeAlertToast();
     try {
@@ -324,9 +356,10 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
   // Takes one simulated service down and raises the alert
   const triggerOutageSimulation = (nodeId: string) => {
     playPagerChime();
+    recovery.clear();
 
-    const target = services.find((s) => s.id === nodeId) || services[0];
-    const blast = customBlastRadiusMap[nodeId] || clusterState.getGraph().computeBlastRadius(nodeId).affectedNodeIds || [];
+    const target = services.find((s) => s.id === nodeId) ?? pipelineValidation.nodes.find((n) => n.id === nodeId) ?? services[0];
+    const blast = customBlastRadiusMap[nodeId] ?? pipelineValidation.blastRadiusMap[nodeId] ?? clusterState.getGraph().computeBlastRadius(nodeId).affectedNodeIds;
 
     setActiveDrill(nodeId);
     // Update service probes with 3-miss threshold tripped
@@ -376,12 +409,14 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
       ...prev,
       `🚨 Incident ${incidentId}: ${target.name} missed 3 health checks in a row (simulated).`,
       `Also affected: ${blast.length ? blast.join(', ') : 'nothing else'}.`,
-      'Horizon does not repair anything from this page. Start a recovery on the Pipeline page, or end the drill.',
+      autoRemediate ? 'Auto-Remedy is on, so a recovery is starting.' : 'Auto-Remedy is off. Turn it on or choose "Recover now".',
     ]);
+    if (autoRemediate) recoverDrill(target.id);
   };
 
   // Ends the drill and brings the simulated services back
   const endDrill = () => {
+    recovery.clear();
     stopAlertAudio();
     closeAlertToast();
     if (activeIncident) {
@@ -416,7 +451,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
     >
       <PageHeader
         title="Observability"
-        description="Take a simulated service down and see the alert after three missed health checks. Real recovery runs are on the Pipeline page."
+        description="Take a simulated service down, see the alert, and watch Horizon bring it back. Risky steps wait for your approval."
         art="pulse"
       />
 
@@ -481,32 +516,35 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
           <RotateCcw className="w-3.5 h-3.5" />
           <span>End the drill</span>
         </button>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={autoRemediate}
+          onClick={() => changeAutoRemediate(!autoRemediate)}
+          className={cn(
+            'min-h-11 px-3 rounded-xl text-xs font-semibold border cursor-pointer',
+            autoRemediate ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-[#FAF3EA] border-[#E5D7C5] text-[#5A4E44]'
+          )}
+        >
+          Auto-Remedy: {autoRemediate ? 'ON' : 'OFF'}
+        </button>
       </motion.div>
 
       {/* Alert */}
       <AnimatePresence>
-        {isFiring && activeIncident && (
-          <motion.section
-            aria-label="Active alert"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.2 }}
-            className="flex flex-col justify-between gap-4 rounded-2xl bg-[#B91C1C] p-5 text-white md:flex-row md:items-center"
-          >
-            <div className="space-y-1">
-              <p className="font-mono text-sm">{activeIncident.id}, simulated</p>
-              <h3 className="text-lg font-semibold">{activeIncident.title}</h3>
-              <p className="max-w-3xl text-sm">{activeIncident.summary}</p>
-              {activeIncident.blastRadius.length > 0 && <p className="text-sm">Also affected: {activeIncident.blastRadius.join(', ')}</p>}
-            </div>
-            <Link
-              to="/pipeline"
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-[#0047AB]"
-            >
-              Start a recovery run <ArrowRight className="size-4" />
-            </Link>
-          </motion.section>
+        {activeIncident && (
+          <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.2 }}>
+            <DrillAlert
+              incident={activeIncident}
+              resolved={activeIncident.status === 'RESOLVED'}
+              run={recovery.run}
+              busy={recovery.busy || isDeploying}
+              error={recovery.error}
+              onRecover={() => recoverDrill(activeIncident.targetNode)}
+              onDecide={recovery.decide}
+            />
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -574,7 +612,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
         autoRemediate={autoRemediate}
         onYamlChange={handleYamlChange}
         onAutoRemediateChange={changeAutoRemediate}
-        onDeploy={deployPipeline}
+        onDeploy={() => deployPipeline()}
         onReset={resetToDefaultCluster}
       >
         {deployProgress && <DeploySteps deployProgress={deployProgress} onAutoRemediateChange={changeAutoRemediate} />}
