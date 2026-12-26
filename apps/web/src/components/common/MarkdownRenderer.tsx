@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { marked } from 'marked';
+import { renderSafeMarkdown } from '../../lib/markdown';
 import { cn } from '../../lib/utils';
 
 interface MarkdownRendererProps {
@@ -8,16 +8,7 @@ interface MarkdownRendererProps {
 }
 
 export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, className }) => {
-  const html = useMemo(() => {
-    try {
-      return marked.parse(content || '', {
-        breaks: true,
-        gfm: true,
-      }) as string;
-    } catch {
-      return content || '';
-    }
-  }, [content]);
+  const html = useMemo(() => renderSafeMarkdown(content || ''), [content]);
 
   return (
     <div
