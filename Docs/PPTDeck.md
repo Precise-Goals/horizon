@@ -1,3 +1,5 @@
+> **Out of date.** This was written for the blockchain version of Horizon. Its recovery-time figures (such as 45 minutes to 87 seconds) were never measured. Do not present it. Use [`conceptnote.docx`](./conceptnote.docx) and [`ARCHITECTURE.md`](./ARCHITECTURE.md) until the new pitch is written from measured results.
+
 # Horizon — Master Pitch Presentation Deck (`PPTDeck.md`)
 ## Sovereign Autonomous Enterprise Infrastructure Recovery Platform
 **Based on Technical Research Paper: *Horizon: Dependency-Aware Autonomous Infrastructure Recovery — Architecture, Prior-Art Analysis and Patentability Assessment* (October 2026)**  

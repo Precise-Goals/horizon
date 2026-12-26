@@ -11,10 +11,9 @@ This document outlines the hard constraints and requirements for the Horizon pro
     *   **Style:** Neo-brutalistic with consistent fonts, bento grids, and glassmorphism accents.
 *   **Backend:** Python (FastAPI or Flask).
 *   **Authentication:** Firebase Authentication (already set up).
-*   **Database:** Firebase Realtime Database (already set up).
+*   **Database:** SQLite on the server (planned). State is in memory today.
 *   **Infrastructure:** Docker or Kubernetes for orchestration and simulation.
-*   **Blockchain Integration:** Web3 for NFT-based SaaS subscription plans.
-*   **AI/LLM:** Optional LLM agent integration for intelligent recovery suggestions.
+*   **AI/LLM:** Sarvam AI through the server. The model must never set the recovery order. A local model is planned.
 
 ## 2. Coding Conventions
 
@@ -43,7 +42,7 @@ This document outlines the hard constraints and requirements for the Horizon pro
 ## 5. Security Constraints
 
 *   **API Security:** All API endpoints MUST be authenticated.
-*   **Credential Storage:** Blockchain-based secure credential storage.
+*   **Credential Storage:** Secrets live in server environment variables only, never in the website or the repository.
 *   **Auditability:** Full audit trail for all system and user actions.
 *   **Access Control:** Role-Based Access Control (RBAC) enforced for team access.
 

@@ -16,7 +16,7 @@ export const PLANS: Plan[] = [
     name: 'Explorer',
     priceInr: 0,
     audience: 'For trying Horizon on one cluster',
-    features: ['Up to 10 services', 'Dependency map and blast radius', 'Restart playbooks', '24 hours of history'],
+    features: ['Up to 5 services', 'Dependency map and blast radius', 'Restart playbooks', '24 hours of history'],
   },
   {
     id: 'guardian',
@@ -31,7 +31,7 @@ export const PLANS: Plan[] = [
     name: 'Sentinel',
     priceInr: 24999,
     audience: 'For platform teams with on-call rotas',
-    features: ['Up to 250 services', 'Everything in Guardian', 'Approval rules by risk', '30 days of audit history', 'Priority support'],
+    features: ['Up to 500 services', 'Everything in Guardian', 'Approval rules by risk', '30 days of audit history', 'Priority support'],
   },
   {
     id: 'enterprise',

@@ -1,3 +1,5 @@
+> **Out of date.** This was written for the blockchain version of Horizon. Its recovery-time figures (such as 45 minutes to 87 seconds) were never measured. Do not present it. Use [`conceptnote.docx`](./conceptnote.docx) and [`ARCHITECTURE.md`](./ARCHITECTURE.md) until the new pitch is written from measured results.
+
 # Horizon: Project Brief for Judges
 
 *Autonomous Enterprise Infrastructure Recovery Platform. Prepared 9 October 2026.*

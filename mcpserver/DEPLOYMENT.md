@@ -10,8 +10,7 @@ The MCP server is engineered specifically to run efficiently within Render Free 
 
 1. A [Render account](https://render.com) (free, no credit card required).
 2. GitHub or GitLab repository containing this `mcpserver` directory.
-3. Your **Sarvam AI API Key** (defaults to the key in the root repository `.env`).
-4. (Optional) Custom RPC URL for MST Blockchain Testnet.
+3. Your **Sarvam AI API Key**.
 
 ---
 
@@ -78,10 +77,9 @@ ENVIRONMENT=production
 SARVAM_API_KEY=your_sarvam_api_key
 SARVAM_BASE_URL=https://api.sarvam.ai
 SARVAM_MODEL=sarvam-105b
-MST_TESTNET_RPC=https://testnetrpc.mstblockchain.com
-MST_CHAIN_ID=91562037
-MST_EXPLORER_URL=https://testnet.mstscan.com
-HORIZON_AUDIT_CONTRACT=0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7
+INCIDENT_WEBHOOK_SECRET=a_long_random_value
+ALERT_WEBHOOK_URL=your_slack_or_teams_webhook
+CORS_ORIGINS=https://horizon-aiops.vercel.app
 ```
 
 ### Step 5: Deploy
@@ -176,5 +174,5 @@ If you want instant response times without cold starts, you can set up a free au
 ## 🔒 Security Best Practices
 
 1. **API Keys**: Never check your private `.env` file or raw private keys into source control. Always inject them via the Render Environment Variables tab.
-2. **CORS**: By default `CORS_ORIGINS=*` is enabled to allow web-based IDE clients and local AI agents to connect. To restrict access to your domain, set `CORS_ORIGINS=https://your-domain.com`.
-3. **Audit Trails**: All high-risk cluster failover steps trigger EIP-712 structured data signing requests tied to the MST Testnet contract (`0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7`).
+2. **CORS**: Browsers may call the server only from the sites in `CORS_ORIGINS`. The default is the live site and localhost. MCP clients are not browsers, so this does not affect them.
+3. **Audit log**: Approvals and recovery events are hash-linked. The log is in memory and resets when the server restarts.

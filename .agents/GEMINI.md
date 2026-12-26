@@ -1,16 +1,15 @@
 ﻿# Horizon — Project Rules
 
 ## Project Overview
-Horizon is an Autonomous Enterprise Infrastructure Recovery Platform — a SaaS product that detects infrastructure failures and orchestrates recovery across connected systems in the correct dependency order. It features Web3/NFT-based subscription plans and blockchain credential security.
+Horizon is an Autonomous Enterprise Infrastructure Recovery Platform — a SaaS product that detects infrastructure failures and orchestrates recovery across connected systems in the correct dependency order. It is moving to local AI: search over runbooks, guardrails and human approval.
 
 ## Tech Stack
 - **Frontend**: React 18+ with Vite, Bun as package manager/runtime
 - **UI Libraries**: Shadcn UI (primary), Aceternity UI, Magic UI, DaisyUI, Tailwind CSS
 - **Backend**: Python 3.11+ (FastAPI)
 - **Auth**: Firebase Authentication
-- **Database**: Firebase Realtime Database
+- **Database**: SQLite on the server (planned)
 - **Infrastructure**: Docker, Kubernetes
-- **Blockchain**: Web3, Solidity smart contracts
 - **LLM**: Optional AI agent for intelligent recovery
 
 ## Design System
@@ -48,10 +47,8 @@ Horizon is an Autonomous Enterprise Infrastructure Recovery Platform — a SaaS 
 
 ## Directory Structure Rules
 - Frontend code in `apps/web/`
-- Backend code in `apps/api/`
-- Shared types and utilities in `packages/shared/`
+- Backend code in `mcpserver/`
 - Infrastructure configs (Docker, K8s, Terraform) in `infra/`
-- Smart contracts in `contracts/`
 - Documentation in `Docs/`
 
 ## DO NOT

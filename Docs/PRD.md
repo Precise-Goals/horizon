@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-Horizon is an Autonomous Enterprise Infrastructure Recovery Platform designed to revolutionize how organizations handle critical system outages and infrastructure failures. Delivered as a modern Software-as-a-Service (SaaS) platform with Web3/NFT-based subscription tiers, Horizon provides continuous system monitoring, dependency-aware impact assessment, and automated, orchestrated recovery playbooks. 
+Horizon is an Autonomous Enterprise Infrastructure Recovery Platform designed to revolutionize how organizations handle critical system outages and infrastructure failures. Delivered as a modern Software-as-a-Service (SaaS) platform, Horizon provides continuous system monitoring, dependency-aware impact assessment, and automated, orchestrated recovery playbooks. 
 
 In today's highly complex microservices and distributed systems architectures, downtime is exponentially costly. When failures occur, the order in which services are brought back online is just as critical as the recovery itself. Horizon intelligently maps these dependencies, identifies root causes through LLM-assisted analysis, and orchestrates the precise recovery sequence required to restore full operational capacity, requiring human intervention only for high-risk approval gates.
 
@@ -53,7 +53,7 @@ Horizon is built for enterprise technology teams that manage complex, high-stake
 
 3. **IT Operations Managers / Directors:**
    - *Needs:* Auditability, SLA compliance, cost reduction, and security.
-   - *Value:* Detailed audit logs, immutable recovery timelines, and verifiable security via Web3 credentials.
+   - *Value:* Detailed audit logs, recovery timelines, and an audit log that shows tampering.
 
 4. **Incident Commanders:**
    - *Needs:* Clear communication, actionable insights, and centralized control during major outages.
@@ -89,16 +89,14 @@ Horizon is built for enterprise technology teams that manage complex, high-stake
 
 ### 5.6 Approval Gates & Human Oversight
 - Policy-based definition of "high-risk" steps (e.g., dropping a database table, initiating a full region failover).
-- Pausing of automated playbooks until explicit cryptographic approval is provided by an authorized user.
+- Pausing of automated playbooks until a signed-in person approves.
 
-### 5.7 Blockchain/Web3 Credential Security
-- Storage of highly sensitive infrastructure credentials and approval signatures on a secure blockchain layer.
-- Immutable verification of *who* authorized *which* critical recovery action.
+### 5.7 Verifiable Audit Log
+- Every status change, recovery and approval is recorded.
+- Each record holds the hash of the one before it, so an edited, removed or reordered record is found.
 
-### 5.8 NFT-Based SaaS Subscription Plans
-- Token-gated access to the SaaS platform.
-- Different tiers (e.g., Standard, Pro, Enterprise) represented by dynamic NFTs that unlock platform capabilities based on ownership.
-- Seamless Web3 wallet integration (BridgeKey Wallet on MST Blockchain Testnet) for authentication and subscription verification.
+### 5.8 Subscription Plans
+- Explorer (free), Guardian, Sentinel and Enterprise, priced in rupees. See the [business model](./BusinessModelCanvas.md).
 
 ---
 
@@ -110,7 +108,7 @@ Horizon is built for enterprise technology teams that manage complex, high-stake
 - **UI Responsiveness:** Frontend dashboards must load in under 2 seconds and reflect real-time changes within 500ms via WebSockets.
 
 ### 6.2 Security
-- **Authentication:** Dual-layer authentication utilizing Firebase Auth for standard web sessions and Web3 wallet signing for high-privilege actions.
+- **Authentication:** Firebase Auth on the public site, and a local sign-in for offline use. High-risk actions need a named approver.
 - **Data Protection:** All credentials and playbooks must be encrypted at rest and in transit.
 - **RBAC:** Strict Role-Based Access Control enforcing least-privilege principles for human operators.
 
@@ -136,16 +134,12 @@ Horizon utilizes a cutting-edge, highly performant technology stack to deliver o
 - **Backend:** 
   - Python (Core logic, workflow orchestration, LLM integration)
   - FastAPI (High-performance API framework)
-  - LangChain / OpenAI API (For LLM Agent capabilities)
+  - Sarvam AI (For the AI agent), with a local model planned
 - **Database & State:** 
-  - Firebase Realtime Database (For real-time dashboard updates and state synchronization)
+  - SQLite on the server (Planned, for incidents, approvals and audit records)
   - Firebase Auth (User identity)
 - **Infrastructure & Execution:** 
   - Docker & Kubernetes (For deploying the simulated environment and executing recovery playbooks)
-- **Web3 / Blockchain:**
-  - Solidity (Smart contracts for NFTs)
-  - Ethers.js / Web3.js (Frontend integration)
-  - Polygon or similar Layer 2 (For low-cost, high-speed transactions)
 
 ---
 
@@ -199,8 +193,8 @@ The final delivery of the Horizon project will include:
 | :--- | :--- | :--- | :--- |
 | **Dependency Loop:** The system detects a circular dependency in the infrastructure graph, preventing automated recovery sorting. | High | Medium | Implement cycle-detection algorithms in the graphing engine. If a cycle is detected, immediately halt automation and escalate to human operators with a clear visualization of the cycle. |
 | **False Positives:** The monitoring system incorrectly identifies a healthy service as failed, triggering unnecessary recovery actions. | Medium | High | Implement multi-factor health checking (e.g., ping + synthetic transaction + resource metric threshold) and require sustained failure states (e.g., 3 consecutive failures) before triggering playbooks. |
-| **Web3 Infrastructure Outage:** RPC nodes or the blockchain network goes down, preventing login or approval. | High | Low | Implement a highly secured, fallback local cache for emergency break-glass procedures, heavily audited and restricted to super-admins. |
-| **LLM Hallucination:** The LLM agent suggests a destructive or incorrect playbook modification. | Critical | Low | Sandboxing of all LLM outputs. The LLM can only *suggest* playbook modifications which must be cryptographically signed by an operator before execution. LLMs are never given direct write access to infrastructure. |
+| **AI Service Outage:** The model is unavailable during an incident. | Medium | Medium | Ordering and recovery never depend on the model. Answers fall back to fixed rules. |
+| **LLM Hallucination:** The LLM agent suggests a destructive or incorrect playbook modification. | Critical | Low | Sandboxing of all LLM outputs. The LLM can only *suggest* playbook modifications which must be approved by an operator before execution. LLMs are never given direct write access to infrastructure. |
 
 ---
 

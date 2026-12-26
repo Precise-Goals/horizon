@@ -63,7 +63,6 @@ apps/web/src/
 │   ├── layout/      # Layout components (Sidebar, Header, BentoGrid)
 │   ├── dashboard/   # Dashboard-specific widgets and views
 │   ├── recovery/    # Recovery engine UI, DAG visualizers, logs
-│   ├── blockchain/  # NFT/Web3 wallet connectors, minting UI
 │   └── shared/      # Shared business-logic components
 ├── pages/         # Route definitions and page wrappers
 ├── hooks/         # Custom React hooks (e.g., useRecoveryGraph)

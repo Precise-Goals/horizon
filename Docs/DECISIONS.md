@@ -22,7 +22,7 @@ This document tracks major architectural decisions for the Horizon platform.
 
 *   **Status:** Accepted
 *   **Context:** Need rapid implementation for authentication and real-time state synchronization for the recovery dashboard.
-*   **Decision:** Utilize Firebase Authentication and Firebase Realtime Database.
+*   **Decision:** Utilize Firebase Authentication and Firebase Realtime Database. *(27 December 2026: the Realtime Database was never used and is dropped. Authentication stays.)*
 *   **Consequences:** Vendor lock-in to Google Cloud, but drastically reduces backend setup time for core features.
 *   **Alternatives Considered:** Supabase (migrating would take too long given current setup), Custom PostgreSQL + WebSocket server (high initial overhead).
 
@@ -44,7 +44,7 @@ This document tracks major architectural decisions for the Horizon platform.
 
 ## ADR-006: Use Web3/NFT for SaaS Subscription Plans
 
-*   **Status:** Accepted
+*   **Status:** Superseded by ADR-011
 *   **Context:** Innovative pricing model required for the Web3 target audience.
 *   **Decision:** Implement SaaS subscription tiers as utility NFTs via Web3 integrations.
 *   **Consequences:** Requires users to have wallets, introduces blockchain transaction latency/fees, but opens unique secondary market possibilities for subscriptions.
@@ -76,8 +76,24 @@ This document tracks major architectural decisions for the Horizon platform.
 
 ## ADR-010: Blockchain for Credential Security
 
-*   **Status:** Accepted
+*   **Status:** Superseded by ADR-011
 *   **Context:** Need highly secure, tamper-proof storage for infrastructure credentials used by the recovery agents.
 *   **Decision:** Utilize blockchain-based or decentralized vault mechanisms for sensitive credential storage.
 *   **Consequences:** High security but increased complexity in retrieval and key management.
 *   **Alternatives Considered:** Standard cloud secret managers (AWS Secrets Manager/HashiCorp Vault - may be used as intermediaries).
+
+## ADR-011: Remove the Blockchain and Move to Local AI
+
+*   **Status:** Accepted, 27 December 2026. Replaces ADR-006 and ADR-010.
+*   **Context:** Horizon's users are cloud and SRE teams. The chain added wallets, a network dependency and test-network tokens, and the approval it produced was not checked by any contract. The Dell Buildathon asks for AI that runs on the local machine.
+*   **Decision:** Remove wallets, NFTs, contracts and on-chain records. A named person approves high-risk steps. Audit records are linked by hash. Plans are priced in rupees. The AI work moves towards search over runbooks, guardrails and a local model.
+*   **Consequences:** Simpler sign-in and no outside network needed for recovery. A hash chain on one server shows edits but does not stop its owner from rewriting everything, so signed records are the next step.
+*   **Alternatives Considered:** Keeping the chain as an option (two approval paths to secure), a hosted log service (does not work offline).
+
+## ADR-012: One Python Backend
+
+*   **Status:** Accepted, 27 December 2026.
+*   **Context:** The repository had a Python server and a separate Vercel API that the website never called.
+*   **Decision:** Keep the Python server only. Vercel forwards `/api` to it.
+*   **Consequences:** One place for keys, limits and state, and it can run on a single offline machine.
+*   **Alternatives Considered:** Moving everything to TypeScript (weaker support for local models and search).

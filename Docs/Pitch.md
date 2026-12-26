@@ -1,3 +1,5 @@
+> **Out of date.** This was written for the blockchain version of Horizon. Its recovery-time figures (such as 45 minutes to 87 seconds) were never measured. Do not present it. Use [`conceptnote.docx`](./conceptnote.docx) and [`ARCHITECTURE.md`](./ARCHITECTURE.md) until the new pitch is written from measured results.
+
 # Horizon — Pitch Master Guide (`Pitch.md`)
 ## The Complete Pitch Playbook: Scripts, Analogies, Slide Decks & Defense Q&A
 *Document Version: 1.0.0 | Specification: Horizon Architecture & Resilience System | Target Audience: Judges, Investors, CTOs, Enterprise Clients*

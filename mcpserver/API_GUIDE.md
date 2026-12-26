@@ -1,6 +1,6 @@
 # Horizon MCP Server — Complete API & Integration Guide
 
-The **Horizon Model Context Protocol (MCP) Server** exposes autonomous infrastructure recovery primitives, Kahn's algorithm topological sequencing, Sarvam AI manifest synthesis, and MST Testnet cryptographic governance to AI agents, IDEs, and automation pipelines.
+The **Horizon Model Context Protocol (MCP) Server** exposes autonomous infrastructure recovery primitives, Kahn's algorithm topological sequencing, Sarvam AI manifest synthesis, named approvals and a hash-linked audit log to AI agents, IDEs, and automation pipelines.
 
 ---
 
@@ -67,11 +67,10 @@ Edit `%APPDATA%\Claude\claude_desktop_config.json` (Windows) or `~/Library/Appli
 {
   "mcpServers": {
     "horizon-local": {
-      "command": "D:\\Workspace\\Projects\\veltrix\\mcpserver\\.venv\\Scripts\\python.exe",
+      "command": "path/to/mcpserver/.venv/python",
       "args": ["-m", "app.main", "--stdio"],
       "env": {
-        "SARVAM_API_KEY": "your_sarvam_api_key",
-        "MST_CHAIN_ID": "91562037"
+        "SARVAM_API_KEY": "your_sarvam_api_key"
       }
     }
   }
@@ -254,84 +253,16 @@ Executes autonomous multi-tier bottom-up recovery along Kahn topological order. 
 
 ---
 
-### 4. `horizon_sign_approval_gate`
-Formats an EIP-712 structured cryptographic data payload for Human-in-the-Loop high blast-radius recovery actions on the MST Testnet smart contract (`0x3EDad...`).
+### 4. `horizon_verify_audit_log`
+Recomputes the hash links of the audit log and reports whether any record was edited, removed or reordered. The removal of the newest records is not detected.
 
-> 🔗 **[Check Live API (Health Probe) ↗](https://horizon-mcp-server-phf8.onrender.com/health)** • **[Interactive Web Console ↗](https://horizon-mcp-server-phf8.onrender.com/)** • **[Direct JSON-RPC ↗](https://horizon-mcp-server-phf8.onrender.com/mcp)**
-
-- **Parameters:**
-  - `incident_id` (*string*, required): Active incident ID (e.g. `"INC-8820"`).
-  - `step_id` (*integer*, required): Recovery playbook step number (e.g. `1`).
-  - `signer_address` (*string*, optional): Authorizing Web3 wallet address.
-
-- **Example Call:**
-```json
-{
-  "name": "horizon_sign_approval_gate",
-  "arguments": {
-    "incident_id": "INC-8820",
-    "step_id": 1,
-    "signer_address": "0x73595081334A18D4298A160b162faB4Fb4B3c85B"
-  }
-}
-```
-
-- **Example Response:**
-```json
-{
-  "approved": true,
-  "txHash": "0x6f31b816fa8a8929e0018b335c0527ca3e7f...",
-  "chainId": 91562037,
-  "signerAddress": "0x73595081334A18D4298A160b162faB4Fb4B3c85B",
-  "contractAddress": "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7",
-  "blockExplorerUrl": "https://testnet.mstscan.com/tx/0x6f31...",
-  "eip712Domain": {
-    "name": "Horizon Autonomous Recovery Protocol",
-    "version": "1.0",
-    "chainId": 91562037,
-    "verifyingContract": "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
-  }
-}
-```
+- **Parameters**:
+  - `log_id` (*string*, optional): Recovery job or incident ID. The whole log is always checked, and only matching records are returned.
+- **Returns**: `verified`, `brokenAt` (index of the first bad record, or `null`), `totalRecords`, `headHash` and `records`.
 
 ---
 
-### 5. `horizon_verify_audit_proof`
-Queries and cryptographically verifies a SHA-256 Merkle root audit proof against immutable MST Testnet block logs.
-
-> 🔗 **[Check Live API (Health Probe) ↗](https://horizon-mcp-server-phf8.onrender.com/health)** • **[Interactive Web Console ↗](https://horizon-mcp-server-phf8.onrender.com/)** • **[Direct JSON-RPC ↗](https://horizon-mcp-server-phf8.onrender.com/mcp)**
-
-- **Parameters:**
-  - `log_id` (*string*, required): Incident or recovery audit identifier.
-  - `expected_hash` (*string*, optional): Optional baseline hash for comparison.
-
-- **Example Call:**
-```json
-{
-  "name": "horizon_verify_audit_proof",
-  "arguments": {
-    "log_id": "INC-8820-AUDIT"
-  }
-}
-```
-
-- **Example Response:**
-```json
-{
-  "verified": true,
-  "logId": "INC-8820-AUDIT",
-  "blockNumber": 4819203,
-  "onChainHash": "0xa9c34ef71e...",
-  "contractAddress": "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7",
-  "chainId": 91562037,
-  "tamperEvident": true,
-  "explorerProofUrl": "https://testnet.mstscan.com/address/0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
-}
-```
-
----
-
-### 6. `horizon_synthesize_yaml`
+### 5. `horizon_synthesize_yaml`
 Compiles production Kubernetes CRD (`AutonomousRecoveryPipeline`) and Terraform infrastructure recovery manifests from natural language using Sarvam AI (`sarvam-105b`).
 
 > 🔗 **[Check Live API (Health Probe) ↗](https://horizon-mcp-server-phf8.onrender.com/health)** • **[Interactive Web Console ↗](https://horizon-mcp-server-phf8.onrender.com/)** • **[Direct JSON-RPC ↗](https://horizon-mcp-server-phf8.onrender.com/mcp)**
@@ -368,7 +299,7 @@ Compiles production Kubernetes CRD (`AutonomousRecoveryPipeline`) and Terraform 
 
 ---
 
-### 7. `horizon_ask_sre`
+### 6. `horizon_ask_sre`
 Conversational multilingual SRE Copilot powered by Sarvam AI (`sarvam-105b`). Enforces strict technical domain guardrails and responds conversationally in the user's language (Hindi, English, Spanish, Tamil, etc.).
 
 > 🔗 **[Check Live API (Health Probe) ↗](https://horizon-mcp-server-phf8.onrender.com/health)** • **[Interactive Web Console ↗](https://horizon-mcp-server-phf8.onrender.com/)** • **[Direct JSON-RPC ↗](https://horizon-mcp-server-phf8.onrender.com/mcp)**
@@ -393,7 +324,7 @@ Conversational multilingual SRE Copilot powered by Sarvam AI (`sarvam-105b`). En
 
 ---
 
-### 8. `horizon_diagnose_cluster`
+### 7. `horizon_diagnose_cluster`
 Audits cluster health, validates acyclic safety via Kahn topological sort, identifies Single Points of Failure (SPOFs), and evaluates downstream blast impact.
 
 > 🔗 **[Check Live API (Health Probe) ↗](https://horizon-mcp-server-phf8.onrender.com/health)** • **[Interactive Web Console ↗](https://horizon-mcp-server-phf8.onrender.com/)** • **[Direct JSON-RPC ↗](https://horizon-mcp-server-phf8.onrender.com/mcp)**
@@ -433,7 +364,7 @@ Audits cluster health, validates acyclic safety via Kahn topological sort, ident
 
 ---
 
-### 9. `horizon_probe_health`
+### 8. `horizon_probe_health`
 Evaluates node or cluster health with sliding-window consecutive failure tracking. Prevents alert flapping by requiring **3 consecutive missed health probes** before transitioning a node to `down` and degrading downstream dependencies.
 
 > 🔗 **[Check Live API (Health Probe) ↗](https://horizon-mcp-server-phf8.onrender.com/health)** • **[Interactive Web Console ↗](https://horizon-mcp-server-phf8.onrender.com/)** • **[Direct JSON-RPC ↗](https://horizon-mcp-server-phf8.onrender.com/mcp)**
@@ -471,45 +402,17 @@ Evaluates node or cluster health with sliding-window consecutive failure trackin
 
 ---
 
-### 10. `horizon_submit_gate_approval`
-Cryptographically unblocks a paused high-risk recovery job using an EIP-712 digital signature, executing remaining recovery tiers and updating MTTR history.
+### 9. `horizon_submit_gate_approval`
+Records the named person who approved a waiting high-risk step, then completes the paused recovery job. It fails if that step is not waiting for approval.
 
-> 🔗 **[Check Live API (Health Probe) ↗](https://horizon-mcp-server-phf8.onrender.com/health)** • **[Interactive Web Console ↗](https://horizon-mcp-server-phf8.onrender.com/)** • **[Direct JSON-RPC ↗](https://horizon-mcp-server-phf8.onrender.com/mcp)**
-
-- **Parameters:**
-  - `job_id` (*string*, required): Active recovery job ID (e.g. `"REC-9940"`).
-  - `step_id` (*integer*, required): Playbook step ID to unblock (e.g. `1`).
-  - `signature` (*string*, required): 65-byte EIP-712 hex signature (`0x...`).
-  - `approver_address` (*string*, optional): Web3 wallet address of the approver.
-
-- **Example Call:**
-```json
-{
-  "name": "horizon_submit_gate_approval",
-  "arguments": {
-    "job_id": "REC-9940",
-    "step_id": 1,
-    "signature": "0x6f31b816fa8a8929e0018b335c0527ca3e7f917532bc13ef047814b776269ca84742f1f0a1515efbe49e9c3e98beaa93b137d6852a36b53dbbeeb7909ff7b2b61c",
-    "approver_address": "0x73595081334A18D4298A160b162faB4Fb4B3c85B"
-  }
-}
-```
-
-- **Example Response:**
-```json
-{
-  "jobId": "REC-9940",
-  "status": "completed",
-  "approver": "0x73595081334A18D4298A160b162faB4Fb4B3c85B",
-  "elapsedRtoSeconds": 24.8,
-  "rollingMttrSeconds": 31.4,
-  "message": "Cryptographic gate approval verified. Recovery job REC-9940 unblocked and completed."
-}
-```
+- **Parameters**:
+  - `job_id` (*string*, required): Recovery job or incident ID.
+  - `step_id` (*integer*, required): The step that is waiting.
+  - `approver` (*string*, required): Name of the person who approved it. The server does not check sign-in yet, so agents must not fill this in on their own.
 
 ---
 
-### 11. `horizon_get_incident_timeline`
+### 10. `horizon_get_incident_timeline`
 Retrieves the real-time Recovery Time Objective (RTO) stopwatch, step execution milestones, audit log entries, and rolling Mean Time to Recovery (MTTR) metrics.
 
 > 🔗 **[Check Live API (Health Probe) ↗](https://horizon-mcp-server-phf8.onrender.com/health)** • **[Interactive Web Console ↗](https://horizon-mcp-server-phf8.onrender.com/)** • **[Direct JSON-RPC ↗](https://horizon-mcp-server-phf8.onrender.com/mcp)**
@@ -549,7 +452,7 @@ Retrieves the real-time Recovery Time Objective (RTO) stopwatch, step execution 
 
 ---
 
-### 12. `horizon_broadcast_incident`
+### 11. `horizon_broadcast_incident`
 Dispatches synchronized incident alerts and blast-radius summaries to War Room channels and external HTTP webhooks (Slack/Discord/PagerDuty).
 
 > 🔗 **[Check Live API (Health Probe) ↗](https://horizon-mcp-server-phf8.onrender.com/health)** • **[Interactive Web Console ↗](https://horizon-mcp-server-phf8.onrender.com/)** • **[Direct JSON-RPC ↗](https://horizon-mcp-server-phf8.onrender.com/mcp)**
@@ -589,6 +492,15 @@ Dispatches synchronized incident alerts and blast-radius summaries to War Room c
 
 ---
 
+### 12. `horizon_apply_custom_dag_pipeline`
+Loads your own services and dependencies, rejects cycles and computes blast radii.
+
+- **Parameters**:
+  - `nodes` (*array*, required): Services with `id`, and optionally `name`, `type` and `dependencies`.
+  - `pipeline_name` (*string*, optional).
+
+---
+
 ## ⚡ Inbound Alert Webhook Pipeline
 
 Horizon ingests firing alerts from monitoring systems to automatically trigger failure simulation and Kahn DAG recovery sequencing.
@@ -605,6 +517,10 @@ receivers:
     webhook_configs:
       - url: 'https://horizon-mcp-server-phf8.onrender.com/api/v1/incidents/webhook'
         send_resolved: false
+        http_config:
+          http_headers:
+            X-Horizon-Webhook-Secret:
+              values: ['your_webhook_secret']
 ```
 
 Alert payload example:
@@ -630,6 +546,8 @@ Alert payload example:
 #### Datadog Monitor Webhook Integration
 Configure your Datadog Webhook Integration:
 - **URL**: `https://horizon-mcp-server-phf8.onrender.com/api/v1/incidents/webhook`
+
+- **Custom header**: `X-Horizon-Webhook-Secret: your_webhook_secret`
 
 Alert payload example:
 ```json
