@@ -66,7 +66,7 @@ class Settings(BaseModel):
     SARVAM_MODEL: str = Field(
         default_factory=lambda: os.getenv(
             "SARVAM_MODEL",
-            os.getenv("VITE_SARVAM_MODEL", "sarvam-105b")
+            os.getenv("VITE_SARVAM_MODEL", "sarvam-105b-conversations")
         )
     )
 

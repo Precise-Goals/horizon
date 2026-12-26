@@ -18,7 +18,7 @@ services:
       - key: SARVAM_BASE_URL
         value: "https://api.sarvam.ai"
       - key: SARVAM_MODEL
-        value: "sarvam-105b"
+        value: "sarvam-105b-conversations"
       - key: ENVIRONMENT
         value: "production"
       - key: INCIDENT_WEBHOOK_SECRET
