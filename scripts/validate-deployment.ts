@@ -105,12 +105,6 @@ export function validateVercelConfig(options: { verifyDist?: boolean } = {}): De
     }
   }
 
-  // 4. Verify Serverless API Entrypoint
-  const serverlessEntry = resolve(root, 'api/v1/[[...route]].ts');
-  if (!existsSync(serverlessEntry)) {
-    errors.push(`Serverless entrypoint file missing at: ${serverlessEntry}`);
-  }
-
   // 5. Verify Frontend Application Entrypoints
   const webIndexHtml = resolve(root, 'apps/web/index.html');
   const webPackageJson = resolve(root, 'apps/web/package.json');
@@ -165,8 +159,6 @@ if (import.meta.main) {
   console.log(`  ✓ Output Directory: ${result.config?.outputDirectory}`);
   console.log(`  ✓ Framework: ${result.config?.framework}`);
   console.log(`  ✓ Rewrites: ${result.config?.rewrites?.length} rules validated`);
-  console.log(`  ✓ Crons: ${result.config?.crons?.length} schedules active`);
-  console.log(`  ✓ Serverless API entrypoint verified (api/v1/[[...route]].ts)`);
   console.log(`  ✓ Frontend Vite entrypoints verified (apps/web/index.html)\n`);
   process.exit(0);
 }

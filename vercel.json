@@ -5,22 +5,12 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/api/v1/:path*",
-      "destination": "/api/v1/:path*"
-    },
-    {
       "source": "/api/:path*",
-      "destination": "/api/v1/:path*"
+      "destination": "https://horizon-mcp-server-phf8.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
       "destination": "/index.html"
-    }
-  ],
-  "crons": [
-    {
-      "path": "/api/v1/tick",
-      "schedule": "* * * * *"
     }
   ]
 }

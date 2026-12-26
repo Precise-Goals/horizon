@@ -16,6 +16,9 @@ export default defineConfig({
     // Deduplicate React to prevent "Invalid hook call" from multiple copies
     dedupe: ['react', 'react-dom', 'framer-motion'],
   },
+  server: {
+    proxy: { '/api': 'http://127.0.0.1:10000' },
+  },
   optimizeDeps: {
     include: ['react', 'react-dom', 'framer-motion'],
   },

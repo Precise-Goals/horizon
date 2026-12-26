@@ -4,8 +4,7 @@
   "private": true,
   "description": "Horizon — Autonomous Enterprise Infrastructure Recovery Platform",
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "apps/*"
   ],
   "scripts": {
     "start": "bun scripts/dev-all.ts",
@@ -21,8 +20,5 @@
   },
   "engines": {
     "node": ">=18"
-  },
-  "dependencies": {
-    "hono": "^4.13.13"
   }
 }

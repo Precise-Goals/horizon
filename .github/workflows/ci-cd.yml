@@ -119,7 +119,7 @@ jobs:
       - name: Install Monorepo Dependencies
         run: bun install --frozen-lockfile
 
-      - name: Execute Test Suite (Shared Packages, API & Web)
+      - name: Execute Test Suite (Web and scripts)
         run: bun test
 
   python-tests:
