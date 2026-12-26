@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from sse_starlette.sse import EventSourceResponse
 
+from app.ai_routes import router as ai_router
 from app.config import settings
 from app.models import JsonRpcRequest, JsonRpcResponse, JsonRpcErrorDetails, WebhookIncidentPayload
 from app.tools.registry import get_tool_definitions, execute_tool
@@ -45,6 +46,8 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["*"],
 )
+
+app.include_router(ai_router)
 
 # In-Memory Active SSE Sessions Map: session_id -> asyncio.Queue
 active_sessions: Dict[str, asyncio.Queue] = {}

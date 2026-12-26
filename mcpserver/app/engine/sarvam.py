@@ -16,7 +16,7 @@ class SarvamAiEngine:
         self.endpoint = f"{self.base_url}/v1/chat/completions"
         self.model = settings.SARVAM_MODEL
 
-    async def _call_sarvam_chat(self, messages: List[Dict[str, str]]) -> Optional[str]:
+    async def chat(self, messages: List[Dict[str, str]]) -> Optional[str]:
         """Async call to Sarvam AI completions endpoint."""
         if not self.api_key:
             return None
@@ -91,7 +91,7 @@ class SarvamAiEngine:
             "LENGTH: Exactly around 350 to 500 characters, beginning with a complete sentence and ending with complete terminal punctuation (. or ! or । or 。)."
         )
 
-        response = await self._call_sarvam_chat([
+        response = await self.chat([
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": query},
         ])
