@@ -93,6 +93,9 @@ jobs:
       - name: TypeScript Build & Typecheck Verification
         run: bun run --cwd apps/web build
 
+      - name: Check the built site for secrets
+        run: bun run security:audit
+
   # ============================================================================
   # Stage 3: Monorepo Unit Test Execution (Bun Test Runner)
   # ============================================================================
@@ -167,6 +170,9 @@ jobs:
 
       - name: Compile Production Web Artifacts
         run: bun run --cwd apps/web build
+
+      - name: Check the built site for secrets
+        run: bun run security:audit
 
       - name: Validate Deployment Artifacts (Post-Build Dry-Run)
         run: bun scripts/validate-deployment.ts --verify-dist
