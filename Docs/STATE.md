@@ -13,7 +13,7 @@ Updated 27 December 2026. Branch `feat/ai-pivot`.
 
 **Next**
 
-- Try it with a real model and embedding server, then on the Dell GB10.
+- Connect an embedding service, so search also works by meaning.
 - Move the dashboard, map and recovery pages to the server's state.
 - Split the long observability and docs pages.
 

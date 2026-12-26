@@ -1,7 +1,7 @@
 ﻿# Horizon — Project Rules
 
 ## Project Overview
-Horizon is an Autonomous Enterprise Infrastructure Recovery Platform — a SaaS product that detects infrastructure failures and orchestrates recovery across connected systems in the correct dependency order. It is moving to local AI: search over runbooks, guardrails and human approval.
+Horizon is an Autonomous Enterprise Infrastructure Recovery Platform — a SaaS product that detects infrastructure failures and orchestrates recovery across connected systems in the correct dependency order. It uses AI with search over runbooks, guardrails and human approval.
 
 ## Tech Stack
 - **Frontend**: React 18+ with Vite, Bun as package manager/runtime

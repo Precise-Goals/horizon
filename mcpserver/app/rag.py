@@ -98,12 +98,13 @@ def load_folder(folder: Path = KNOWLEDGE_DIR) -> List[Document]:
 
 
 async def embed(texts: Sequence[str]) -> Optional[List[List[float]]]:
-    """Asks the local embedding server. Returns None when there is none, so search carries on with keywords."""
+    """Asks the embedding service. Returns None when there is none, so search carries on with keywords."""
     if not settings.EMBEDDINGS_URL:
         return None
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             res = await client.post(f"{settings.EMBEDDINGS_URL}/v1/embeddings",
+                                    headers={"Authorization": f"Bearer {settings.EMBEDDINGS_API_KEY}"} if settings.EMBEDDINGS_API_KEY else {},
                                     json={"model": settings.EMBEDDINGS_MODEL, "input": list(texts)})
         res.raise_for_status()
         return [row["embedding"] for row in sorted(res.json()["data"], key=lambda r: r["index"])]

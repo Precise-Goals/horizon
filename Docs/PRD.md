@@ -108,7 +108,7 @@ Horizon is built for enterprise technology teams that manage complex, high-stake
 - **UI Responsiveness:** Frontend dashboards must load in under 2 seconds and reflect real-time changes within 500ms via WebSockets.
 
 ### 6.2 Security
-- **Authentication:** Firebase Auth on the public site, and a local sign-in for offline use. High-risk actions need a named approver.
+- **Authentication:** Firebase Auth on the website, and server accounts for MCP clients. High-risk actions need a named approver.
 - **Data Protection:** All credentials and playbooks must be encrypted at rest and in transit.
 - **RBAC:** Strict Role-Based Access Control enforcing least-privilege principles for human operators.
 
@@ -134,7 +134,7 @@ Horizon utilizes a cutting-edge, highly performant technology stack to deliver o
 - **Backend:** 
   - Python (Core logic, workflow orchestration, LLM integration)
   - FastAPI (High-performance API framework)
-  - Sarvam AI (For the AI agent), with a local model planned
+  - Sarvam AI (For the AI agent)
 - **Database & State:** 
   - SQLite on the server (Planned, for incidents, approvals and audit records)
   - Firebase Auth (User identity)

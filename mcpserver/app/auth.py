@@ -1,7 +1,7 @@
 """Sign-in and roles, checked on the server.
 
-Two kinds of sign-in are accepted: a Firebase token (public site) and an operator token (offline machine).
-Create an operator from the mcpserver folder with: python -m app.auth "Asha Rao" approver
+Two kinds of sign-in are accepted: a Firebase token (website) and an account token (MCP clients).
+Create an account from the mcpserver folder with: python -m app.auth "Asha Rao" approver
 """
 import base64
 import hashlib
@@ -139,7 +139,7 @@ class LoginRequest(BaseModel):
 
 @router.post("/login")
 def login(body: LoginRequest, request: Request) -> Dict[str, str]:
-    """Offline sign-in for operators listed in OPERATORS."""
+    """Sign-in for the accounts listed in OPERATORS."""
     if not login_limiter.allow(client_key(request)):
         raise HTTPException(status_code=429, detail="Too many tries. Wait a minute and try again.")
     operators = json.loads(settings.OPERATORS or "[]") if settings.AUTH_SECRET else []

@@ -45,8 +45,9 @@ class Settings(BaseModel):
     AUTH_SECRET: str = Field(default_factory=lambda: os.getenv("AUTH_SECRET", ""))
     OPERATORS: str = Field(default_factory=lambda: os.getenv("OPERATORS", ""))
 
-    # Local embedding server with an OpenAI-style /v1/embeddings route. Search uses keywords only while empty
+    # Embedding service with an OpenAI-style /v1/embeddings route. Search uses keywords only while empty
     EMBEDDINGS_URL: str = Field(default_factory=lambda: os.getenv("EMBEDDINGS_URL", "").rstrip("/"))
+    EMBEDDINGS_API_KEY: str = Field(default_factory=lambda: os.getenv("EMBEDDINGS_API_KEY", ""))
     EMBEDDINGS_MODEL: str = Field(default_factory=lambda: os.getenv("EMBEDDINGS_MODEL", "bge-m3"))
 
     # Sarvam AI

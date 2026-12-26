@@ -511,7 +511,7 @@ Drafts a recovery plan. Every step has a trusted source and the dependency graph
 
 ### Sign-in
 
-Tools that change something need an `Authorization: Bearer <token>` header: `engineer` for simulations and plans, `approver` for approvals. Offline operators get a token from `POST /api/v1/auth/login`.
+Tools that change something need an `Authorization: Bearer <token>` header: `engineer` for simulations and plans, `approver` for approvals. Accounts listed in `OPERATORS` get a token from `POST /api/v1/auth/login`.
 
 ---
 

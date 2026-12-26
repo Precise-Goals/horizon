@@ -31,8 +31,7 @@ The AI model explains incidents, answers questions and drafts dependency maps. I
 | Audit log | Server: stored in SQLite and signed. Browser simulation: in memory, resets on reload |
 | AI answers and map drafting (Sarvam AI) | Working through the server, limited to 20 requests a minute per client |
 | MCP server | Working, 14 tools |
-| Guarded pipeline: runbook search, guardrails, ordered plan, approval, report | Working on the server and the Pipeline page. Keyword search by default, search by meaning needs a local embedding server (not tested with a real one yet) |
-| Local models on a Dell GB10 | Planned, not tested yet |
+| Guarded pipeline: runbook search, guardrails, ordered plan, approval, report | Working on the server and the Pipeline page. Keyword search by default, search by meaning needs an embedding service (not tested with a real one yet) |
 
 ## Run it
 

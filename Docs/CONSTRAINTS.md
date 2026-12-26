@@ -13,7 +13,7 @@ This document outlines the hard constraints and requirements for the Horizon pro
 *   **Authentication:** Firebase Authentication (already set up).
 *   **Database:** SQLite on the server (planned). State is in memory today.
 *   **Infrastructure:** Docker or Kubernetes for orchestration and simulation.
-*   **AI/LLM:** Sarvam AI through the server. The model must never set the recovery order. A local model is planned.
+*   **AI/LLM:** Sarvam AI through the server. The model must never set the recovery order.
 
 ## 2. Coding Conventions
 

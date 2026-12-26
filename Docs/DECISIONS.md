@@ -82,18 +82,18 @@ This document tracks major architectural decisions for the Horizon platform.
 *   **Consequences:** High security but increased complexity in retrieval and key management.
 *   **Alternatives Considered:** Standard cloud secret managers (AWS Secrets Manager/HashiCorp Vault - may be used as intermediaries).
 
-## ADR-011: Remove the Blockchain and Move to Local AI
+## ADR-011: Remove the Blockchain and Move to a Guarded AI Pipeline
 
 *   **Status:** Accepted, 27 December 2026. Replaces ADR-006 and ADR-010.
-*   **Context:** Horizon's users are cloud and SRE teams. The chain added wallets, a network dependency and test-network tokens, and the approval it produced was not checked by any contract. The Dell Buildathon asks for AI that runs on the local machine.
-*   **Decision:** Remove wallets, NFTs, contracts and on-chain records. A named person approves high-risk steps. Audit records are linked by hash. Plans are priced in rupees. The AI work moves towards search over runbooks, guardrails and a local model.
+*   **Context:** Horizon's users are cloud and SRE teams. The chain added wallets, a network dependency and test-network tokens, and the approval it produced was not checked by any contract.
+*   **Decision:** Remove wallets, NFTs, contracts and on-chain records. A named person approves high-risk steps. Audit records are linked by hash. Plans are priced in rupees. The AI work moves towards search over runbooks, guardrails and recorded runs.
 *   **Consequences:** Simpler sign-in and no outside network needed for recovery. A hash chain on one server shows edits but does not stop its owner from rewriting everything, so signed records are the next step.
-*   **Alternatives Considered:** Keeping the chain as an option (two approval paths to secure), a hosted log service (does not work offline).
+*   **Alternatives Considered:** Keeping the chain as an option (two approval paths to secure), a hosted log service (another paid dependency).
 
 ## ADR-012: One Python Backend
 
 *   **Status:** Accepted, 27 December 2026.
 *   **Context:** The repository had a Python server and a separate Vercel API that the website never called.
 *   **Decision:** Keep the Python server only. Vercel forwards `/api` to it.
-*   **Consequences:** One place for keys, limits and state, and it can run on a single offline machine.
-*   **Alternatives Considered:** Moving everything to TypeScript (weaker support for local models and search).
+*   **Consequences:** One place for keys, limits and state.
+*   **Alternatives Considered:** Moving everything to TypeScript (weaker support for AI and search).

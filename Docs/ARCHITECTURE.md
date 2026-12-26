@@ -73,6 +73,6 @@ The Pipeline page uses the server. The other pages still use the simulation in t
 - Reworded attacks can pass the pattern check. The action list, the graph order and human approval still apply.
 - The signed log does not detect that the whole database was swapped for an older copy.
 
-## Planned: local AI on the Dell GB10
+## Models
 
-Sarvam-30B and bge-m3 served locally by `llama-server`. Set `SARVAM_BASE_URL` and `EMBEDDINGS_URL` to the local servers and `VITE_OFFLINE_SIGN_IN=true` for the website. The code is ready for this, but it has not run on a GB10.
+The server calls Sarvam AI. `SARVAM_BASE_URL` can point to any server with the same chat API, and `EMBEDDINGS_URL` to any OpenAI-style embedding service. Without them Horizon uses fixed rules and keyword search.

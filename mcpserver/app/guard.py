@@ -71,7 +71,7 @@ def find_injection(text: str) -> Optional[str]:
     """Says why the text looks like an order to the AI, or returns None.
 
     shortcut: known patterns only, so reworded attacks can pass. The allowed-action list, the graph order and
-    human approval still hold when they do. Add a trained classifier once one is measured on the GB10.
+    human approval still hold when they do. Add a trained classifier once one has been measured.
     """
     candidates = [text]
     for chunk in re.findall(r"[A-Za-z0-9+/]{24,}={0,2}", text)[:20]:

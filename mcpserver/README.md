@@ -23,6 +23,6 @@ After changing a tool, run `python -m tests.test_docs_tools` to refresh the webs
 | `CORS_ORIGINS` | Sites allowed to call the server from a browser |
 | `FIREBASE_WEB_API_KEY` | Checks sign-ins from the website. Without it nobody can start runs there |
 | `APPROVER_EMAILS` | Verified addresses that may approve high-risk steps |
-| `AUTH_SECRET`, `OPERATORS` | Offline sign-in. Create an entry with `python -m app.auth "Name" approver` |
+| `AUTH_SECRET`, `OPERATORS` | Accounts for MCP clients. Create an entry with `python -m app.auth "Name" approver` |
 | `AUDIT_SIGNING_KEY` | Signs audit records |
-| `EMBEDDINGS_URL` | Local embedding server. Search uses keywords only without it |
+| `EMBEDDINGS_URL`, `EMBEDDINGS_API_KEY` | Embedding service. Search uses keywords only without it |
