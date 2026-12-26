@@ -50,13 +50,13 @@ export const RecentActivityWidget: React.FC = () => {
                 Recent activity
               </h3>
               <p className="text-xs text-[#666666]">
-                Latest audit records
+                From the browser simulation
               </p>
             </div>
           </div>
           <span className="horizon-badge text-xs text-[#0B7A45] bg-[#EBF7EE] border-[#0B7A45]/25">
             <span className="skeuo-led skeuo-led-healthy animate-pulse" />
-            Live
+            Simulated
           </span>
         </div>
 

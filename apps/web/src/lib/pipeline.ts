@@ -1,4 +1,5 @@
 /** Client for guarded recovery runs on the server. The server sends one JSON object per line while a run progresses. */
+import type { AuditLogEntry } from '../types';
 import { env } from '../env';
 
 export type RunStatus =
@@ -64,7 +65,7 @@ export interface Scenario {
 
 export interface RunHistory {
   runs: (Pick<PipelineRun, 'id' | 'createdAt' | 'ownerName' | 'status' | 'message' | 'scenario'> & { root: string | null })[];
-  stats: { total: number; stages: { id: string; label: string; runs: number; medianMs: number | null; slowMs: number | null; stopped: number }[] };
+  stats: { total: number; results: Partial<Record<RunStatus, number>>; stages: { id: string; label: string; runs: number; medianMs: number | null; slowMs: number | null; stopped: number }[] };
   role: 'viewer' | 'engineer' | 'approver';
   name: string;
 }
@@ -127,3 +128,21 @@ export const fetchHistory = async (getToken: GetToken): Promise<RunHistory> => (
 
 export const fetchRun = async (id: string, getToken: GetToken): Promise<PipelineRun> =>
   (await request(`/pipeline/runs/${encodeURIComponent(id)}`, getToken)).json();
+
+export interface ServerAudit {
+  records: { timestamp: string; eventType: string; message: string; runId?: string | null; hash: string }[];
+  verified: boolean;
+  signed: boolean;
+}
+
+export const toAuditEntry = (r: ServerAudit['records'][number]): AuditLogEntry => ({
+  id: r.hash,
+  timestamp: r.timestamp,
+  actor: r.runId ?? 'Horizon',
+  action: (r.eventType.charAt(0).toUpperCase() + r.eventType.slice(1)).replaceAll('_', ' '),
+  details: r.message,
+  severity: r.eventType === 'run_failed' ? 'critical' : /blocked|declined|stopped|needs_person/.test(r.eventType) ? 'warning' : 'info',
+  hash: r.hash,
+});
+
+export const fetchServerAudit = async (getToken: GetToken): Promise<ServerAudit> => (await request('/pipeline/audit', getToken)).json();

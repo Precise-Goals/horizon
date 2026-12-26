@@ -92,7 +92,7 @@ export const AuditTable: React.FC<AuditTableProps> = ({ logs, className }) => {
           <thead>
             <tr className="bg-[#FAF3EA] border-b border-[#EADCC9] text-[#6E6258] font-mono tracking-wider text-xs font-semibold">
               <th className="p-3.5">Timestamp</th>
-              <th className="p-3.5">Actor</th>
+              <th className="p-3.5">Actor or run</th>
               <th className="p-3.5">Action Executed</th>
               <th className="p-3.5">Details</th>
               <th className="p-3.5">Severity</th>
@@ -139,7 +139,7 @@ export const AuditTable: React.FC<AuditTableProps> = ({ logs, className }) => {
                     </td>
                     <td className="p-3.5 whitespace-nowrap">
                       <code title={log.hash} className="text-xs text-[#0047AB]">
-                        {log.hash?.slice(2, 14)}
+                        {log.hash?.replace(/^0x/, '').slice(0, 12)}
                       </code>
                     </td>
                   </tr>

@@ -158,6 +158,28 @@ async def test_routes_start_approve_and_report(async_client):
     assert run["id"] in [r["id"] for r in listed["runs"]] and listed["stats"]["total"] >= 1
 
 
+async def test_audit_route_shows_only_what_a_person_may_see(async_client):
+    run = (await lines(await async_client.post("/api/v1/pipeline/runs", json={"scenario": "kafka-lag"}, headers=auth_header("engineer", "Meera"))))[-1]
+    seen = {name: (await async_client.get("/api/v1/pipeline/audit", headers=auth_header(role, name))).json()
+            for role, name in (("engineer", "Meera"), ("engineer", "Someone Else"), ("approver", "Asha"))}
+    assert {r["runId"] for r in seen["Meera"]["records"]} == {run["id"]} and seen["Meera"]["verified"]
+    assert seen["Someone Else"]["records"] == []
+    assert run["id"] in {r.get("runId") for r in seen["Asha"]["records"]}
+    assert (await async_client.get("/api/v1/pipeline/audit", headers={"Authorization": ""})).status_code == 401
+
+
+async def test_health_says_when_the_ai_key_is_refused(async_client, monkeypatch):
+    class Refused:
+        status_code = 403
+    async def post(*args, **kwargs):
+        return Refused()
+    monkeypatch.setattr("app.engine.sarvam.httpx.AsyncClient.post", post)
+    monkeypatch.setattr(sarvam_engine, "api_key", "x")
+    monkeypatch.setattr(sarvam_engine, "status", "not used yet")
+    assert (await sarvam_engine.ask_sre_copilot("What is a dependency graph?")).startswith("Fixed answer")
+    assert (await async_client.get("/health")).json()["ai"] == "key refused"
+
+
 async def test_declining_runs_nothing(async_client):
     run = (await lines(await async_client.post("/api/v1/pipeline/runs", json={"scenario": "database-down"})))[-1]
     body = {"stepId": 1, "planHash": run["planHash"], "approve": False}

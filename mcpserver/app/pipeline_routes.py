@@ -78,6 +78,17 @@ async def list_runs(user: User = Depends(require("engineer"))) -> Dict[str, Any]
             "stats": stage_stats(runs), "role": user.role, "name": user.name}
 
 
+@router.get("/audit")
+async def audit(user: User = Depends(require("engineer"))) -> Dict[str, Any]:
+    """Newest first. Approvers see every record. Others see the records of their own runs."""
+    records = store.audit_records()[::-1]
+    if not user.can("approver"):
+        own = {r["id"] for r in store.list_runs(user.id)}
+        records = [r for r in records if r.get("runId") in own]
+    check = store.check_audit()
+    return {"records": records[:200], "verified": check["verified"], "signed": check["signed"]}
+
+
 @router.get("/runs/{run_id}")
 async def get_run(run_id: str, user: User = Depends(require("engineer"))) -> Run:
     return _visible_run(run_id, user)

@@ -11,13 +11,12 @@ interface MetricWidgetProps {
   icon?:      React.ReactNode;
   subtitle?:  string;
   badge?:     string;
-  sparkline?: number[];
   className?: string;
 }
 
 /**
- * MetricWidget: Tactile porcelain KPI bento card with skeuomorphic sparkline well.
- * Cream background, ink black numbers, cobalt blue sparkline & accents.
+ * MetricWidget: Tactile porcelain KPI bento card with an optional trend.
+ * Cream background, ink black numbers, cobalt blue accents.
  */
 export const MetricWidget: React.FC<MetricWidgetProps> = ({
   title,
@@ -27,31 +26,8 @@ export const MetricWidget: React.FC<MetricWidgetProps> = ({
   icon,
   subtitle,
   badge,
-  sparkline = [20, 24, 22, 28, 26, 34, 32, 40],
   className,
 }) => {
-  /* ── Sparkline SVG ── */
-  const W = 120;
-  const H = 36;
-  const PAD = 3;
-
-  const minV  = Math.min(...sparkline);
-  const maxV  = Math.max(...sparkline);
-  const range = maxV - minV || 1;
-  const gradId = `spark-${title.replace(/\W/g, '')}`;
-
-  const pts = sparkline.map((v, i) => {
-    const x = PAD + (i / (sparkline.length - 1)) * (W - 2 * PAD);
-    const y = H - PAD - ((v - minV) / range) * (H - 2 * PAD);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  const lineD = `M ${pts.join(' L ')}`;
-  const areaD = pts.length
-    ? `M ${pts[0]} L ${pts.join(' L ')} L ${pts[pts.length - 1].split(',')[0]},${H} L ${pts[0].split(',')[0]},${H} Z`
-    : '';
-
-  const strokeColor = isPositive ? '#0047AB' : '#DC2626';
-
   return (
     <motion.article
       whileHover={{ y: -2, transition: { duration: 0.18 } }}
@@ -78,37 +54,13 @@ export const MetricWidget: React.FC<MetricWidgetProps> = ({
         )}
       </div>
 
-      {/* Value + skeuomorphic sparkline well */}
+      {/* Value */}
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div
           className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1A1A1A] font-mono leading-none tabular-nums"
           aria-live="polite"
         >
           {value}
-        </div>
-
-        <div className="skeuo-well p-1 rounded-lg">
-          <svg
-            viewBox={`0 0 ${W} ${H}`}
-            className="w-[90px] h-[30px] flex-shrink-0"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%"   stopColor={strokeColor} stopOpacity="0.25" />
-                <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0"  />
-              </linearGradient>
-            </defs>
-            <path d={areaD} fill={`url(#${gradId})`} />
-            <path
-              d={lineD}
-              fill="none"
-              stroke={strokeColor}
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
         </div>
       </div>
 

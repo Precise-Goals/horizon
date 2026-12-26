@@ -2,14 +2,6 @@
 import type { SystemNode, AuditLogEntry } from '@/types';
 import { clusterState } from '../engine/state';
 
-export async function fetchHealth(): Promise<{ status: string; version: string; components: Record<string, string> }> {
-  return {
-    status: 'UP',
-    version: '1.0.0',
-    components: { engine: 'In-browser simulation' },
-  };
-}
-
 export async function fetchNodes(): Promise<SystemNode[]> {
   return clusterState.getNodes();
 }

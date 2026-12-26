@@ -15,9 +15,11 @@ class SarvamAiEngine:
         self.base_url = settings.SARVAM_BASE_URL
         self.endpoint = f"{self.base_url}/v1/chat/completions"
         self.model = settings.SARVAM_MODEL
+        # Shown on /health, so a refused key is visible instead of hidden behind the fixed answers
+        self.status = "not used yet" if self.api_key or self.base_url != "https://api.sarvam.ai" else "no key set"
 
     async def complete(self, messages: List[Dict[str, str]], timeout: float = 15.0) -> Optional[Dict[str, Any]]:
-        """Calls Sarvam's cloud or a local OpenAI-style server. Returns the text and token counts, or None."""
+        """Calls Sarvam, or another server with the same chat API. Returns the text and token counts, or None."""
         is_cloud = self.base_url == "https://api.sarvam.ai"
         if is_cloud and not self.api_key:
             return None
@@ -30,14 +32,17 @@ class SarvamAiEngine:
                     json={"model": self.model, "messages": messages},
                 )
             if res.status_code != 200:
+                self.status = "key refused" if res.status_code in (401, 403) else f"error {res.status_code}"
                 logger.warning("AI model responded with status %s", res.status_code)
                 return None
             data = res.json()
             msg = data["choices"][0]["message"]
             text = (msg.get("content") or msg.get("reasoning_content") or "").strip()
             usage = data.get("usage") or {}
+            self.status = "working"
             return {"text": text, "tokensIn": usage.get("prompt_tokens"), "tokensOut": usage.get("completion_tokens")}
         except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
+            self.status = "not reachable"
             logger.warning("AI model not reachable, using fixed rules: %s", type(exc).__name__)
             return None
 
@@ -103,11 +108,11 @@ class SarvamAiEngine:
 
         # Deterministic Multilingual Fallbacks
         if has_devanagari:
-            return "वितरित माइक्रोसर्विसेज में रिकवरी हमेशा नीचे से ऊपर (bottom-up) होनी चाहिए: कैशे और वर्कर्स से पहले स्टोरेज का स्वस्थ होना अनिवार्य है ताकि कैस्केडिंग फेलियर और क्रैश लूप से बचा जा सके। कहान एल्गोरिदम निर्भरता क्रम सुनिश्चित करता है।"
+            return "तय उत्तर, AI मॉडल उपलब्ध नहीं है। वितरित माइक्रोसर्विसेज में रिकवरी हमेशा नीचे से ऊपर (bottom-up) होनी चाहिए: कैशे और वर्कर्स से पहले स्टोरेज का स्वस्थ होना अनिवार्य है ताकि कैस्केडिंग फेलियर और क्रैश लूप से बचा जा सके। कहान एल्गोरिदम निर्भरता क्रम सुनिश्चित करता है।"
         if has_spanish:
-            return "En arquitecturas de microservicios distribuidos, la recuperación debe ejecutarse estrictamente de abajo hacia arriba: el almacenamiento base debe superar las comprobaciones antes de calentar cachés y enrutar tráfico para evitar sobrecargas en cascada."
+            return "Respuesta fija, el modelo de IA no está disponible. En arquitecturas de microservicios distribuidos, la recuperación debe ejecutarse estrictamente de abajo hacia arriba: el almacenamiento base debe superar las comprobaciones antes de calentar cachés y enrutar tráfico para evitar sobrecargas en cascada."
 
-        return "In distributed microservice meshes, services must be recovered strictly bottom-up: foundational storage must satisfy readiness probes before caches warm, followed by core workers, and finally ingress routers. This prevents thundering herds and crash loops."
+        return "Fixed answer, the AI model is not available. In distributed microservice meshes, services must be recovered strictly bottom-up: foundational storage must satisfy readiness probes before caches warm, followed by core workers, and finally ingress routers. This prevents thundering herds and crash loops."
 
     async def synthesize_yaml_pipeline(self, prompt: str) -> Dict:
         """Compiles declarative Horizon Kubernetes CRD recovery pipeline YAML from natural language."""

@@ -20,6 +20,7 @@ from app.config import settings
 from app.pipeline_routes import router as pipeline_router
 from app.models import JsonRpcRequest, JsonRpcResponse, JsonRpcErrorDetails, WebhookIncidentPayload
 from app.tools.registry import get_tool_definitions, execute_tool
+from app.engine.sarvam import sarvam_engine
 from app.engine.topology import topology_engine
 
 # Configure structured logging
@@ -152,6 +153,7 @@ async def health_check():
         "environment": settings.ENVIRONMENT,
         "active_sse_sessions": len(active_sessions),
         "tools_registered": len(get_tool_definitions()),
+        "ai": sarvam_engine.status,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

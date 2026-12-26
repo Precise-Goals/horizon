@@ -8,7 +8,9 @@ import { RecentActivityWidget } from '../components/dashboard/RecentActivityWidg
 import { RestoreOrderCard } from '../components/dashboard/RestoreOrderCard';
 import { WarRoomWidget } from '../components/dashboard/WarRoomWidget';
 import { Button } from '../components/common/Button';
-import { fetchNodes, fetchHealth } from '../lib/api';
+import { useAuth } from '../context/useAuth';
+import { fetchNodes } from '../lib/api';
+import { fetchHistory, type RunHistory } from '../lib/pipeline';
 import { autonomousWatchdog, type WatchdogMetrics } from '../engine/watchdog';
 import { dockerBridge, type DockerBridgeStatus } from '../engine/dockerBridge';
 import type { SystemNode } from '../types';
@@ -46,6 +48,9 @@ const itemVariants = {
 export const DashboardPage: React.FC = () => {
   const [nodes, setNodes] = useState<SystemNode[]>([]);
   const [loading, setLoading] = useState(true);
+  const { getToken } = useAuth();
+  const [runs, setRuns] = useState<RunHistory['stats'] | null>(null);
+  const [runsNote, setRunsNote] = useState('Loading');
   const [lastCheckTime, setLastCheckTime] = useState('-');
   const [watchdogMetrics, setWatchdogMetrics] = useState<WatchdogMetrics>(
     () => autonomousWatchdog.getMetrics()
@@ -63,8 +68,7 @@ export const DashboardPage: React.FC = () => {
 
   const loadData = useCallback(async () => {
     try {
-      const [n] = await Promise.all([fetchNodes(), fetchHealth()]);
-      setNodes(n);
+      setNodes(await fetchNodes());
       setLastCheckTime(new Date().toLocaleTimeString());
     } catch {
       /* in-memory engine fallback */
@@ -73,6 +77,21 @@ export const DashboardPage: React.FC = () => {
     }
   }, []);
 
+  const loadRuns = useCallback(async () => {
+    try {
+      setRuns((await fetchHistory(getToken)).stats);
+    } catch {
+      setRuns(null);
+      setRunsNote('The server did not answer');
+    }
+  }, [getToken]);
+
+  useEffect(() => {
+    void loadRuns();
+    const interval = setInterval(loadRuns, 30_000);
+    return () => clearInterval(interval);
+  }, [loadRuns]);
+
   useEffect(() => {
     loadData();
     const interval = setInterval(loadData, 5_000);
@@ -80,10 +99,8 @@ export const DashboardPage: React.FC = () => {
   }, [loadData]);
 
   /* Derived metrics */
-  const totalNodes    = nodes.length || 7;
   const downCount     = nodes.filter((n) => n.status === 'down' || n.status === 'degraded').length;
   const healthyCount  = nodes.filter((n) => n.status === 'healthy').length;
-  const availPct      = totalNodes > 0 ? ((healthyCount / totalNodes) * 100).toFixed(1) : '99.9';
 
   return (
     <motion.div
@@ -145,7 +162,7 @@ export const DashboardPage: React.FC = () => {
           <Button
             variant="secondary"
             size="sm"
-            onClick={loadData}
+            onClick={() => { void loadData(); void loadRuns(); }}
             className="gap-2 text-xs font-semibold"
             title="Poll endpoints immediately"
           >
@@ -170,43 +187,30 @@ export const DashboardPage: React.FC = () => {
       {/* ── KPI Metric Bento Row ── */}
       <motion.div variants={itemVariants} className="horizon-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricWidget
-          title="Mean Time To Recovery"
-          value={`${watchdogMetrics.rollingMttrSeconds.toFixed(1)}s`}
-          trend={
-            watchdogMetrics.activeStopwatchSeconds > 0
-              ? `Active: ${watchdogMetrics.activeStopwatchSeconds}s`
-              : 'Optimal SLA'
-          }
-          isPositive
-          icon={<Clock className="w-4 h-4 text-[#0047AB]" />}
-          subtitle={`${watchdogMetrics.totalIncidentsDiscovered} incidents auto-resolved`}
-          sparkline={[22.4, 20.1, 19.5, 18.2, 16.8, watchdogMetrics.rollingMttrSeconds]}
-        />
-        <MetricWidget
-          title="Cluster Availability"
-          value={`${availPct}%`}
-          trend={downCount === 0 ? 'All Operational' : `${downCount} Degraded`}
+          title="Healthy services"
+          value={`${healthyCount} of ${nodes.length}`}
+          trend={downCount === 0 ? 'No outages' : `${downCount} with problems`}
           isPositive={downCount === 0}
-          icon={<Activity className="w-4 h-4 text-[#0047AB]" />}
-          subtitle="99.95% Monthly SLA"
-          sparkline={[99.8, 99.9, 99.8, 99.9, parseFloat(availPct)]}
-        />
-        <MetricWidget
-          title="Monitored Services"
-          value={totalNodes}
-          badge="K8s & DB"
           icon={<Server className="w-4 h-4 text-[#0047AB]" />}
-          subtitle="PostgreSQL · Redis · Gateways"
-          sparkline={[7, 7, 7, 7, 7, 7]}
+          subtitle="Simulated services"
         />
         <MetricWidget
-          title="Active Outages"
-          value={downCount}
-          trend={downCount === 0 ? 'No Outages' : 'Recovery Ready'}
-          isPositive={downCount === 0}
-          icon={<AlertTriangle className="w-4 h-4 text-[#DC2626]" />}
-          subtitle="Continuous health probes"
-          sparkline={[0, 0, 1, 0, downCount]}
+          title="Pipeline runs"
+          value={runs ? runs.total : '-'}
+          icon={<Activity className="w-4 h-4 text-[#0047AB]" />}
+          subtitle={runs ? `${runs.results.recovered ?? 0} recovered` : runsNote}
+        />
+        <MetricWidget
+          title="Waiting for approval"
+          value={runs ? (runs.results.waiting ?? 0) : '-'}
+          icon={<Clock className="w-4 h-4 text-[#0047AB]" />}
+          subtitle={runs ? 'Open Pipeline to decide' : runsNote}
+        />
+        <MetricWidget
+          title="Attacks blocked"
+          value={runs ? (runs.results.blocked ?? 0) : '-'}
+          icon={<AlertTriangle className="w-4 h-4 text-[#0047AB]" />}
+          subtitle={runs ? `${runs.results.needs_person ?? 0} other runs passed to a person` : runsNote}
         />
       </motion.div>
 
