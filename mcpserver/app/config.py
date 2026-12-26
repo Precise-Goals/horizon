@@ -50,6 +50,10 @@ class Settings(BaseModel):
     EMBEDDINGS_API_KEY: str = Field(default_factory=lambda: os.getenv("EMBEDDINGS_API_KEY", ""))
     EMBEDDINGS_MODEL: str = Field(default_factory=lambda: os.getenv("EMBEDDINGS_MODEL", "bge-m3"))
 
+    # Redis over HTTPS (Upstash). Needed on Vercel, where functions share no disk. SQLite is used while empty
+    REDIS_URL: str = Field(default_factory=lambda: (os.getenv("KV_REST_API_URL") or os.getenv("UPSTASH_REDIS_REST_URL", "")).rstrip("/"))
+    REDIS_TOKEN: str = Field(default_factory=lambda: os.getenv("KV_REST_API_TOKEN") or os.getenv("UPSTASH_REDIS_REST_TOKEN", ""))
+
     # Sarvam AI
     SARVAM_API_KEY: str = Field(
         default_factory=lambda: os.getenv(
@@ -69,6 +73,15 @@ class Settings(BaseModel):
             os.getenv("VITE_SARVAM_MODEL", "sarvam-105b-conversations")
         )
     )
+
+    def setup(self) -> dict[str, bool]:
+        """What still has to be set on the host. Never the values."""
+        return {
+            "signIn": bool(self.FIREBASE_WEB_API_KEY),
+            "approvers": bool(self.APPROVER_EMAILS),
+            "signedAudit": bool(self.AUDIT_SIGNING_KEY),
+            "savedRuns": bool(self.REDIS_URL and self.REDIS_TOKEN),
+        }
 
     def get_allowed_origins_list(self) -> list[str]:
         """Returns parsed list of allowed CORS origins."""

@@ -9,6 +9,7 @@ from httpx import AsyncClient, ASGITransport
 from app.auth import User, make_token
 from app.config import settings
 from app.main import app
+from app.web import app as web_app
 
 WEBHOOK_SECRET = "test-webhook-secret"
 
@@ -23,4 +24,11 @@ async def async_client(monkeypatch):
     monkeypatch.setattr(settings, "INCIDENT_WEBHOOK_SECRET", WEBHOOK_SECRET)
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test", headers={"X-Horizon-Webhook-Secret": WEBHOOK_SECRET, **auth_header("approver")}) as client:
+        yield client
+
+
+@pytest.fixture
+async def web_client():
+    """The website's API, signed in as an approver."""
+    async with AsyncClient(transport=ASGITransport(app=web_app), base_url="http://test", headers=auth_header("approver")) as client:
         yield client

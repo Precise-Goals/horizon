@@ -14,10 +14,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from sse_starlette.sse import EventSourceResponse
 
-from app.ai_routes import router as ai_router
 from app.auth import LOCAL_USER, User, current_user, require, router as auth_router
 from app.config import settings
-from app.pipeline_routes import router as pipeline_router
 from app.models import JsonRpcRequest, JsonRpcResponse, JsonRpcErrorDetails, WebhookIncidentPayload
 from app.tools.registry import get_tool_definitions, execute_tool
 from app.engine.sarvam import sarvam_engine
@@ -49,9 +47,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
-app.include_router(ai_router)
 app.include_router(auth_router)
-app.include_router(pipeline_router)
 
 # In-Memory Active SSE Sessions Map: session_id -> asyncio.Queue
 active_sessions: Dict[str, asyncio.Queue] = {}
@@ -154,11 +150,7 @@ async def health_check():
         "active_sse_sessions": len(active_sessions),
         "tools_registered": len(get_tool_definitions()),
         "ai": sarvam_engine.status,
-        "setup": {  # what still has to be set on the host, never the values
-            "signIn": bool(settings.FIREBASE_WEB_API_KEY),
-            "approvers": bool(settings.APPROVER_EMAILS),
-            "signedAudit": bool(settings.AUDIT_SIGNING_KEY),
-        },
+        "setup": settings.setup(),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

@@ -142,33 +142,33 @@ async def lines(res):
     return [json.loads(line) for line in res.text.splitlines()]
 
 
-async def test_routes_start_approve_and_report(async_client):
+async def test_routes_start_approve_and_report(web_client):
     engineer, approver = auth_header("engineer", "Ravi"), auth_header("approver")
-    assert (await async_client.post("/api/v1/pipeline/runs", json={"scenario": "database-down"}, headers={"Authorization": ""})).status_code == 401
-    updates = await lines(await async_client.post("/api/v1/pipeline/runs", json={"scenario": "database-down"}, headers=engineer))
+    assert (await web_client.post("/api/v1/pipeline/runs", json={"scenario": "database-down"}, headers={"Authorization": ""})).status_code == 401
+    updates = await lines(await web_client.post("/api/v1/pipeline/runs", json={"scenario": "database-down"}, headers=engineer))
     run = updates[-1]
     assert len(updates) > 10 and run["status"] == "waiting"
     url, body = f"/api/v1/pipeline/runs/{run['id']}", {"stepId": 1, "planHash": run["planHash"], "approve": True}
-    assert (await async_client.post(f"{url}/decision", json=body, headers=engineer)).status_code == 403
-    assert (await async_client.get(url, headers=auth_header("engineer", "Someone Else"))).status_code == 404
-    done = (await lines(await async_client.post(f"{url}/decision", json=body, headers=approver)))[-1]
+    assert (await web_client.post(f"{url}/decision", json=body, headers=engineer)).status_code == 403
+    assert (await web_client.get(url, headers=auth_header("engineer", "Someone Else"))).status_code == 404
+    done = (await lines(await web_client.post(f"{url}/decision", json=body, headers=approver)))[-1]
     assert done["status"] == "recovered"
-    assert (await async_client.post(f"{url}/decision", json=body, headers=approver)).status_code == 409
-    listed = (await async_client.get("/api/v1/pipeline/runs", headers=approver)).json()
+    assert (await web_client.post(f"{url}/decision", json=body, headers=approver)).status_code == 409
+    listed = (await web_client.get("/api/v1/pipeline/runs", headers=approver)).json()
     assert run["id"] in [r["id"] for r in listed["runs"]] and listed["stats"]["total"] >= 1
 
 
-async def test_audit_route_shows_only_what_a_person_may_see(async_client):
-    run = (await lines(await async_client.post("/api/v1/pipeline/runs", json={"scenario": "kafka-lag"}, headers=auth_header("engineer", "Meera"))))[-1]
-    seen = {name: (await async_client.get("/api/v1/pipeline/audit", headers=auth_header(role, name))).json()
+async def test_audit_route_shows_only_what_a_person_may_see(web_client):
+    run = (await lines(await web_client.post("/api/v1/pipeline/runs", json={"scenario": "kafka-lag"}, headers=auth_header("engineer", "Meera"))))[-1]
+    seen = {name: (await web_client.get("/api/v1/pipeline/audit", headers=auth_header(role, name))).json()
             for role, name in (("engineer", "Meera"), ("engineer", "Someone Else"), ("approver", "Asha"))}
     assert {r["runId"] for r in seen["Meera"]["records"]} == {run["id"]} and seen["Meera"]["verified"]
     assert seen["Someone Else"]["records"] == []
     assert run["id"] in {r.get("runId") for r in seen["Asha"]["records"]}
-    assert (await async_client.get("/api/v1/pipeline/audit", headers={"Authorization": ""})).status_code == 401
+    assert (await web_client.get("/api/v1/pipeline/audit", headers={"Authorization": ""})).status_code == 401
 
 
-async def test_health_says_when_the_ai_key_is_refused(async_client, monkeypatch):
+async def test_health_says_when_the_ai_key_is_refused(web_client, monkeypatch):
     class Refused:
         status_code = 403
     async def post(*args, **kwargs):
@@ -177,13 +177,13 @@ async def test_health_says_when_the_ai_key_is_refused(async_client, monkeypatch)
     monkeypatch.setattr(sarvam_engine, "api_key", "x")
     monkeypatch.setattr(sarvam_engine, "status", "not used yet")
     assert (await sarvam_engine.ask_sre_copilot("What is a dependency graph?")).startswith("Fixed answer")
-    assert (await async_client.get("/health")).json()["ai"] == "key refused"
+    assert (await web_client.get("/api/v1/health")).json()["ai"] == "key refused"
 
 
-async def test_declining_runs_nothing(async_client):
-    run = (await lines(await async_client.post("/api/v1/pipeline/runs", json={"scenario": "database-down"})))[-1]
+async def test_declining_runs_nothing(web_client):
+    run = (await lines(await web_client.post("/api/v1/pipeline/runs", json={"scenario": "database-down"})))[-1]
     body = {"stepId": 1, "planHash": run["planHash"], "approve": False}
-    done = (await lines(await async_client.post(f"/api/v1/pipeline/runs/{run['id']}/decision", json=body)))[-1]
+    done = (await lines(await web_client.post(f"/api/v1/pipeline/runs/{run['id']}/decision", json=body)))[-1]
     assert done["status"] == "stopped" and not any(s["status"] == "done" for s in done["plan"])
 
 

@@ -3,7 +3,8 @@
  * Spawns all Horizon monorepo services concurrently using native Bun runtime:
  * 1. Horizon Web UI (Vite / React 19) -> http://localhost:5173
  * 2. Horizon MCP Server (FastAPI / SSE) -> http://127.0.0.1:10000
- * 3. Horizon Docker Agent Bridge -> http://127.0.0.1:5176
+ * 3. Website API (a Vercel function in production) -> http://127.0.0.1:10001
+ * 4. Horizon Docker Agent Bridge -> http://127.0.0.1:5176
  *
  * Run with a single command:
  *   bun run dev:all   or   bun start
@@ -64,6 +65,15 @@ const services: ServiceSpec[] = [
     cwd: path.join(rootDir, 'mcpserver'),
     url: 'http://127.0.0.1:10000',
     desc: 'JSON-RPC 2.0 / SSE Model Context Protocol & Recovery Engine',
+  },
+  {
+    name: 'Website API',
+    tag: '[API:10001]',
+    color: BLUE,
+    cmd: [pythonBin, '-m', 'uvicorn', 'app.web:app', '--host', '127.0.0.1', '--port', '10001'],
+    cwd: path.join(rootDir, 'mcpserver'),
+    url: 'http://127.0.0.1:10001',
+    desc: 'AI, recovery runs, approvals and audit. A Vercel function in production',
   },
   {
     name: 'Docker Infra Agent',

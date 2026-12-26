@@ -1,4 +1,5 @@
 """Request limits per client."""
+import os
 import time
 from collections import defaultdict, deque
 from typing import Deque, Dict
@@ -35,4 +36,7 @@ class RateLimiter:
 
 
 def client_key(request: Request) -> str:
+    # Vercel sets x-real-ip itself. Elsewhere a client could send any value, so it is ignored
+    if os.getenv("VERCEL") and request.headers.get("x-real-ip"):
+        return request.headers["x-real-ip"]
     return request.client.host if request.client else "unknown"

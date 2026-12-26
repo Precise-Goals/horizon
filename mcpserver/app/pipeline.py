@@ -17,7 +17,7 @@ from app.auth import User
 from app.engine.sarvam import sarvam_engine
 from app.engine.topology import TopologyEngine, topology_engine
 from app.guard import find_injection, mask
-from app.rag import KnowledgeBase, knowledge, words
+from app.rag import KnowledgeBase, knowledge, search_words, words
 from app.store import Store, now_iso, store
 
 logger = logging.getLogger("horizon.pipeline")
@@ -193,10 +193,11 @@ class Pipeline:
     async def _retrieve(self, run: Run, stage: Dict[str, Any]) -> None:
         incident = run["incident"]
         query = " ".join([run["input"], *(a["message"] for a in run["alerts"]), incident["rootName"]])
-        hits, hidden, mode = await self.kb.search(query, run["role"], incident["causes"], incident["severity"])
+        extra = await search_words(query)
+        hits, hidden, mode = await self.kb.search(query, run["role"], incident["causes"], incident["severity"], extra=extra)
         run["sources"] = [{"id": h.doc.id, "title": h.doc.title, "kind": h.doc.kind, "score": h.score, "parts": h.parts,
                            "matched": h.matched, "updated": h.doc.updated, "used": False, "blocked": None} for h in hits]
-        stage["detail"] = {"mode": mode, "hiddenByRole": hidden}
+        stage["detail"] = {"mode": mode, "hiddenByRole": hidden, "addedWords": extra}
         stage["summary"] = f"{count(len(hits), 'document')} found by {mode}." + (f" {hidden} hidden from your role." if hidden else "")
 
     async def _quarantine(self, run: Run, stage: Dict[str, Any]) -> None:

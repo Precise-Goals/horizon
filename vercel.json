@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://horizon-mcp-server-phf8.onrender.com/api/:path*"
+      "destination": "/api/index"
     }
   ],
   "cleanUrls": true,

@@ -24,7 +24,7 @@ export default defineConfig({
     },
   },
   server: {
-    proxy: { '/api': 'http://127.0.0.1:10000' },
+    proxy: { '/api': 'http://127.0.0.1:10001' },
   },
   optimizeDeps: {
     include: ['react', 'react-dom', 'framer-motion'],
