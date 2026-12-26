@@ -79,7 +79,7 @@ export const MetricWidget: React.FC<MetricWidgetProps> = ({
       </div>
 
       {/* Value + skeuomorphic sparkline well */}
-      <div className="flex items-end justify-between gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <div
           className="text-3xl sm:text-4xl font-black tracking-tight text-[#1A1A1A] font-mono leading-none tabular-nums"
           aria-live="polite"
@@ -113,7 +113,7 @@ export const MetricWidget: React.FC<MetricWidgetProps> = ({
       </div>
 
       {/* Footer: trend + subtitle */}
-      <div className="flex items-center justify-between gap-2 pt-3 border-t border-[rgba(26,26,26,0.08)] text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[rgba(26,26,26,0.08)] text-xs">
         {trend ? (
           <div
             className={cn(
@@ -134,7 +134,7 @@ export const MetricWidget: React.FC<MetricWidgetProps> = ({
         )}
 
         {subtitle && trend && (
-          <span className="text-[#666666] font-medium truncate max-w-[160px]">{subtitle}</span>
+          <span className="text-[#666666] font-medium">{subtitle}</span>
         )}
       </div>
     </motion.article>

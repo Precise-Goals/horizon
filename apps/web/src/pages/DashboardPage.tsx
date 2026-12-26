@@ -96,7 +96,7 @@ export const DashboardPage: React.FC = () => {
       className="horizon-dashboard space-y-7 text-[#1A1A1A] w-full"
     >
       {/* ── Page Header ── */}
-      <motion.div variants={itemVariants} className="horizon-dashboard-header flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+      <motion.div variants={itemVariants} className="horizon-dashboard-header flex flex-col gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3 mb-1.5">
             <h1 className="text-2xl md:text-3xl font-black tracking-tight text-[#1A1A1A]">

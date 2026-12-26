@@ -85,7 +85,7 @@ export const SystemHealthOverview: React.FC = () => {
     <Card className="p-6 sm:p-7 flex flex-col justify-between">
       <div>
         {/* Header with Filters */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[rgba(26,26,26,0.08)] mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[rgba(26,26,26,0.08)] mb-6">
           <div>
             <div className="flex items-center gap-2.5">
               <h3 className="text-lg sm:text-xl font-black text-[#1A1A1A]">
@@ -151,7 +151,7 @@ export const SystemHealthOverview: React.FC = () => {
         </div>
 
         {/* Nodes Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-4">
           {filteredNodes.map((node) => {
             const Icon = iconMap[node.type] || Server;
             const isDown = node.status === 'down';
@@ -172,8 +172,8 @@ export const SystemHealthOverview: React.FC = () => {
               >
                 {/* Node Header */}
                 <div>
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={cn(
                           'p-2.5 rounded-xl border transition-colors flex-shrink-0',
