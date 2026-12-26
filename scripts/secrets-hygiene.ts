@@ -2,7 +2,7 @@
  * Horizon CI/CD Secrets Hygiene & Security Audit Script
  * Validates repository against committed secrets, raw private keys, and checks .env.example hygiene.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execSync } from 'node:child_process';
 
@@ -162,13 +162,26 @@ export function auditGitignoreHygiene(): string[] {
   return errors;
 }
 
+/** Checks the built site, when there is one, for provider and wallet keys. */
+export function auditBuiltSite(dist = resolve(process.cwd(), 'apps/web/dist')): string[] {
+  if (!existsSync(dist)) return [];
+  return readdirSync(dist, { recursive: true, encoding: 'utf-8' })
+    .filter((f) => /\.(js|css|html|json|map)$/.test(f))
+    .filter((f) =>
+      /\bsk_[a-z0-9]{6,}_[A-Za-z0-9]{16,}|\bsk-[A-Za-z0-9_-]{20,}|PRIVATE_KEY["']?\s*[:=]\s*["'`]?0x[0-9a-fA-F]{64}/.test(
+        readFileSync(resolve(dist, f), 'utf-8')
+      )
+    )
+    .map((f) => `Secret found in the built site: apps/web/dist/${f}`);
+}
+
 export function runFullSecurityAudit(): AuditResult {
   const trackedErrors = auditGitTrackedEnvFiles();
   const keyErrors = auditGitTrackedPrivateKeys();
   const { errors: envErrors, warnings: envWarnings } = auditEnvExampleHygiene();
   const gitignoreErrors = auditGitignoreHygiene();
 
-  const allErrors = [...trackedErrors, ...keyErrors, ...envErrors, ...gitignoreErrors];
+  const allErrors = [...trackedErrors, ...keyErrors, ...envErrors, ...gitignoreErrors, ...auditBuiltSite()];
   return {
     passed: allErrors.length === 0,
     errors: allErrors,

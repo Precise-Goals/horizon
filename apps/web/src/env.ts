@@ -33,6 +33,32 @@ const clientEnvSchema = z.object({
   VITE_AUDIT_VAULT_CONTRACT: z.string().default('0x8192305827361a29384756281938472619284756'),
 });
 
+// List each variable by name. Passing import.meta.env as a whole makes Vite copy every VITE_ variable
+// from the build machine into the public bundle, including keys this app no longer uses.
+const viteEnv = () => ({
+  VITE_FIREBASE_API_KEY: import.meta.env.VITE_FIREBASE_API_KEY,
+  VITE_FIREBASE_AUTH_DOMAIN: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  VITE_FIREBASE_PROJECT_ID: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  VITE_FIREBASE_STORAGE_BUCKET: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  VITE_FIREBASE_MESSAGING_SENDER_ID: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  VITE_FIREBASE_APP_ID: import.meta.env.VITE_FIREBASE_APP_ID,
+  VITE_FIREBASE_MEASUREMENT_ID: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
+  VITE_FIREBASE_DATABASE_URL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
+  VITE_MST_TESTNET_RPC: import.meta.env.VITE_MST_TESTNET_RPC,
+  VITE_MST_CHAIN_ID: import.meta.env.VITE_MST_CHAIN_ID,
+  VITE_AUTHORIZED_WALLETS: import.meta.env.VITE_AUTHORIZED_WALLETS,
+  VITE_MIN_BALANCE: import.meta.env.VITE_MIN_BALANCE,
+  VITE_API_BASE: import.meta.env.VITE_API_BASE,
+  VITE_DEMO_MODE: import.meta.env.VITE_DEMO_MODE,
+  VITE_ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT,
+  VITE_MST_EXPLORER_URL: import.meta.env.VITE_MST_EXPLORER_URL,
+  VITE_NFT_SUBSCRIPTION_CONTRACT: import.meta.env.VITE_NFT_SUBSCRIPTION_CONTRACT,
+  VITE_AUDIT_VAULT_CONTRACT: import.meta.env.VITE_AUDIT_VAULT_CONTRACT,
+});
+
+const definedOnly = (vars: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(vars).filter(([, value]) => value !== undefined));
+
 const parseEnv = () => {
   const gProcess = (globalThis as unknown as { process?: { env?: Record<string, string> } }).process;
   const isTest = Boolean(
@@ -56,7 +82,7 @@ const parseEnv = () => {
   const raw = {
     ...(isTest ? testDefaults : {}),
     ...(gProcess?.env || {}),
-    ...((typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : {}),
+    ...definedOnly(import.meta.env ? viteEnv() : {}),
   };
 
   const result = clientEnvSchema.safeParse(raw);
