@@ -884,7 +884,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '', he
 
             {/* Right: Fitted Service Inspector Cockpit (Side in the graph parameters, in there, fit size!) */}
             {isInspectorOpen && selectedNode && selectedNodeMeta ? (
-              <div className="w-full xl:w-[310px] shrink-0 rounded-2xl bg-[#FFFDF9] border border-[#E8DCCE] p-3.5 shadow-inner flex flex-col justify-between h-[526px] font-sans">
+              <div className="w-full xl:w-[310px] shrink-0 rounded-2xl bg-[#FFFDF9] border border-[#E8DCCE] p-3.5 shadow-inner flex flex-col justify-between min-h-[526px] gap-2 font-sans">
                 {/* 1. Target Service Overview */}
                 <div className="p-3 rounded-xl skeuo-well border-[#E5D7C5]">
                   <div className="flex items-center justify-between mb-1.5">
