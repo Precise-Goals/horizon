@@ -21,3 +21,8 @@ After changing a tool, run `python -m tests.test_docs_tools` to refresh the webs
 | `INCIDENT_WEBHOOK_SECRET` | Alert sources send it in `X-Horizon-Webhook-Secret`. The webhook is off while it is empty |
 | `ALERT_WEBHOOK_URL` | The only address alerts are sent to |
 | `CORS_ORIGINS` | Sites allowed to call the server from a browser |
+| `FIREBASE_WEB_API_KEY` | Checks sign-ins from the website. Without it nobody can start runs there |
+| `APPROVER_EMAILS` | Verified addresses that may approve high-risk steps |
+| `AUTH_SECRET`, `OPERATORS` | Offline sign-in. Create an entry with `python -m app.auth "Name" approver` |
+| `AUDIT_SIGNING_KEY` | Signs audit records |
+| `EMBEDDINGS_URL` | Local embedding server. Search uses keywords only without it |

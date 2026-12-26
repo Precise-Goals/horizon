@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, ReactNode, useCallback } from 'react';
+import { env } from '../env';
 import { firebaseAuth } from '../lib/firebase';
 import {
   signInWithEmailAndPassword,
@@ -25,12 +26,18 @@ export interface AuthContextType {
   register: (email: string, pass: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
+  /** Proof of sign-in for the Horizon server. */
+  getToken: () => Promise<string | null>;
   clearError: () => void;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 const STORAGE_KEY_USER = 'horizon_auth_user';
+const STORAGE_KEY_TOKEN = 'horizon_operator_token';
+
+const getToken = async (): Promise<string | null> =>
+  env.VITE_OFFLINE_SIGN_IN ? sessionStorage.getItem(STORAGE_KEY_TOKEN) : ((await firebaseAuth.currentUser?.getIdToken()) ?? null);
 
 const toOperator = (fb: FirebaseUser): OperatorUser => ({
   uid: fb.uid,
@@ -64,9 +71,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, []);
 
-  useEffect(
-    () =>
-      onAuthStateChanged(
+  useEffect(() => {
+    if (env.VITE_OFFLINE_SIGN_IN) {
+      if (!sessionStorage.getItem(STORAGE_KEY_TOKEN)) setUser(null);
+      setIsLoading(false);
+      return;
+    }
+    return onAuthStateChanged(
         firebaseAuth,
         (fbUser) => {
           setUser(fbUser ? toOperator(fbUser) : null);
@@ -76,9 +87,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           setErrorMessage(error.message);
           setIsLoading(false);
         }
-      ),
-    [setUser]
-  );
+      );
+  }, [setUser]);
 
   const clearError = useCallback(() => setErrorMessage(null), []);
 
@@ -93,8 +103,25 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const operatorLogin = async (name: string, password: string): Promise<void> => {
+    setErrorMessage(null);
+    const res = await fetch(`${env.VITE_API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, password }),
+    }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    if (!res?.ok || !data?.token) {
+      const message = typeof data?.detail === 'string' ? data.detail : 'The Horizon server did not answer. Check that it is running.';
+      setErrorMessage(message);
+      throw new Error(message);
+    }
+    sessionStorage.setItem(STORAGE_KEY_TOKEN, data.token);
+    setUser({ uid: `operator:${data.name}`, email: '', displayName: data.name, role: 'Operator' });
+  };
+
   const login = (email: string, pass: string) =>
-    signIn(
+    env.VITE_OFFLINE_SIGN_IN ? operatorLogin(email, pass) : signIn(
       () => signInWithEmailAndPassword(firebaseAuth, email.trim(), pass),
       'Could not sign you in. Check your email and password.'
     );
@@ -112,6 +139,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const logout = async (): Promise<void> => {
+    sessionStorage.removeItem(STORAGE_KEY_TOKEN);
     try {
       await firebaseSignOut(firebaseAuth);
     } catch (e) {
@@ -122,7 +150,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   return (
     <AuthContext.Provider
-      value={{ user, isLoading, errorMessage, login, register, loginWithGoogle, logout, clearError }}
+      value={{ user, isLoading, errorMessage, login, register, loginWithGoogle, logout, getToken, clearError }}
     >
       {children}
     </AuthContext.Provider>

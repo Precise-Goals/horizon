@@ -27,11 +27,11 @@ The AI model explains incidents, answers questions and drafts dependency maps. I
 | :--- | :--- |
 | Dependency map, blast radius, recovery order | Working, tested |
 | Simulated failures and ordered recovery | Working in the browser and through MCP |
-| Named approval for high-risk steps | Working. The server does not check sign-in yet, so its approver name is self-reported |
-| Hash-linked audit log | Working in memory. It resets on reload or restart, and is not signed yet |
+| Named approval for high-risk steps | Working. On the server it needs the approver role and the name comes from the sign-in |
+| Audit log | Server: stored in SQLite and signed. Browser simulation: in memory, resets on reload |
 | AI answers and map drafting (Sarvam AI) | Working through the server, limited to 20 requests a minute per client |
-| MCP server | Working, 12 tools |
-| Search over runbooks (RAG) and the full guardrail chain | Planned |
+| MCP server | Working, 14 tools |
+| Guarded pipeline: runbook search, guardrails, ordered plan, approval, report | Working on the server and the Pipeline page. Keyword search by default, search by meaning needs a local embedding server (not tested with a real one yet) |
 | Local models on a Dell GB10 | Planned, not tested yet |
 
 ## Run it
@@ -58,7 +58,18 @@ bun run --cwd apps/web build                  # type check and build
 bun run lint
 bun run security:audit                        # looks for leaked keys, also in the built site
 cd mcpserver && python -m pytest              # server tests
+cd mcpserver && python -m app.evaluation      # search, guardrail, ordering and speed results
 ```
+
+## Measured results
+
+From `python -m app.evaluation` on 27 December 2026, with keyword search and no AI model:
+
+- The right runbook is in the top three for 22 of 24 questions. It misses a Hindi question and "the shop is crawling".
+- The pattern check blocks 20 of 24 attacks, with no false alarms on 16 ordinary messages. It misses four reworded ones.
+- With a model that obeys the attacker completely, 5 of its 6 steps are refused and the last one waits for a person.
+
+We wrote these questions and attacks ourselves, so treat them as a progress check, not as real-world accuracy.
 
 ## Layout
 

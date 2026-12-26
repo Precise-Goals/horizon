@@ -14,6 +14,7 @@ const SECTIONS = [
     title: 'What goes to the AI model',
     points: [
       'Questions you ask the AI agent, and the details of the incident you ask about, are sent to our server and then to Sarvam AI to get an answer.',
+      'When you start a run on the Pipeline page, our server stores your name, account ID, the text you enter and the result. It hides passwords, keys, emails and phone numbers it recognises first. Approvers can see every run.',
       'Do not paste passwords, keys or customer data into the agent.',
       'If the model is unavailable, Horizon answers from fixed rules and sends nothing.',
     ],

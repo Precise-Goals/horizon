@@ -11,6 +11,7 @@ const COLUMNS = [
       ['Observability', '/observability'],
       ['Dependency map', '/topology'],
       ['Recovery', '/recovery'],
+      ['Pipeline', '/pipeline'],
       ['Audit log', '/audit'],
     ],
   },

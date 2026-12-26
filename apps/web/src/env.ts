@@ -18,6 +18,8 @@ const clientEnvSchema = z.object({
   // Application Settings
   VITE_API_BASE: z.string().default('/api/v1'),
   VITE_DEMO_MODE: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
+  // Sign in against the Horizon server instead of Firebase, for machines without internet
+  VITE_OFFLINE_SIGN_IN: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(false),
   VITE_ENVIRONMENT: z.enum(['development', 'staging', 'production']).default('production'),
 
 });
@@ -34,6 +36,7 @@ const viteEnv = () => ({
   VITE_FIREBASE_MEASUREMENT_ID: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
   VITE_API_BASE: import.meta.env.VITE_API_BASE,
   VITE_DEMO_MODE: import.meta.env.VITE_DEMO_MODE,
+  VITE_OFFLINE_SIGN_IN: import.meta.env.VITE_OFFLINE_SIGN_IN,
   VITE_ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT,
 });
 

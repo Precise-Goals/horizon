@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   Network,
   RotateCcw,
+  Workflow,
   ShieldCheck,
   Gem,
   User as UserIcon,
@@ -77,7 +78,7 @@ export const Navbar: React.FC = () => {
     setOpenDropdown((prev) => (prev === name ? null : name));
   };
 
-  const isPlatformActive = ['/dashboard', '/observability', '/detection', '/monitoring', '/topology', '/recovery'].includes(location.pathname);
+  const isPlatformActive = ['/dashboard', '/observability', '/detection', '/monitoring', '/topology', '/recovery', '/pipeline'].includes(location.pathname);
   const isAgentActive = location.pathname === '/architect';
   const isDocsActive = ['/docs', '/mcp'].includes(location.pathname);
   const isGovernanceActive = ['/audit', '/subscription', '/patents', '/policies', '/governance/patents', '/governance/policies'].includes(location.pathname);
@@ -212,6 +213,19 @@ export const Navbar: React.FC = () => {
                         <div className="text-xs text-[#666666]">Deterministic playbooks</div>
                       </div>
                     </Link>
+
+                    <Link
+                      to="/pipeline"
+                      className="flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#F7EFE5] transition-colors"
+                    >
+                      <div className="p-1.5 rounded-lg bg-[#EBF1FA] text-[#0047AB] border border-[#0047AB]/20">
+                        <Workflow className="w-3.5 h-3.5" />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#1A1A1A]">Recovery pipeline</div>
+                        <div className="text-xs text-[#666666]">Runbooks, guardrails and approval</div>
+                      </div>
+                    </Link>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -342,7 +356,7 @@ export const Navbar: React.FC = () => {
                     {user.displayName || user.email.split('@')[0]}
                   </span>
                   <div className="w-7 h-7 rounded-full bg-[#0047AB] border border-[#003680] flex items-center justify-center text-xs font-semibold text-white shadow-sm">
-                    {user.email.slice(0, 2).toUpperCase()}
+                    {(user.displayName || user.email).slice(0, 2).toUpperCase()}
                   </div>
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-[#555555] transition-transform duration-200 ${
@@ -496,6 +510,13 @@ export const Navbar: React.FC = () => {
               className="block p-2.5 rounded-xl text-sm font-semibold text-[#1A1A1A] hover:bg-[#FAF3EA]"
             >
               Autonomous Recovery Engine
+            </Link>
+            <Link
+              to="/pipeline"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block p-2.5 rounded-xl text-sm font-semibold text-[#1A1A1A] hover:bg-[#FAF3EA]"
+            >
+              Recovery pipeline
             </Link>
             <Link
               to="/architect"

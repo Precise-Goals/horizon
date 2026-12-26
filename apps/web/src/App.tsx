@@ -13,6 +13,7 @@ const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, n
 const DashboardPage = page(() => import('./pages/DashboardPage'), 'DashboardPage');
 const TopologyPage = page(() => import('./pages/TopologyPage'), 'TopologyPage');
 const RecoveryPage = page(() => import('./pages/RecoveryPage'), 'RecoveryPage');
+const PipelinePage = page(() => import('./pages/PipelinePage'), 'PipelinePage');
 const AuditPage = page(() => import('./pages/AuditPage'), 'AuditPage');
 const SubscriptionPage = page(() => import('./pages/SubscriptionPage'), 'SubscriptionPage');
 const ArchitectPage = page(() => import('./pages/ArchitectPage'), 'ArchitectPage');
@@ -36,6 +37,7 @@ export function App() {
                 <Route path="/architect" element={<ArchitectPage />} />
                 <Route path="/topology" element={<TopologyPage />} />
                 <Route path="/recovery" element={<RecoveryPage />} />
+                <Route path="/pipeline" element={<PipelinePage />} />
                 <Route path="/audit" element={<AuditPage />} />
                 <Route path="/subscription" element={<SubscriptionPage />} />
                 <Route path="/docs" element={<DocsPage />} />
