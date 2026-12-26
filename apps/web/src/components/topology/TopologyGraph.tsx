@@ -976,7 +976,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '', he
                 </div>
 
                 {/* 3. Cascaded Blast Radius (Cobalt Patch, 2-column fitted grid) */}
-                <div className="p-2.5 rounded-xl cobalt-patch shadow-md shadow-[#0047AB]/20 text-white">
+                <div className="shrink-0 p-2.5 rounded-xl cobalt-patch shadow-md shadow-[#0047AB]/20 text-white">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-semibold text-white flex items-center gap-1.5">
                       <Flame className="w-3.5 h-3.5 text-amber-300" />

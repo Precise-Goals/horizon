@@ -38,7 +38,6 @@ export interface CustomPipelineSpec {
     governanceGate?: {
       required?: boolean;
       standard?: string;
-      chainId?: number;
       contract?: string;
     };
     nodes: CustomNodeDefinition[];
@@ -81,8 +80,6 @@ spec:
   governanceGate:
     required: true
     standard: human-approval
-    chainId: 91562037
-    contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
     - id: pg-primary
       name: PostgreSQL Primary Database
@@ -199,8 +196,6 @@ spec:
   governanceGate:
     required: true
     standard: human-approval
-    chainId: 91562037
-    contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
     - id: pgvector-store
       name: PostgreSQL pgvector Semantic Store
@@ -296,8 +291,6 @@ spec:
   governanceGate:
     required: true
     standard: human-approval
-    chainId: 91562037
-    contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
     - id: immutable-ledger-db
       name: PostgreSQL Double-Entry Ledger
@@ -392,7 +385,6 @@ spec:
   governanceGate:
     required: true
     standard: human-approval
-    chainId: 91562037
   nodes:
     - id: db-core
       name: Aurora MySQL Database Cluster
@@ -445,8 +437,6 @@ spec:
   governanceGate:
     required: true
     standard: human-approval
-    chainId: 91562037
-    contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
     # 1. Foundational state stores (Databases) have NO upstream dependencies:
     - id: my-database
@@ -517,8 +507,6 @@ spec:
   governanceGate:
     required: true
     standard: human-approval
-    chainId: 91562037
-    contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
     - id: scylla-video-db
       name: ScyllaDB Video Metadata Store
@@ -613,8 +601,6 @@ spec:
   governanceGate:
     required: true
     standard: human-approval
-    chainId: 91562037
-    contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
     - id: cockroach-ledger
       name: CockroachDB Seating Inventory Ledger
@@ -710,8 +696,6 @@ spec:
   governanceGate:
     required: true
     standard: human-approval
-    chainId: 91562037
-    contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   nodes:
     - id: pg-articles-db
       name: PostgreSQL Article & Author Primary DB
@@ -1252,8 +1236,6 @@ spec:
   governanceGate:
     required: true
     standard: "human-approval"
-    chainId: 91562037
-    contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
   recoveryTiers:
 ${levels
   .map(
