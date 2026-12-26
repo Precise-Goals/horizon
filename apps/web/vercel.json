@@ -1,8 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "bun install && rm -rf api/_server && mkdir -p api/_server && cp -r ../../mcpserver/app api/_server/app",
   "functions": {
     "api/index.py": {
-      "includeFiles": "../../mcpserver/app/**",
+      "includeFiles": "api/_server/**",
       "maxDuration": 60
     }
   },

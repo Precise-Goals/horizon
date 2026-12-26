@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Copied from mcpserver/app during the Vercel install step
+api/_server/
