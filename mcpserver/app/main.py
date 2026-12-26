@@ -154,6 +154,11 @@ async def health_check():
         "active_sse_sessions": len(active_sessions),
         "tools_registered": len(get_tool_definitions()),
         "ai": sarvam_engine.status,
+        "setup": {  # what still has to be set on the host, never the values
+            "signIn": bool(settings.FIREBASE_WEB_API_KEY),
+            "approvers": bool(settings.APPROVER_EMAILS),
+            "signedAudit": bool(settings.AUDIT_SIGNING_KEY),
+        },
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

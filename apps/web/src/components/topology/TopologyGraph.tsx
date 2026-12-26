@@ -439,7 +439,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
               </div>
 
               {/* Refresh DAG */}
-              <Button
+              <Button aria-label="Refresh the map"
                 variant="secondary"
                 size="sm"
                 onClick={loadTopology}
@@ -789,14 +789,26 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                         )}
                       >
                         <div
+                          role="button"
+                          tabIndex={isFilteredOut ? -1 : 0}
+                          aria-pressed={isSelected}
+                          aria-label={`${meta.name}, ${isDown ? 'down' : isSimulatedBlast ? 'at risk' : 'healthy'}`}
                           onClick={() => {
                             setSelectedNodeId(meta.id);
                             setIsInspectorOpen(true);
                           }}
+                          onKeyDown={(e) => {
+                            if (e.key !== 'Enter' && e.key !== ' ') return;
+                            e.preventDefault();
+                            setSelectedNodeId(meta.id);
+                            setIsInspectorOpen(true);
+                          }}
+                          onFocus={() => setHoveredNodeId(meta.id)}
+                          onBlur={() => setHoveredNodeId(null)}
                           onMouseEnter={() => setHoveredNodeId(meta.id)}
                           onMouseLeave={() => setHoveredNodeId(null)}
                           className={cn(
-                            'horizon-dag-node w-[160px] rounded-2xl p-2.5 transition-all duration-150 cursor-pointer select-none',
+                            'horizon-dag-node focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0047AB] w-[160px] rounded-2xl p-2.5 transition-all duration-150 cursor-pointer select-none',
                             'shadow-[0_2px_8px_rgba(26,26,26,0.06),0_1px_2px_rgba(26,26,26,0.04)]',
                             // Base Card Style
                             !isSelected && !isDown && !isSimulatedBlast && 'bg-white border-2 border-[rgba(26,26,26,0.12)] hover:border-[#0047AB]/70 hover:shadow-[0_4px_16px_rgba(0,71,171,0.18)] hover:ring-2 hover:ring-[#0047AB]/20',

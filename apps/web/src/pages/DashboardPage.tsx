@@ -297,7 +297,7 @@ export const DashboardPage: React.FC = () => {
           </div>
           <Link
             to="/topology"
-            className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-[#0047AB] hover:underline"
+            className="flex-shrink-0 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[#0047AB] hover:underline"
             aria-label="Open DAG topology view"
           >
             View <ArrowRight className="w-3.5 h-3.5" />

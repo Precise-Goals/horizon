@@ -140,7 +140,7 @@ export const RecentActivityWidget: React.FC = () => {
       <div className="mt-5 pt-4 border-t border-[rgba(26,26,26,0.08)] flex items-center justify-between">
         <Link
           to="/audit"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0047AB] hover:underline transition-colors"
+          className="inline-flex min-h-11 items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0047AB] hover:underline transition-colors"
         >
           <span>View audit log</span>
           <ExternalLink className="w-3.5 h-3.5" />

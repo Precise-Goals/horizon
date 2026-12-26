@@ -72,20 +72,17 @@ export const CommandBar: React.FC = () => {
           </div>
           <div>
             <h3 className="text-xs font-semibold text-[#1A1A1A] tracking-tight flex items-center gap-2">
-              <span>Sarvam AI Autonomous SRE Copilot</span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-[#0047AB]/10 text-[#0047AB] border border-[#0047AB]/20 font-semibold">
-                sarvam-105b
-              </span>
+              <span>Command bar</span>
             </h3>
             <p className="text-xs text-[#6E6258] font-medium">
-              Continuous natural language prompts orchestrating autonomous agents across infrastructure.
+              Simulate an outage, start a recovery or ask a question. Questions go to Sarvam AI.
             </p>
           </div>
         </div>
 
         <span className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-full items-center gap-1.5 hidden sm:flex shadow-xs">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          ACTIVE MULTI-AGENT
+          Simulated services
         </span>
       </div>
 
@@ -151,7 +148,7 @@ export const CommandBar: React.FC = () => {
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-[#0047AB] flex items-center gap-1.5">
                   <Bot className="w-4 h-4" />
-                  Sarvam AI Agent Reasoning
+                  Result
                 </span>
                 <span className="font-mono text-xs font-semibold text-[#403830] px-2 py-0.5 rounded bg-white/80 border border-[#D9C8B5]">
                   Action: {result.actionType}

@@ -218,7 +218,6 @@ describe('Observability & Real-time Telemetry Pipeline Suite', () => {
       rootCause: 'Connection Pool Depletion',
       playbook: 'Database Replica Promotion & PITR',
       mttrSeconds: 24.8,
-      mttdSeconds: 1.8,
       restoredCount: 4,
       blastRadius: ['redis-cache', 'auth-service', 'payment-worker'],
       provenance: 'Original Sarvam Cloud AI (sarvam-2b)',
@@ -227,7 +226,6 @@ describe('Observability & Real-time Telemetry Pipeline Suite', () => {
     };
 
     expect(mockReport.mttrSeconds).toBe(24.8);
-    expect(mockReport.mttdSeconds).toBe(1.8);
     expect(mockReport.recordHash.startsWith('0x')).toBe(true);
     expect(mockReport.blastRadius).toContain('redis-cache');
 

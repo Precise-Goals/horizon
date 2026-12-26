@@ -287,7 +287,7 @@ Explain the primary root cause and state whether high-risk human approval is req
     const lower = userPrompt.toLowerCase();
 
     // 1. Check for failure simulation requests
-    if (lower.includes('fail') || lower.includes('crash') || lower.includes('kill') || lower.includes('down')) {
+    if (lower.includes('simulate') || lower.includes('fail') || lower.includes('crash') || lower.includes('kill') || lower.includes('down')) {
       let targetNode = clusterNodes.find((n) => lower.includes(n.id) || lower.includes(n.name.toLowerCase()));
       if (!targetNode && lower.includes('db')) targetNode = clusterNodes.find((n) => n.id === 'db-primary');
       if (!targetNode && lower.includes('cache')) targetNode = clusterNodes.find((n) => n.id === 'redis-cache');
@@ -299,7 +299,7 @@ Explain the primary root cause and state whether high-risk human approval is req
         actionType: 'SIMULATE_FAILURE',
         targetNodeId: targetId,
         assistantReply: `Injected simulated outage on ${targetNode?.name || targetId}. Monitoring health probes and preparing topological recovery plan.`,
-        reasoning: 'Autonomous probe failure threshold reached (3/3 consecutive drops). Node flagged as DOWN.',
+        reasoning: 'You asked for a simulated failure, so this service is marked as down.',
         recommendedPlaybook: targetNode?.type === 'database' ? 'database_failover' : 'service_restart',
       };
     }

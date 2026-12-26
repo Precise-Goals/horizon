@@ -39,7 +39,7 @@ class Settings(BaseModel):
     AUDIT_SIGNING_KEY: str = Field(default_factory=lambda: os.getenv("AUDIT_SIGNING_KEY", ""))
 
     # Sign-in. See app/auth.py
-    FIREBASE_WEB_API_KEY: str = Field(default_factory=lambda: os.getenv("FIREBASE_WEB_API_KEY", ""))
+    FIREBASE_WEB_API_KEY: str = Field(default_factory=lambda: os.getenv("FIREBASE_WEB_API_KEY") or os.getenv("FIREBASE_API_KEY") or os.getenv("VITE_FIREBASE_API_KEY", ""))
     APPROVER_EMAILS: str = Field(default_factory=lambda: os.getenv("APPROVER_EMAILS", ""))
     DEFAULT_ROLE: str = Field(default_factory=lambda: os.getenv("DEFAULT_ROLE", "engineer"))
     AUTH_SECRET: str = Field(default_factory=lambda: os.getenv("AUTH_SECRET", ""))

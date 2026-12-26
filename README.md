@@ -28,7 +28,7 @@ The AI model explains incidents, answers questions and drafts dependency maps. I
 | Dependency map, blast radius, recovery order | Working, tested |
 | Simulated failures and ordered recovery | Working in the browser and through MCP |
 | Named approval for high-risk steps | Working. On the server it needs the approver role and the name comes from the sign-in |
-| Audit log | Server: stored in SQLite and signed. Browser simulation: in memory, resets on reload |
+| Audit log | Server: stored in SQLite, signed and shown on the audit page. Browser simulation: in memory, resets on reload |
 | AI answers and map drafting (Sarvam AI) | Working through the server, limited to 20 requests a minute per client |
 | MCP server | Working, 14 tools |
 | Guarded pipeline: runbook search, guardrails, ordered plan, approval, report | Working on the server and the Pipeline page. Keyword search by default, search by meaning needs an embedding service (not tested with a real one yet) |

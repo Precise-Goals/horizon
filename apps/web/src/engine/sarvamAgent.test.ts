@@ -72,3 +72,9 @@ describe('Sarvam AI SRE Copilot & Domain Guardrail Suite', () => {
     }
   });
 });
+
+it('the dashboard quick prompt starts a simulated outage on the service it names', async () => {
+  const nodes = [{ id: 'db-primary', name: 'PostgreSQL Primary', type: 'database' as const, status: 'healthy' as const, dependencies: [] }];
+  const result = await sarvamAgent.interpretCommand('Simulate outage on PostgreSQL Primary', nodes);
+  expect(result).toMatchObject({ actionType: 'SIMULATE_FAILURE', targetNodeId: 'db-primary' });
+});

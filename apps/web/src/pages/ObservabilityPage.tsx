@@ -112,7 +112,6 @@ export interface PostMortemReport {
  rootCause: string;
  playbook: string;
  mttrSeconds: number;
- mttdSeconds: number;
  restoredCount: number;
  blastRadius: string[];
  provenance: string;
@@ -193,6 +192,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  blastRadius: string[];
  consecutiveMisses: number;
  detectedAt: string;
+ detectedAtMs: number;
  summary: string;
  } | null>(null);
 
@@ -227,7 +227,6 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
 
  // 7-Pipeline Checksums state
  const [pipelineChecksums, setPipelineChecksums] = useState<PipelineChecksumRecord[]>([]);
- const [copiedChecksums, setCopiedChecksums] = useState(false);
 
  // Post-Mortem Incident Report state
  const [postMortemReport, setPostMortemReport] = useState<PostMortemReport | null>(null);
@@ -723,6 +722,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  blastRadius: blast,
  consecutiveMisses: 3,
  detectedAt: new Date().toLocaleTimeString(),
+ detectedAtMs: Date.now(),
  summary: `Synthetic sliding-window health probe tripped 3/3 missed heartbeats. APM latency spiked to 999ms with 100% error rate. Cascading impact across ${blast.length} downstream microservices.`,
  };
  setActiveIncident(newIncident);
@@ -800,7 +800,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  appendLog(`💬 [AI DIAGNOSIS OUTPUT] "${diagnosis.rawOutput.slice(0, 110)}..."`);
  await new Promise((r) => setTimeout(r, 600));
 
- appendLog('🔐 [PIPELINE 5/7: HUMAN APPROVAL] Recording who approved the recovery...');
+ appendLog('🔐 [PIPELINE 5/7: APPROVAL] Approved automatically, because this is a simulation. Real approvals are on the Pipeline page.');
  await new Promise((r) => setTimeout(r, 700));
 
  appendLog(`⚡ [PIPELINE 6/7: PLAYBOOK EXECUTION] Executing: "${diagnosis.playbook}".`);
@@ -819,6 +819,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
 
  // Calculate all 7 pipeline checksums
  appendLog('📜 [PIPELINE 7/7: AUDIT RECORD] Generating cryptographic SHA-256 checksum manifest...');
+ const elapsedSec = Math.round((Date.now() - inc.detectedAtMs) / 100) / 10;
  const manifest = await generateFullRecoveryChecksumManifest({
  telemetry: {
  targetNode: inc.targetNode,
@@ -861,7 +862,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  execution: {
  recoveredNodes: [inc.targetNode, ...inc.blastRadius],
  resolvedAt: new Date().toISOString(),
- elapsedSec: 24.8,
+ elapsedSec,
  },
  });
 
@@ -874,8 +875,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  targetName: inc.targetName,
  rootCause: diagnosis.rootCause,
  playbook: diagnosis.playbook,
- mttrSeconds: 24.8,
- mttdSeconds: 1.8,
+ mttrSeconds: elapsedSec,
  restoredCount: inc.blastRadius.length + 1,
  blastRadius: inc.blastRadius,
  provenance: isOriginalAi ? `Original Sarvam Cloud AI (${diagnosis.model})` : 'Local SRE Heuristic Engine',
@@ -891,7 +891,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  console.info('AI Provider Source:', diagnosis.source);
  console.info('Root Cause:', diagnosis.rootCause);
  console.info('Playbook Executed:', diagnosis.playbook);
- console.info('MTTR Stopwatch:', '24.8s');
+ console.info('MTTR Stopwatch:', `${elapsedSec}s`);
  console.info('Record hash:', manifest[6].checksum);
  console.groupEnd();
 
@@ -899,7 +899,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  manifest.forEach((m) => logPipelineCheckpoint(m));
  console.groupEnd();
 
- appendLog(`✅ [PAGERDUTY AUTO-RESOLVED] Incident ${inc.id} resolved. MTTR stopwatch: 24.8s.`);
+ appendLog(`✅ [PAGERDUTY AUTO-RESOLVED] Incident ${inc.id} resolved. Time to recover: ${elapsedSec}s (simulated).`);
  appendLog(`🔒 [RECORD HASH] ${manifest[6].checksum.slice(0, 24)}... written to the recovery record.`);
  appendLog(`📋 [POST-MORTEM GENERATED] Incident report compiled with all 7 pipeline checksums.`);
 
@@ -1005,20 +1005,12 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  }
  };
 
- const copyChecksumsManifest = () => {
- const text = pipelineChecksums.map((p) => `Stage ${p.stage}/7 [${p.pipelineName}]: ${p.checksum} (${p.source})`).join('\n');
- navigator.clipboard.writeText(text);
- setCopiedChecksums(true);
- setTimeout(() => setCopiedChecksums(false), 2000);
- };
-
  const copyPostMortemMarkdown = () => {
  if (!postMortemReport) return;
  const text = `# Horizon Autonomous Incident Post-Mortem: ${postMortemReport.incidentId}
 - **Timestamp:** ${postMortemReport.resolvedAt}
 - **Target Node:** ${postMortemReport.targetName} (${postMortemReport.targetNode})
 - **Severity:** P1 CRITICAL
-- **Time to Detect (MTTD):** ${postMortemReport.mttdSeconds}s
 - **Time to Recover (MTTR):** ${postMortemReport.mttrSeconds}s
 - **Root Cause:** ${postMortemReport.rootCause}
 - **Remediation Playbook:** ${postMortemReport.playbook}
@@ -1146,11 +1138,11 @@ spec:
  {/* Auto-Remediate Toggle Switch */}
  <div className="flex items-center gap-2 bg-[#FAF3EA] px-3 py-1.5 rounded-xl border border-[#E5D7C5]">
  <span className="text-xs font-semibold text-[#6E6258]">Auto Remedy:</span>
- <button
+ <button role="switch" aria-checked={autoRemediate}
  type="button"
  onClick={() => setAutoRemediate((prev) => !prev)}
  className={cn(
- 'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none',
+ 'relative before:absolute before:-inset-3 inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none',
  autoRemediate ? 'bg-emerald-600' : 'bg-stone-300'
  )}
  title="When ON, AI automatically remediates without pressing buttons after 1.2s observability window"
@@ -1439,14 +1431,9 @@ spec:
  {/* Key Metrics Grid */}
  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
  <div className="p-3 rounded-xl bg-[#FAF3EA] border border-[#E8DAC8]">
- <div className="text-xs font-mono text-[#6E6258]">Time to Detect (MTTD)</div>
- <div className="text-base font-semibold text-[#1A1A1A] mt-0.5">{postMortemReport.mttdSeconds}s</div>
- <div className="text-xs text-emerald-700 font-semibold">3/3 probe window</div>
- </div>
- <div className="p-3 rounded-xl bg-[#FAF3EA] border border-[#E8DAC8]">
  <div className="text-xs font-mono text-[#6E6258]">Time to Recover (MTTR)</div>
  <div className="text-base font-semibold text-[#0047AB] mt-0.5">{postMortemReport.mttrSeconds}s</div>
- <div className="text-xs text-[#0047AB] font-semibold">SLA: &lt;60s met</div>
+ <div className="text-xs text-[#0047AB] font-semibold">Simulated</div>
  </div>
  <div className="p-3 rounded-xl bg-[#FAF3EA] border border-[#E8DAC8]">
  <div className="text-xs font-mono text-[#6E6258]">Restored Nodes</div>
@@ -1468,71 +1455,6 @@ spec:
  <div className="text-xs text-[#6E6258] break-all">
  <strong>Record hash:</strong> <span className="text-emerald-800 font-semibold">{postMortemReport.recordHash}</span>
  </div>
- </div>
- </motion.div>
- )}
-
- {/* 7-Pipeline Cryptographic Checksum Matrix */}
- {pipelineChecksums.length > 0 && (
- <motion.div
- initial={{ opacity: 0, y: 10 }}
- animate={{ opacity: 1, y: 0 }}
- className="p-5 rounded-3xl bg-white border border-[#EADCC9] shadow-md space-y-3"
- >
- <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EADCC9] pb-3">
- <div className="flex items-center gap-2.5">
- <div className="p-1.5 rounded-lg bg-emerald-100 text-emerald-800">
- <Lock className="w-4 h-4 text-emerald-700" />
- </div>
- <div>
- <h3 className="text-sm font-semibold text-[#1A1A1A]">
- 7-Pipeline Cryptographic Checksums Matrix (SHA-256)
- </h3>
- <p className="text-xs text-[#6E6258]">
- Deterministic audit hashes guaranteeing tamper-evidence across each stage of the remediation lifecycle.
- </p>
- </div>
- </div>
-
- <button
- onClick={copyChecksumsManifest}
- className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5 self-start sm:self-center"
- >
- {copiedChecksums ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5 text-[#0047AB]" />}
- <span>{copiedChecksums ? 'Manifest Copied!' : 'Copy Checksum Manifest'}</span>
- </button>
- </div>
-
- <div className="overflow-x-auto">
- <table className="w-full text-left text-xs font-sans">
- <thead>
- <tr className="border-b border-[#EADCC9] text-[#6E6258] text-xs font-mono">
- <th className="py-2 px-3">Stage</th>
- <th className="py-2 px-3">Pipeline Name</th>
- <th className="py-2 px-3">Origin Source</th>
- <th className="py-2 px-3">SHA-256 Verification Checksum</th>
- <th className="py-2 px-3">Audit Status</th>
- </tr>
- </thead>
- <tbody className="divide-y divide-[#F2E7DC] font-mono text-xs">
- {pipelineChecksums.map((pipe) => (
- <tr key={pipe.pipelineId} className="hover:bg-[#FDF9F4] transition-colors">
- <td className="py-2 px-3 font-semibold text-[#0047AB]">{pipe.stage}/7</td>
- <td className="py-2 px-3 font-sans font-semibold text-[#1A1A1A]">{pipe.pipelineName}</td>
- <td className="py-2 px-3 text-[#6E6258]">{pipe.source}</td>
- <td className="py-2 px-3 text-emerald-700 font-semibold truncate max-w-[280px]" title={pipe.checksum}>
- {pipe.checksum}
- </td>
- <td className="py-2 px-3">
- <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
- <CheckCircle2 className="w-3 h-3 text-emerald-700" />
- Verified
- </span>
- </td>
- </tr>
- ))}
- </tbody>
- </table>
  </div>
  </motion.div>
  )}
@@ -1828,7 +1750,7 @@ spec:
  {/* Quick Auto-Remedy Toggle on Deployment */}
  <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FAF3EA] border border-[#E5D7C5] shadow-xs">
  <span className="text-xs font-semibold text-[#5A4E44]">Auto-Remedy:</span>
- <button
+ <button role="switch" aria-checked={autoRemediate}
  onClick={() => {
  const nextVal = !autoRemediate;
  setAutoRemediate(nextVal);
@@ -1836,7 +1758,7 @@ spec:
  clusterState.setAutoRemediate(nextVal);
  }}
  className={cn(
- 'w-9 h-5 rounded-full p-0.5 transition-colors cursor-pointer flex items-center',
+ 'relative before:absolute before:-inset-3 w-9 h-5 rounded-full p-0.5 transition-colors cursor-pointer flex items-center',
  autoRemediate ? 'bg-emerald-600' : 'bg-stone-300'
  )}
  title="Toggle autonomous AI self-healing if a node fails checksum verification"

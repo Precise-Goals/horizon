@@ -267,7 +267,7 @@ export const SystemHealthOverview: React.FC = () => {
         </div>
         <Link
           to="/topology"
-          className="inline-flex items-center gap-1.5 font-semibold text-[#0047AB] hover:underline"
+          className="min-h-11 inline-flex items-center gap-1.5 font-semibold text-[#0047AB] hover:underline"
         >
           <span>Open Full Dependency DAG</span>
           <ArrowUpRight className="w-4 h-4" />

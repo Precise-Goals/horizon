@@ -10,12 +10,14 @@ Updated 27 December 2026. Branch `feat/ai-pivot`.
 - New design on every page, one HTML file per page for search engines.
 - Sign-in checks, roles, SQLite storage and a signed audit log on the server.
 - The guarded pipeline: runbook search, guardrails, ordered plan, approval and report, with its own page.
+- The audit page reads the server's signed records, and the dashboard counts real pipeline runs.
+- `/health` shows whether the AI model answers and which settings are missing.
 
 **Next**
 
 - Connect an embedding service, so search also works by meaning.
-- Move the dashboard, map and recovery pages to the server's state.
-- Split the long observability and docs pages.
+- Move the service map and recovery pages to the server's state.
+- Split the long observability page.
 
 **History**
 
