@@ -4,6 +4,7 @@ import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { fetchNodes, fetchGraph, triggerSimulation } from '../../lib/api';
 import { clusterState } from '../../engine/state';
+import type { PipelineRun } from '../../lib/pipeline';
 import type { SystemNode } from '../../types';
 import { cn } from '../../lib/utils';
 import {
@@ -29,6 +30,8 @@ import {
 
 export interface TopologyGraphProps {
   className?: string;
+  /** Service health from the latest pipeline run. */
+  health?: PipelineRun['health'];
 }
 
 interface NodeLayoutMeta {
@@ -109,22 +112,22 @@ const STATIC_NODE_METAS: Record<string, NodeLayoutMeta> = {
     x: 180,
     y: 295,
   },
-  'payment-service': {
-    id: 'payment-service',
-    name: 'Payment Service',
+  'payment-worker': {
+    id: 'payment-worker',
+    name: 'Payment Worker',
     tier: 1,
     tierLabel: 'L1',
-    tierName: 'PAYMENT GATEWAY',
+    tierName: 'PAYMENTS',
     recoveryStep: 3,
     type: 'application',
     port: ':5002',
     latency: '18ms',
-    protocol: 'REST / Webhook',
+    protocol: 'Kafka consumer',
     icon: CreditCard,
     iconColor: 'text-purple-700',
     iconBg: 'bg-purple-50 border-purple-200',
-    engine: 'Payment Gateway',
-    description: 'Subscription checks and payment settlement.',
+    engine: 'Settlement worker',
+    description: 'Reads payment events from Kafka and settles them.',
     x: 420,
     y: 295,
   },
@@ -166,25 +169,26 @@ const STATIC_NODE_METAS: Record<string, NodeLayoutMeta> = {
     x: 300,
     y: 435,
   },
-  'db-replica': {
-    id: 'db-replica',
-    name: 'PostgreSQL Replica',
+  'kafka-queue': {
+    id: 'kafka-queue',
+    name: 'Kafka Broker',
     tier: 0,
     tierLabel: 'L0',
-    tierName: 'READ REPLICA',
+    tierName: 'EVENT QUEUE',
     recoveryStep: 2,
-    type: 'database',
-    port: ':5433',
-    latency: '0.8ms',
-    protocol: 'WAL Streaming Sync',
-    icon: Database,
+    type: 'cache',
+    port: ':9092',
+    latency: '8.5ms',
+    protocol: 'Kafka / TCP',
+    icon: Layers,
     iconColor: 'text-sky-700',
     iconBg: 'bg-sky-50 border-sky-200',
-    engine: 'PostgreSQL 16 Hot Standby',
-    description: 'Real-time asynchronous read replica ready for automated failover promotion.',
+    engine: 'Kafka event broker',
+    description: 'Carries payment events from the API to the payment worker.',
     x: 495,
     y: 435,
   },
+
 };
 
 interface GraphEdgeConfig {
@@ -211,13 +215,6 @@ const STATIC_EDGES: GraphEdgeConfig[] = [
     path: 'M 180 259 C 180 220, 270 230, 270 201',
   },
   {
-    id: 'edge-cache-to-gateway',
-    sourceId: 'redis-cache',
-    targetId: 'api-gateway',
-    label: 'Session & Rate Limits',
-    path: 'M 105 399 C 75 300, 220 250, 245 201',
-  },
-  {
     id: 'edge-cache-to-auth',
     sourceId: 'redis-cache',
     targetId: 'auth-service',
@@ -232,16 +229,16 @@ const STATIC_EDGES: GraphEdgeConfig[] = [
     path: 'M 275 399 C 275 360, 205 365, 205 331',
   },
   {
-    id: 'edge-auth-to-payment',
-    sourceId: 'auth-service',
-    targetId: 'payment-service',
-    label: 'Identity Attestation',
-    path: 'M 260 295 C 300 295, 300 295, 340 295',
+    id: 'edge-queue-to-payment',
+    sourceId: 'kafka-queue',
+    targetId: 'payment-worker',
+    label: 'Payment events',
+    path: 'M 495 399 C 495 365, 445 365, 445 331',
   },
   {
     id: 'edge-db-to-payment',
     sourceId: 'db-primary',
-    targetId: 'payment-service',
+    targetId: 'payment-worker',
     label: 'Ledger Balance Query',
     path: 'M 325 399 C 325 360, 420 365, 420 331',
   },
@@ -253,15 +250,22 @@ const STATIC_EDGES: GraphEdgeConfig[] = [
     path: 'M 220 435 C 200 435, 200 435, 185 435',
   },
   {
-    id: 'edge-db-to-replica',
+    id: 'edge-db-to-queue',
     sourceId: 'db-primary',
-    targetId: 'db-replica',
-    label: 'Continuous WAL Stream',
+    targetId: 'kafka-queue',
+    label: 'Change events',
     path: 'M 380 435 C 400 435, 400 435, 415 435',
+  },
+  {
+    id: 'edge-payment-to-gateway',
+    sourceId: 'payment-worker',
+    targetId: 'api-gateway',
+    label: 'Payment status',
+    path: 'M 420 259 C 420 220, 330 230, 330 201',
   },
 ];
 
-export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) => {
+export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '', health }) => {
   const [nodes, setNodes] = useState<SystemNode[]>([]);
   const [edges, setEdges] = useState<{ dependent_id: string; depends_on_id: string }[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>('db-primary');
@@ -275,7 +279,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
     try {
       setLoading(true);
       const [n, g] = await Promise.all([fetchNodes(), fetchGraph()]);
-      setNodes(n);
+      setNodes(n.map((x) => (health?.[x.id] && x.status === 'healthy' ? { ...x, status: health[x.id] } : x)));
       if (g.edges && g.edges.length > 0) {
         setEdges(g.edges);
       } else {
@@ -290,7 +294,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [health]);
 
   useEffect(() => {
     loadTopology();

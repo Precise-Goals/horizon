@@ -195,12 +195,12 @@ describe('Observability & Real-time Telemetry Pipeline Suite', () => {
   it('validates multi-service service probe matrix', () => {
     const requiredClusterServices = [
       'db-primary',
-      'db-replica',
+      'kafka-queue',
       'redis-cache',
       'auth-service',
       'api-gateway',
       'web-frontend',
-      'payment-service',
+      'payment-worker',
     ];
 
     const currentNodes = clusterState.getNodes().map((n) => n.id);

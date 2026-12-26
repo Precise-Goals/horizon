@@ -11,15 +11,8 @@ describe('Autonomous Watchdog & Notification Hub Suite', () => {
   afterEach(() => {
     clusterState.resetToDefaultTopology();
   });
-  it('tracks rolling MTTR metrics and watchdog status', () => {
-    const metrics = autonomousWatchdog.getMetrics();
-    expect(metrics).toBeDefined();
-    expect(metrics.rollingMttrSeconds).toBeGreaterThan(0);
-    expect(metrics.totalIncidentsDiscovered).toBeGreaterThanOrEqual(1);
-  });
-
   it('toggles Autonomous Chaos Sentinel state on and off', () => {
-    const initial = autonomousWatchdog.getMetrics().isSentinelActive;
+    const initial = autonomousWatchdog.isActive();
     const toggled = autonomousWatchdog.toggleSentinel();
     expect(toggled).toBe(!initial);
     // restore
@@ -52,20 +45,15 @@ describe('Autonomous Watchdog & Notification Hub Suite', () => {
     expect(secOpsMessages.some((m) => m.text.includes('named person'))).toBe(true);
   });
 
-  it('triggers autonomous chaos injection and generates dynamic recovery steps in clusterState', () => {
+  it('takes one service down and announces it once', () => {
     autonomousWatchdog.triggerAutonomousChaosInjection();
+    expect(clusterState.getNodes().filter((n) => n.status === 'down')).toHaveLength(1);
 
-    const activeJob = clusterState.getActiveJob();
-    expect(activeJob).toBeDefined();
-    expect(activeJob?.status).toBe('PAUSED_APPROVAL');
-    expect(activeJob?.steps.length).toBeGreaterThanOrEqual(3);
-
-    // Step 2 must be the approval gate
-    expect(activeJob?.steps[1].title).toBe('Human approval gate');
-    expect(activeJob?.steps[1].isHighRisk).toBe(true);
-    expect(activeJob?.steps[1].status).toBe('waiting_approval');
-
-    // Reset cluster state back to clean baseline
-    clusterState.resetToDefaultTopology();
+    const before = notificationHub.getMessages().length;
+    autonomousWatchdog.tick();
+    const after = notificationHub.getMessages().length;
+    expect(after).toBeGreaterThan(before);
+    autonomousWatchdog.tick();
+    expect(notificationHub.getMessages()).toHaveLength(after);
   });
 });

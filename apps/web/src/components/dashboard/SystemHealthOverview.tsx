@@ -31,7 +31,7 @@ const iconMap: Record<string, React.ElementType> = {
 // Node metadata for high-fidelity SRE telemetry
 const nodeTelemetryMap: Record<string, { port: string; region: string; latency: string }> = {
   'db-primary': { port: '5432', region: 'us-east-1a', latency: '4ms' },
-  'db-replica': { port: '5433', region: 'us-east-1b', latency: '6ms' },
+  'kafka-queue': { port: '9092', region: 'us-east-1b', latency: '9ms' },
   'cache-redis': { port: '6379', region: 'us-east-1a', latency: '1.2ms' },
   'api-gateway': { port: '443', region: 'global-edge', latency: '12ms' },
   'auth-service': { port: '8081', region: 'us-east-1c', latency: '18ms' },

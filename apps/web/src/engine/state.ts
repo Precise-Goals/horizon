@@ -1,42 +1,17 @@
 /**
  * Horizon Unified Cluster State Manager
- * Reactive state store managing nodes, active recovery jobs, and audit logs.
+ * Simulated services and audit records in this browser. Recovery runs live on the server, see lib/pipeline.ts.
+ * The services match mcpserver/app/engine/topology.py.
  */
 import type { SystemNode, AuditLogEntry } from '@/types';
 import { DependencyGraph } from './dependencyGraph';
 import { GENESIS_HASH, hashAuditEntry } from '../lib/auditChain';
 import { autoLoggingRateLimiter } from './logRateLimiter';
 
-export interface RecoveryJobStep {
-  id: number;
-  title: string;
-  service: string;
-  action: string;
-  isHighRisk: boolean;
-  status: 'completed' | 'running' | 'waiting_approval' | 'pending';
-  log: string;
-  tier?: number;
-}
-
-export interface RecoveryJobState {
-  id: string;
-  targetNodeId: string;
-  targetNodeName: string;
-  status: 'PENDING' | 'RUNNING' | 'PAUSED_APPROVAL' | 'COMPLETED' | 'FAILED';
-  currentStepIndex: number;
-  approvedBy?: string;
-  blastRadius: string[];
-  detectedAt: number;
-  resolvedAt?: number;
-  elapsedMs?: number;
-  steps: RecoveryJobStep[];
-}
-
 class ClusterStateManager {
   private nodes: Map<string, SystemNode> = new Map();
   private graph: DependencyGraph = new DependencyGraph();
   private auditLogs: AuditLogEntry[] = [];
-  private activeJob: RecoveryJobState | null = null;
   private listeners: Set<() => void> = new Set();
   private lastHash: Promise<string> = Promise.resolve(GENESIS_HASH);
   private autoRemediate: boolean = true;
@@ -48,12 +23,12 @@ class ClusterStateManager {
   private seedInitialState(): void {
     const initialNodes: SystemNode[] = [
       { id: 'db-primary', name: 'PostgreSQL Primary', type: 'database', status: 'healthy', dependencies: [] },
-      { id: 'db-replica', name: 'PostgreSQL Replica', type: 'database', status: 'healthy', dependencies: ['db-primary'] },
       { id: 'redis-cache', name: 'Redis Cache', type: 'cache', status: 'healthy', dependencies: ['db-primary'] },
+      { id: 'kafka-queue', name: 'Kafka Broker', type: 'cache', status: 'healthy', dependencies: ['db-primary'] },
       { id: 'auth-service', name: 'Auth Service', type: 'application', status: 'healthy', dependencies: ['db-primary', 'redis-cache'] },
-      { id: 'api-gateway', name: 'API Gateway', type: 'gateway', status: 'healthy', dependencies: ['auth-service', 'redis-cache'] },
+      { id: 'api-gateway', name: 'API Gateway', type: 'gateway', status: 'healthy', dependencies: ['auth-service', 'payment-worker'] },
       { id: 'web-frontend', name: 'Horizon Web UI', type: 'application', status: 'healthy', dependencies: ['api-gateway'] },
-      { id: 'payment-service', name: 'Payment Service', type: 'application', status: 'healthy', dependencies: ['db-primary', 'auth-service'] },
+      { id: 'payment-worker', name: 'Payment Worker', type: 'application', status: 'healthy', dependencies: ['db-primary', 'kafka-queue'] },
     ];
 
     this.nodes.clear();
@@ -122,10 +97,6 @@ class ClusterStateManager {
     return [...this.auditLogs];
   }
 
-  public getActiveJob(): RecoveryJobState | null {
-    return this.activeJob;
-  }
-
   public isAutoRemediate(): boolean {
     return this.autoRemediate;
   }
@@ -174,199 +145,6 @@ class ClusterStateManager {
     this.notify();
   }
 
-  public startRecovery(targetNodeId?: string): void {
-    let targetId = targetNodeId;
-    if (!targetId) {
-      const downNode = Array.from(this.nodes.values()).find(
-        (n) => n.status === 'down' || n.status === 'degraded'
-      );
-      targetId = downNode?.id || 'db-primary';
-    }
-
-    const target = this.nodes.get(targetId) || Array.from(this.nodes.values())[0];
-    if (!target) return;
-
-    const blast = this.graph.computeBlastRadius(target.id);
-    const steps: RecoveryJobStep[] = [];
-    let stepId = 1;
-
-    // Step 1: Isolation
-    steps.push({
-      id: stepId++,
-      title: `Isolate Impaired ${target.name}`,
-      service: `${target.id} (${target.type})`,
-      action: target.type === 'database' ? 'Drain connection pool & revoke write lock' : 'Divert ingress traffic away from degraded pods',
-      isHighRisk: false,
-      status: 'completed',
-      log: `[00:01.1] ${target.name} isolated. Active traffic drained safely.`,
-      tier: 0,
-    });
-
-    // Step 2: Human Commander Approval Gate (High-Risk)
-    const requiresHighRiskApproval = target.type === 'database' || blast.severity === 'critical';
-    steps.push({
-      id: stepId++,
-      title: 'Human approval gate',
-      service: 'Horizon approval policy',
-      action: requiresHighRiskApproval
-        ? `A person must approve the ${target.name} failover`
-        : `Service mutation verification for ${target.name}`,
-      isHighRisk: true,
-      status: 'waiting_approval',
-      log: 'Paused. Nothing changes until a named person approves.',
-      tier: 0,
-    });
-
-    // Step 3: Primary Target Restoration
-    steps.push({
-      id: stepId++,
-      title: target.type === 'database'
-        ? `Promote Standby Replica for ${target.name}`
-        : target.type === 'cache'
-        ? `Flush & Warmup ${target.name}`
-        : `Rolling Zero-Downtime Restart of ${target.name}`,
-      service: `${target.id} (${target.type})`,
-      action: target.type === 'database'
-        ? 'Execute replica promotion & repoint virtual IP'
-        : target.type === 'cache'
-        ? 'Purge stale keys & rehydrate from persistent store'
-        : 'Trigger rolling container pod replacement',
-      isHighRisk: false,
-      status: 'pending',
-      log: `Rebuilding primary state for ${target.name}.`,
-      tier: 1,
-    });
-
-    // Step 4+: Cascading Downstream Caches
-    const downstreamCaches = blast.affectedNodeIds
-      .map((id) => this.nodes.get(id))
-      .filter((n): n is SystemNode => n?.type === 'cache');
-
-    downstreamCaches.forEach((c) => {
-      steps.push({
-        id: stepId++,
-        title: `Invalidate Stale Cache: ${c.name}`,
-        service: `${c.id} (cache)`,
-        action: 'Purge dirty keys and update database connection pool',
-        isHighRisk: false,
-        status: 'pending',
-        log: `Flushing stale keys in ${c.name}.`,
-        tier: 2,
-      });
-    });
-
-    // Step 5+: Cascading Downstream Apps & Gateways
-    const downstreamApps = blast.affectedNodeIds
-      .map((id) => this.nodes.get(id))
-      .filter((n): n is SystemNode => n?.type === 'application' || n?.type === 'gateway');
-
-    downstreamApps.forEach((app) => {
-      steps.push({
-        id: stepId++,
-        title: `Rolling Restart: ${app.name}`,
-        service: `${app.id} (${app.type})`,
-        action: 'Zero-downtime rolling restart & health probe verification',
-        isHighRisk: false,
-        status: 'pending',
-        log: `Rolling restart initiated for ${app.name}.`,
-        tier: 3,
-      });
-    });
-
-    // Final Verification Step
-    steps.push({
-      id: stepId++,
-      title: 'Write the recovery record',
-      service: 'Audit log',
-      action: 'Add the result to the hash-linked audit log',
-      isHighRisk: false,
-      status: 'pending',
-      log: 'Checks passed. Writing the recovery record.',
-      tier: 4,
-    });
-
-    this.activeJob = {
-      id: `INC-${Date.now().toString().slice(-4)}`,
-      targetNodeId: target.id,
-      targetNodeName: target.name,
-      status: 'PAUSED_APPROVAL',
-      currentStepIndex: 1,
-      blastRadius: blast.affectedNodeIds,
-      detectedAt: Date.now(),
-      steps,
-    };
-
-    this.addAuditLog({
-      id: Math.random().toString(36).substring(2, 9),
-      timestamp: new Date().toISOString(),
-      actor: 'AUTONOMOUS ORCHESTRATOR',
-      action: `Incident Declared: ${target.name}`,
-      details: `Generated ${steps.length} topological recovery steps. Blast radius: ${blast.affectedNodeIds.length} nodes impacted.`,
-      severity: 'warning',
-    });
-
-    this.notify();
-  }
-
-  /** Approves the waiting job in the name of a signed-in person. Returns false when nothing was approved. */
-  public approveGate(approver: string): boolean {
-    const name = approver.trim();
-    if (!name || this.activeJob?.status !== 'PAUSED_APPROVAL') return false;
-
-    this.activeJob.approvedBy = name;
-    this.activeJob.steps[1].status = 'completed';
-    this.activeJob.steps[1].log = `Approved by ${name}. Continuing.`;
-    this.activeJob.status = 'RUNNING';
-
-    this.addAuditLog({
-      id: Math.random().toString(36).substring(2, 9),
-      timestamp: new Date().toISOString(),
-      actor: name,
-      action: `Recovery approved: ${this.activeJob.targetNodeName}`,
-      details: `Approved ${this.activeJob.steps.length} steps for incident ${this.activeJob.id}.`,
-      severity: 'info',
-    });
-
-    let nextIdx = 2;
-    const advanceNext = () => {
-      if (!this.activeJob) return;
-      if (nextIdx < this.activeJob.steps.length) {
-        this.activeJob.steps[nextIdx].status = 'completed';
-        this.activeJob.currentStepIndex = nextIdx;
-        nextIdx++;
-        this.notify();
-        setTimeout(advanceNext, 700);
-      } else {
-        this.activeJob.status = 'COMPLETED';
-        this.activeJob.resolvedAt = Date.now();
-        this.activeJob.elapsedMs = this.activeJob.resolvedAt - this.activeJob.detectedAt;
-
-        const nodesToHeal = [this.activeJob.targetNodeId, ...this.activeJob.blastRadius];
-        nodesToHeal.forEach((id) => this.setNodeStatus(id, 'healthy'));
-
-        this.addAuditLog({
-          id: Math.random().toString(36).substring(2, 9),
-          timestamp: new Date().toISOString(),
-          actor: 'AUTONOMOUS ORCHESTRATOR',
-          action: `Incident Resolved: ${this.activeJob.targetNodeName}`,
-          details: `Cluster fully restored in ${(this.activeJob.elapsedMs / 1000).toFixed(1)}s. 0 cycle deadlocks detected.`,
-          severity: 'info',
-        });
-
-        this.notify();
-      }
-    };
-
-    setTimeout(advanceNext, 600);
-    this.notify();
-    return true;
-  }
-
-  public resetRecovery(): void {
-    this.activeJob = null;
-    this.notify();
-  }
-
   public setCustomTopology(newNodes: SystemNode[], topologyName: string = 'Custom Architecture'): void {
     this.nodes.clear();
     this.graph.clear();
@@ -384,8 +162,6 @@ class ClusterStateManager {
       });
     });
 
-    this.activeJob = null;
-
     this.addAuditLog({
       id: Math.random().toString(36).substring(2, 9),
       timestamp: new Date().toISOString(),
@@ -400,7 +176,6 @@ class ClusterStateManager {
 
   public resetToDefaultTopology(): void {
     this.seedInitialState();
-    this.activeJob = null;
     this.notify();
   }
 }

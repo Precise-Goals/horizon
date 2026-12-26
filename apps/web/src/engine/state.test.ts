@@ -28,21 +28,3 @@ describe('audit chain', () => {
     }
   });
 });
-
-describe('approval gate', () => {
-  beforeEach(() => clusterState.resetToDefaultTopology());
-
-  it('waits for a named person before recovering', async () => {
-    clusterState.setNodeStatus('db-primary', 'down');
-    clusterState.startRecovery('db-primary');
-    expect(clusterState.approveGate('   ')).toBe(false);
-    expect(clusterState.getActiveJob()?.status).toBe('PAUSED_APPROVAL');
-
-    expect(clusterState.approveGate('Asha Rao')).toBe(true);
-    expect(clusterState.getActiveJob()?.approvedBy).toBe('Asha Rao');
-    expect(clusterState.approveGate('Asha Rao')).toBe(false); // one approval, one run
-    const approvals = (await fetchAuditLogs(200)).filter((l) => l.actor === 'Asha Rao');
-    expect(approvals).toHaveLength(1);
-    clusterState.resetRecovery();
-  });
-});

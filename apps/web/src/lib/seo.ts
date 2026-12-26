@@ -48,7 +48,6 @@ export const PAGES: PageMeta[] = [
   { path: '/observability', title: 'Observability | Horizon', description: 'Simulated telemetry and incident detection.', heading: 'Observability', isPrivate: true },
   { path: '/architect', title: 'AI agent | Horizon', description: 'Describe a system and get its dependency map.', heading: 'AI agent', isPrivate: true },
   { path: '/topology', title: 'Dependency map | Horizon', description: 'Services and what they depend on.', heading: 'Dependency map', isPrivate: true },
-  { path: '/recovery', title: 'Recovery | Horizon', description: 'Ordered recovery with human approval.', heading: 'Recovery', isPrivate: true },
   { path: '/pipeline', title: 'Recovery pipeline | Horizon', description: 'Guarded recovery runs, stage by stage.', heading: 'Recovery pipeline', isPrivate: true },
   { path: '/audit', title: 'Audit log | Horizon', description: 'Hash-linked record of every action.', heading: 'Audit log', isPrivate: true },
 ];

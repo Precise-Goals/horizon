@@ -11,7 +11,7 @@ import { Button } from '../components/common/Button';
 import { useAuth } from '../context/useAuth';
 import { fetchNodes } from '../lib/api';
 import { fetchHistory, type RunHistory } from '../lib/pipeline';
-import { autonomousWatchdog, type WatchdogMetrics } from '../engine/watchdog';
+import { autonomousWatchdog } from '../engine/watchdog';
 import { dockerBridge, type DockerBridgeStatus } from '../engine/dockerBridge';
 import type { SystemNode } from '../types';
 import {
@@ -52,16 +52,14 @@ export const DashboardPage: React.FC = () => {
   const [runs, setRuns] = useState<RunHistory['stats'] | null>(null);
   const [runsNote, setRunsNote] = useState('Loading');
   const [lastCheckTime, setLastCheckTime] = useState('-');
-  const [watchdogMetrics, setWatchdogMetrics] = useState<WatchdogMetrics>(
-    () => autonomousWatchdog.getMetrics()
-  );
+  const [sentinelOn, setSentinelOn] = useState(() => autonomousWatchdog.isActive());
   const [dockerStatus, setDockerStatus] = useState<DockerBridgeStatus>(
     () => dockerBridge.getStatus()
   );
 
   /* subscribe to live engine events */
   useEffect(() => {
-    const unsub       = autonomousWatchdog.subscribe(() => setWatchdogMetrics(autonomousWatchdog.getMetrics()));
+    const unsub       = autonomousWatchdog.subscribe(() => setSentinelOn(autonomousWatchdog.isActive()));
     const unsubDocker = dockerBridge.subscribe(() => setDockerStatus(dockerBridge.getStatus()));
     return () => { unsub(); unsubDocker(); };
   }, []);
@@ -130,12 +128,12 @@ export const DashboardPage: React.FC = () => {
             onClick={() => autonomousWatchdog.toggleSentinel()}
             className={cn(
               'gap-2 text-xs font-semibold',
-              watchdogMetrics.isSentinelActive && 'bg-[#FEF6E7] text-[#B45309] border-[#D97706]/35'
+              sentinelOn && 'bg-[#FEF6E7] text-[#B45309] border-[#D97706]/35'
             )}
             title="Toggle chaos injection for live evaluator demo"
           >
-            <Zap className={cn('w-3.5 h-3.5', watchdogMetrics.isSentinelActive && 'text-[#D97706] animate-pulse')} />
-            {watchdogMetrics.isSentinelActive ? 'Sentinel Active' : 'Chaos Sentinel'}
+            <Zap className={cn('w-3.5 h-3.5', sentinelOn && 'text-[#D97706] animate-pulse')} />
+            {sentinelOn ? 'Sentinel Active' : 'Chaos Sentinel'}
           </Button>
 
           <Link to="/observability">
@@ -170,10 +168,10 @@ export const DashboardPage: React.FC = () => {
             Refresh
           </Button>
 
-          <Link to="/recovery">
+          <Link to="/pipeline">
             <Button variant="primary" size="sm" className="gap-2 text-xs font-semibold">
               <RotateCcw className="w-3.5 h-3.5" />
-              Orchestrate
+              Start a recovery
             </Button>
           </Link>
         </div>

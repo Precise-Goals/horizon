@@ -53,6 +53,8 @@ export interface PipelineRun {
   sources: RunSource[];
   plan: RunStep[];
   planHash: string | null;
+  /** Simulated health of the affected services. */
+  health: Record<string, 'healthy' | 'degraded' | 'down'>;
   report: string | null;
 }
 

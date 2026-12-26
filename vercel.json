@@ -12,6 +12,11 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/recovery",
+      "destination": "/pipeline",
+      "permanent": true
+    },
+    {
       "source": "/detection",
       "destination": "/observability",
       "permanent": true

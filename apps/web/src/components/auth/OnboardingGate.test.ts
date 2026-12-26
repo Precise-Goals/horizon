@@ -9,7 +9,7 @@ describe('sign-in gate', () => {
   });
 
   it('asks for sign-in on every operator page', () => {
-    for (const path of ['/dashboard', '/dashboard/', '/observability', '/topology', '/recovery', '/audit', '/architect']) {
+    for (const path of ['/dashboard', '/dashboard/', '/observability', '/topology', '/pipeline', '/audit', '/architect']) {
       expect(needsSignIn(path)).toBe(true);
     }
   });

@@ -1,31 +1,21 @@
 /**
- * Horizon Autonomous Failure Watchdog & Chaos Sentinel
- * Continuous background probe engine that monitors cluster telemetry,
- * autonomously discovers outages, tracks live MTTR stopwatch metrics,
- * and broadcasts alerts to the incident notification hub.
+ * Watches the simulated services, announces each new outage once,
+ * and can cause one from time to time while the chaos sentinel is on.
  */
 import { clusterState } from './state';
 import { notificationHub } from './notificationHub';
 
-export interface WatchdogMetrics {
-  isSentinelActive: boolean;
-  activeStopwatchSeconds: number;
-  rollingMttrSeconds: number;
-  lastAnomalyTimestamp: string | null;
-  totalIncidentsDiscovered: number;
-  consecutiveHealthyProbes: number;
-}
+const TICK_MS = 4000;
+const CHAOS_EVERY_MS = 75_000;
 
 class AutonomousWatchdogService {
-  private isSentinelActive: boolean = false;
-  private intervalId: ReturnType<typeof setInterval> | null = null;
-  private lastIncidentTime: number = Date.now();
-  private recoveryHistorySeconds: number[] = [18.2, 22.4, 15.8, 19.1];
+  private isSentinelActive = false;
+  private lastIncidentTime = Date.now();
+  private announced = new Set<string>();
   private listeners: Set<() => void> = new Set();
-  private totalDiscovered: number = 3;
 
   constructor() {
-    this.startWatchdogLoop();
+    setInterval(() => this.tick(), TICK_MS);
   }
 
   public subscribe(listener: () => void): () => void {
@@ -37,92 +27,34 @@ class AutonomousWatchdogService {
     this.listeners.forEach((l) => l());
   }
 
-  /**
-   * Main continuous heartbeat loop. Runs every 4 seconds.
-   */
-  private startWatchdogLoop(): void {
-    if (this.intervalId) clearInterval(this.intervalId);
+  public tick(): void {
+    const down = clusterState.getNodes().filter((n) => n.status === 'down');
+    for (const id of this.announced) if (!down.some((n) => n.id === id)) this.announced.delete(id);
 
-    this.intervalId = setInterval(() => {
-      this.tick();
-    }, 4000);
-  }
-
-  private tick(): void {
-    const nodes = clusterState.getNodes();
-    const activeJob = clusterState.getActiveJob();
-
-    // 1. Check for downed nodes that have not yet had a recovery job spawned
-    const downNode = nodes.find((n) => n.status === 'down' || n.status === 'degraded');
-    if (downNode && (!activeJob || activeJob.status === 'COMPLETED')) {
-      // Autonomously spawn recovery job
-      this.totalDiscovered++;
+    for (const node of down) {
+      if (this.announced.has(node.id)) continue;
+      this.announced.add(node.id);
       this.lastIncidentTime = Date.now();
-      clusterState.startRecovery(downNode.id);
-
-      // Broadcast incident to war room & webhooks
-      notificationHub.broadcastIncident({
+      void notificationHub.broadcastIncident({
         id: `INC-${Date.now().toString().slice(-4)}`,
-        nodeId: downNode.id,
-        nodeName: downNode.name,
-        type: downNode.type,
+        nodeId: node.id,
+        nodeName: node.name,
+        type: node.type,
         timestamp: new Date().toISOString(),
-        severity: downNode.type === 'database' ? 'critical' : 'warning',
+        severity: node.type === 'database' ? 'critical' : 'warning',
       });
-
-      this.notify();
-      return;
     }
 
-    // 2. If Chaos Sentinel is enabled and cluster is 100% healthy, periodically inject an outage for demo
-    if (this.isSentinelActive && !downNode && (!activeJob || activeJob.status === 'COMPLETED')) {
-      const elapsedSinceLast = Date.now() - this.lastIncidentTime;
-      // Sporadically inject anomaly every 75 seconds
-      if (elapsedSinceLast > 75000) {
-        this.triggerAutonomousChaosInjection();
-      }
+    if (this.isSentinelActive && down.length === 0 && Date.now() - this.lastIncidentTime > CHAOS_EVERY_MS) {
+      this.triggerAutonomousChaosInjection();
     }
-
-    // 3. Update rolling MTTR if a job recently finished
-    if (activeJob?.status === 'COMPLETED' && activeJob.elapsedMs) {
-      const secs = Math.round(activeJob.elapsedMs / 100) / 10;
-      if (!this.recoveryHistorySeconds.includes(secs)) {
-        this.recoveryHistorySeconds.unshift(secs);
-        if (this.recoveryHistorySeconds.length > 10) this.recoveryHistorySeconds.pop();
-      }
-    }
-
-    this.notify();
   }
 
-  /**
-   * Spontaneously injects a simulated failure to demonstrate autonomous detection.
-   */
+  /** Takes down one random service. The next tick announces it. */
   public triggerAutonomousChaosInjection(): void {
-    const nodes = clusterState.getNodes();
-    if (nodes.length === 0) return;
-
-    // Pick random target service (prefer databases or caches for realistic demo)
-    const candidates = nodes.filter((n) => n.id !== 'web-frontend');
-    const target = candidates[Math.floor(Math.random() * candidates.length)] || nodes[0];
-
-    clusterState.setNodeStatus(target.id, 'down');
-    this.lastIncidentTime = Date.now();
-    this.totalDiscovered++;
-
-    // Immediately start recovery
-    clusterState.startRecovery(target.id);
-
-    notificationHub.broadcastIncident({
-      id: `INC-${Date.now().toString().slice(-4)}`,
-      nodeId: target.id,
-      nodeName: target.name,
-      type: target.type,
-      timestamp: new Date().toISOString(),
-      severity: target.type === 'database' ? 'critical' : 'warning',
-    });
-
-    this.notify();
+    const candidates = clusterState.getNodes().filter((n) => n.id !== 'web-frontend');
+    const target = candidates[Math.floor(Math.random() * candidates.length)];
+    if (target) clusterState.setNodeStatus(target.id, 'down');
   }
 
   public toggleSentinel(): boolean {
@@ -131,26 +63,8 @@ class AutonomousWatchdogService {
     return this.isSentinelActive;
   }
 
-  public getMetrics(): WatchdogMetrics {
-    const activeJob = clusterState.getActiveJob();
-    const activeStopwatch =
-      activeJob && activeJob.status !== 'COMPLETED'
-        ? Math.round((Date.now() - activeJob.detectedAt) / 100) / 10
-        : 0;
-
-    const avgSecs =
-      this.recoveryHistorySeconds.length > 0
-        ? this.recoveryHistorySeconds.reduce((a, b) => a + b, 0) / this.recoveryHistorySeconds.length
-        : 18.5;
-
-    return {
-      isSentinelActive: this.isSentinelActive,
-      activeStopwatchSeconds: activeStopwatch,
-      rollingMttrSeconds: Math.round(avgSecs * 10) / 10,
-      lastAnomalyTimestamp: new Date(this.lastIncidentTime).toLocaleTimeString(),
-      totalIncidentsDiscovered: this.totalDiscovered,
-      consecutiveHealthyProbes: 42,
-    };
+  public isActive(): boolean {
+    return this.isSentinelActive;
   }
 }
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
+import { useNavigate } from 'react-router';
 import { sarvamAgent, type SarvamCommandResult } from '../../engine/sarvamAgent';
 import { clusterState } from '../../engine/state';
 import {
@@ -17,6 +18,7 @@ import {
 export const CommandBar: React.FC = () => {
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
   const [result, setResult] = useState<SarvamCommandResult | null>(null);
 
   const handleExecute = async (e?: React.FormEvent) => {
@@ -41,15 +43,7 @@ export const CommandBar: React.FC = () => {
           severity: 'warning',
         });
       } else if (res.actionType === 'TRIGGER_RECOVERY') {
-        clusterState.startRecovery('db-primary');
-        clusterState.addAuditLog({
-          id: Math.random().toString(36).substring(2, 9),
-          timestamp: new Date().toISOString(),
-          actor: 'LLM_AGENT',
-          action: 'Autonomous Recovery Initiated',
-          details: `Sarvam AI initiated topological recovery sequence.`,
-          severity: 'info',
-        });
+        navigate('/pipeline');
       }
     } finally {
       setLoading(false);

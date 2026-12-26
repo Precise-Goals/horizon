@@ -5,11 +5,11 @@ import { cn } from '../../lib/utils';
 /** Left and top position in percent. Services further right depend on services to their left. */
 const SPOTS: Record<string, [number, number]> = {
   'db-primary': [11, 50],
-  'db-replica': [35, 14],
+  'kafka-queue': [35, 14],
   'redis-cache': [35, 80],
   'auth-service': [56, 50],
-  'payment-service': [80, 16],
-  'api-gateway': [70, 84],
+  'payment-worker': [62, 16],
+  'api-gateway': [76, 84],
   'web-frontend': [90, 58],
 };
 

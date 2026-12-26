@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { PageHeader } from '../components/tech/PageHeader';
 import { motion, type BezierDefinition } from 'framer-motion';
 import { Link } from 'react-router';
 import { TopologyGraph } from '../components/topology/TopologyGraph';
+import { Badge } from '../components/common/Badge';
 import { Card } from '../components/common/Card';
+import { useAuth } from '../context/useAuth';
+import { fetchHistory, fetchRun, type PipelineRun } from '../lib/pipeline';
+import { STATUS } from '../lib/runLabels';
 import {
   Network,
   ShieldCheck,
@@ -32,6 +36,26 @@ const itemVariants = {
 };
 
 export const TopologyPage: React.FC = () => {
+  const { getToken } = useAuth();
+  const [run, setRun] = useState<PipelineRun | null>(null);
+  const [note, setNote] = useState('Loading the latest pipeline run.');
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const [latest] = (await fetchHistory(getToken)).runs;
+      const found = latest ? await fetchRun(latest.id, getToken) : null;
+      if (!live) return;
+      setRun(found);
+      if (!found) setNote('No pipeline runs yet. Start one and its services show up here.');
+    })().catch(() => live && setNote('Could not load the latest pipeline run. The map shows this browser only.'));
+    return () => {
+      live = false;
+    };
+  }, [getToken]);
+
+  const hit = Object.values(run?.health ?? {}).filter((h) => h !== 'healthy').length;
+
   return (
     <motion.div
       variants={containerVariants}
@@ -45,7 +69,7 @@ export const TopologyPage: React.FC = () => {
         description="Every service and what it needs. Pick one to see what goes down with it."
         art="graph"
       >
-        <Link to="/recovery" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-[#0047AB]">
+        <Link to="/pipeline" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-[#0047AB]">
           Start a recovery <ArrowRight className="size-4" />
         </Link>
       </PageHeader>
@@ -91,7 +115,18 @@ export const TopologyPage: React.FC = () => {
 
       {/* Interactive Topology Graph Component */}
       <motion.div variants={itemVariants}>
-        <TopologyGraph />
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-[#E5D7C5] bg-white px-5 py-3 text-sm text-[#5A4E44]">
+          {run ? (
+            <>
+              <span className="font-semibold text-[#1A1A1A]">Latest run: {run.scenario ?? run.id}</span>
+              <Badge status={STATUS[run.status].tone}>{STATUS[run.status].label}</Badge>
+              <span>{hit ? `${hit} services still affected, marked on the map.` : 'No service is affected any more.'}</span>
+            </>
+          ) : (
+            <span role="status">{note}</span>
+          )}
+        </div>
+        <TopologyGraph health={run?.health} />
       </motion.div>
     </motion.div>
   );

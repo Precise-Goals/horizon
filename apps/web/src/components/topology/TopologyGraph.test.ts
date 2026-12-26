@@ -17,10 +17,10 @@ describe('TopologyGraph Component & Autonomous DAG Suite', () => {
 
     const ids = nodes.map((n) => n.id);
     expect(ids).toContain('db-primary');
-    expect(ids).toContain('db-replica');
+    expect(ids).toContain('kafka-queue');
     expect(ids).toContain('redis-cache');
     expect(ids).toContain('auth-service');
-    expect(ids).toContain('payment-service');
+    expect(ids).toContain('payment-worker');
     expect(ids).toContain('api-gateway');
     expect(ids).toContain('web-frontend');
   });
@@ -49,11 +49,11 @@ describe('TopologyGraph Component & Autonomous DAG Suite', () => {
     const blast = graph.computeBlastRadius('db-primary');
 
     expect(blast.targetNodeId).toBe('db-primary');
-    // Primary DB failure cascades to cache, replica, auth, payment, gateway, web
+    // Primary DB failure cascades to cache, queue, auth, payment, gateway, web
     expect(blast.affectedNodeIds).toContain('redis-cache');
-    expect(blast.affectedNodeIds).toContain('db-replica');
+    expect(blast.affectedNodeIds).toContain('kafka-queue');
     expect(blast.affectedNodeIds).toContain('auth-service');
-    expect(blast.affectedNodeIds).toContain('payment-service');
+    expect(blast.affectedNodeIds).toContain('payment-worker');
     expect(blast.affectedNodeIds).toContain('api-gateway');
     expect(blast.affectedNodeIds).toContain('web-frontend');
     expect(blast.severity).toBe('critical');

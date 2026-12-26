@@ -78,7 +78,7 @@ export const Navbar: React.FC = () => {
     setOpenDropdown((prev) => (prev === name ? null : name));
   };
 
-  const isPlatformActive = ['/dashboard', '/observability', '/detection', '/monitoring', '/topology', '/recovery', '/pipeline'].includes(location.pathname);
+  const isPlatformActive = ['/dashboard', '/observability', '/detection', '/monitoring', '/topology', '/pipeline'].includes(location.pathname);
   const isAgentActive = location.pathname === '/architect';
   const isDocsActive = ['/docs', '/mcp'].includes(location.pathname);
   const isGovernanceActive = ['/audit', '/subscription', '/patents', '/policies', '/governance/patents', '/governance/policies'].includes(location.pathname);
@@ -198,19 +198,6 @@ export const Navbar: React.FC = () => {
                       <div>
                         <div className="text-xs font-semibold text-[#1A1A1A]">DAG Topology</div>
                         <div className="text-xs text-[#666666]">Dependency blast radius</div>
-                      </div>
-                    </Link>
-
-                    <Link
-                      to="/recovery"
-                      className="flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#F7EFE5] transition-colors"
-                    >
-                      <div className="p-1.5 rounded-lg bg-[#FEF6E7] text-[#D97706] border border-[#D97706]/20">
-                        <RotateCcw className="w-3.5 h-3.5" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1A1A1A]">Autonomous Recovery</div>
-                        <div className="text-xs text-[#666666]">Deterministic playbooks</div>
                       </div>
                     </Link>
 
@@ -503,13 +490,6 @@ export const Navbar: React.FC = () => {
               className="block p-2.5 rounded-xl text-sm font-semibold text-[#1A1A1A] hover:bg-[#FAF3EA]"
             >
               DAG Dependency Graph
-            </Link>
-            <Link
-              to="/recovery"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block p-2.5 rounded-xl text-sm font-semibold text-[#1A1A1A] hover:bg-[#FAF3EA]"
-            >
-              Autonomous Recovery Engine
             </Link>
             <Link
               to="/pipeline"

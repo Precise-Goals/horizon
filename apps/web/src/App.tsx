@@ -12,7 +12,6 @@ const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, n
 
 const DashboardPage = page(() => import('./pages/DashboardPage'), 'DashboardPage');
 const TopologyPage = page(() => import('./pages/TopologyPage'), 'TopologyPage');
-const RecoveryPage = page(() => import('./pages/RecoveryPage'), 'RecoveryPage');
 const PipelinePage = page(() => import('./pages/PipelinePage'), 'PipelinePage');
 const AuditPage = page(() => import('./pages/AuditPage'), 'AuditPage');
 const SubscriptionPage = page(() => import('./pages/SubscriptionPage'), 'SubscriptionPage');
@@ -36,7 +35,6 @@ export function App() {
                 <Route path="/observability" element={<ObservabilityPage />} />
                 <Route path="/architect" element={<ArchitectPage />} />
                 <Route path="/topology" element={<TopologyPage />} />
-                <Route path="/recovery" element={<RecoveryPage />} />
                 <Route path="/pipeline" element={<PipelinePage />} />
                 <Route path="/audit" element={<AuditPage />} />
                 <Route path="/subscription" element={<SubscriptionPage />} />
@@ -48,6 +46,7 @@ export function App() {
               {/* Old addresses. One URL per page keeps search results clean. */}
               <Route path="/detection" element={<Navigate to="/observability" replace />} />
               <Route path="/monitoring" element={<Navigate to="/observability" replace />} />
+              <Route path="/recovery" element={<Navigate to="/pipeline" replace />} />
               <Route path="/mcp" element={<Navigate to="/docs" replace />} />
               <Route path="/governance/patents" element={<Navigate to="/patents" replace />} />
               <Route path="/governance/policies" element={<Navigate to="/policies" replace />} />
