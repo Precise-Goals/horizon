@@ -72,6 +72,14 @@ export function auditGitTrackedPrivateKeys(): string[] {
       if (/ghp_[0-9a-zA-Z]{36}|github_pat_[0-9a-zA-Z_]{82}/.test(content)) {
         errors.push(`GitHub Personal Access Token detected in: ${file}`);
       }
+
+      // 4. Check for AI provider keys (Sarvam "sk_", OpenAI-style "sk-") and raw EVM private keys
+      if (/\bsk_[a-z0-9]{6,}_[A-Za-z0-9]{16,}|\bsk-[A-Za-z0-9_-]{20,}/.test(content)) {
+        errors.push(`AI provider key detected in: ${file}`);
+      }
+      if (/PRIVATE_KEY["']?\s*[:=]\s*["']?0x[0-9a-fA-F]{64}\b/.test(content)) {
+        errors.push(`Raw wallet private key detected in: ${file}`);
+      }
     }
   } catch (err: any) {
     console.warn(`[Secrets Audit] Private key scan error: ${err.message}`);
