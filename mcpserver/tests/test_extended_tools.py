@@ -2,6 +2,7 @@ import json
 import pytest
 from httpx import AsyncClient
 from unittest.mock import patch, AsyncMock
+from app.config import settings
 from app.engine.topology import topology_engine
 
 
@@ -501,12 +502,12 @@ async def test_tool_broadcast_incident_custom_channels_and_webhook(async_client:
     assert data["success"] is True
     assert len(data["channelsDispatched"]) == 2
     assert [c["channel"] for c in data["channelsDispatched"]] == custom_channels
-    assert data["webhookUrl"] == webhook_url
+    assert data["webhookStatus"] == "not_configured"  # the caller's address is ignored
 
     # Test successful webhook dispatch branch via direct engine mock
     mock_resp = AsyncMock()
     mock_resp.status_code = 200
-    with patch("httpx.AsyncClient.__aenter__") as mock_enter:
+    with patch("httpx.AsyncClient.__aenter__") as mock_enter, patch.object(settings, "ALERT_WEBHOOK_URL", webhook_url):
         mock_instance = AsyncMock()
         mock_instance.post.return_value = mock_resp
         mock_enter.return_value = mock_instance
@@ -514,10 +515,10 @@ async def test_tool_broadcast_incident_custom_channels_and_webhook(async_client:
         direct_res = await topology_engine.broadcast_incident_alert(
             incident_id=incident_id,
             channels=custom_channels,
-            webhook_url=webhook_url,
         )
         assert direct_res["webhookDispatched"] is True
         assert direct_res["webhookStatus"] == 200
+        assert mock_instance.post.call_args.args[0] == webhook_url
 
 
 def test_sarvam_prompt_sanitization():

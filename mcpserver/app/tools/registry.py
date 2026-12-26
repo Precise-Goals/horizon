@@ -211,7 +211,7 @@ MCP_TOOLS: List[McpToolDefinition] = [
     ),
     McpToolDefinition(
         name="horizon_broadcast_incident",
-        description="Dispatches War Room notifications to incident channels and outbound HTTP webhooks (Slack/Discord).",
+        description="Dispatches War Room notifications to incident channels and the server's configured webhook.",
         inputSchema=McpToolParameter(
             type="object",
             properties={
@@ -223,10 +223,6 @@ MCP_TOOLS: List[McpToolDefinition] = [
                     "type": "array",
                     "items": {"type": "string"},
                     "description": "List of Slack/Discord channels or teams to alert (e.g. ['#war-room-critical', '#sre-alerts'])"
-                },
-                "webhook_url": {
-                    "type": "string",
-                    "description": "Optional outbound HTTP webhook endpoint URL for external alert routing"
                 }
             },
             required=["incident_id"]
@@ -498,11 +494,9 @@ async def execute_tool(name: str, arguments: Optional[Dict[str, Any]] = None) ->
                     isError=True,
                 )
             channels = args.get("channels")
-            webhook_url = args.get("webhook_url")
             result = await topology_engine.broadcast_incident_alert(
                 incident_id=incident_id,
                 channels=channels,
-                webhook_url=webhook_url,
             )
             return McpToolResult(
                 content=[McpTextContent(type="text", text=json.dumps(result, indent=2))],

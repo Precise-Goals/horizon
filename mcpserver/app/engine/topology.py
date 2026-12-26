@@ -1,11 +1,15 @@
+import logging
 from collections import deque
 from datetime import datetime, timezone
 import time
 from typing import Any, Dict, List, Optional, Set, Tuple
 import httpx
 
+from app.config import settings
 from app.engine.blockchain import blockchain_engine
 from app.models import DependencyEdge, PlaybookStep, ProbeResult, SystemNode
+
+logger = logging.getLogger("horizon.topology")
 
 
 class TopologyEngine:
@@ -801,11 +805,12 @@ class TopologyEngine:
         self,
         incident_id: str,
         channels: Optional[List[str]] = None,
-        webhook_url: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
-        Formats and sends notifications to channels and optional HTTP POST webhook.
+        Formats an incident alert and posts it to the webhook configured on the server.
+        Callers cannot choose the address, so the server cannot be used to reach internal hosts.
         """
+        webhook_url = settings.ALERT_WEBHOOK_URL
         target_channels = channels or ["#war-room-critical", "#sre-alerts", "#incident-response"]
 
         # Discover incident details
@@ -835,7 +840,7 @@ class TopologyEngine:
         ]
 
         webhook_dispatched = False
-        webhook_status: Any = "not_provided"
+        webhook_status: Any = "not_configured"
 
         if webhook_url:
             webhook_payload = {
@@ -854,7 +859,8 @@ class TopologyEngine:
                     webhook_status = resp.status_code
             except Exception as e:
                 webhook_dispatched = False
-                webhook_status = f"error: {str(e)}"
+                webhook_status = "error"
+                logger.warning("Alert webhook failed: %s", type(e).__name__)
 
         self._record_timeline_event(
             job_id=None,
@@ -871,7 +877,6 @@ class TopologyEngine:
             "alertTitle": alert_title,
             "message": alert_body,
             "channelsDispatched": channel_results,
-            "webhookUrl": webhook_url,
             "webhookDispatched": webhook_dispatched,
             "webhookStatus": webhook_status,
             "timestamp": now_iso,

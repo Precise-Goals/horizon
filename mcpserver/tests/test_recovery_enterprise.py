@@ -246,8 +246,7 @@ async def test_tool_broadcast_incident(async_client: AsyncClient):
             "name": "horizon_broadcast_incident",
             "arguments": {
                 "incident_id": "INC-8820",
-                "channels": ["#war-room-critical", "#sre-alerts"],
-                "webhook_url": "https://httpbin.org/status/200"
+                "channels": ["#war-room-critical", "#sre-alerts"]
             }
         }
     })
