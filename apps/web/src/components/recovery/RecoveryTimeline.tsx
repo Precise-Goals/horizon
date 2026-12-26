@@ -58,14 +58,6 @@ export const RecoveryTimeline: React.FC = () => {
     return () => clearInterval(interval);
   }, [job?.detectedAt, job?.status, job?.elapsedMs]);
 
-  // If no job is currently running, initialize one on db-primary or first down node for demonstration
-  useEffect(() => {
-    if (!job) {
-      const downNode = nodes.find((n) => n.status === 'down' || n.status === 'degraded');
-      clusterState.startRecovery(downNode?.id || 'db-primary');
-    }
-  }, []);
-
   const handleApproveGate = async () => {
     if (!job || isSigning) return;
     setIsSigning(true);
