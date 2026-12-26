@@ -4,8 +4,12 @@
  * Run locally via: bun run scripts/docker-agent.ts
  */
 import { serve } from 'bun';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 
 const PORT = Number(process.env.DOCKER_AGENT_PORT || 5176);
+const WEB_ORIGIN = process.env.DOCKER_AGENT_ORIGIN || 'http://localhost:5173';
+// Changes need this token. Without one set, a new one is printed at each start.
+const TOKEN = process.env.DOCKER_AGENT_TOKEN || randomBytes(24).toString('hex');
 const CONTAINERS = [
   'simulated_postgres-primary_1',
   'simulated_redis-cache_1',
@@ -72,8 +76,7 @@ async function getDockerStatuses(): Promise<ContainerState[]> {
 async function stopContainer(containerName: string): Promise<boolean> {
   try {
     const proc = Bun.spawn(['docker', 'stop', containerName]);
-    await proc.exited;
-    return true;
+    return (await proc.exited) === 0;
   } catch {
     return false;
   }
@@ -83,26 +86,33 @@ async function stopContainer(containerName: string): Promise<boolean> {
 async function startContainer(containerName: string): Promise<boolean> {
   try {
     const proc = Bun.spawn(['docker', 'start', containerName]);
-    await proc.exited;
-    return true;
+    return (await proc.exited) === 0;
   } catch {
     return false;
   }
 }
 
+function isAuthorized(req: Request): boolean {
+  const sent = Buffer.from(req.headers.get('authorization')?.replace(/^Bearer /, '') ?? '');
+  const want = Buffer.from(TOKEN);
+  return sent.length === want.length && timingSafeEqual(sent, want);
+}
+
 // Start HTTP Agent Server
+if (!process.env.DOCKER_AGENT_TOKEN) console.log(`[Horizon Docker Agent] Token for this run: ${TOKEN}`);
 console.log(`[Horizon Docker Agent] Starting on http://127.0.0.1:${PORT}...`);
 
 serve({
+  hostname: '127.0.0.1',
   port: PORT,
   async fetch(req) {
     const url = new URL(req.url);
 
     // CORS headers for Vite frontend
     const headers = {
-      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Origin': WEB_ORIGIN,
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Authorization, Content-Type',
       'Content-Type': 'application/json',
     };
 
@@ -132,24 +142,18 @@ serve({
       return new Response(JSON.stringify(containers), { headers });
     }
 
-    // Chaos injection: stop container
-    if (url.pathname === '/chaos/stop' && req.method === 'POST') {
-      const body = (await req.json().catch(() => ({}))) as { container: string };
-      const success = await stopContainer(body.container || 'simulated_postgres-primary_1');
-      return new Response(
-        JSON.stringify({ success, action: 'stop', container: body.container }),
-        { headers }
-      );
-    }
-
-    // Recovery action: start container
-    if (url.pathname === '/chaos/start' && req.method === 'POST') {
-      const body = (await req.json().catch(() => ({}))) as { container: string };
-      const success = await startContainer(body.container || 'simulated_postgres-primary_1');
-      return new Response(
-        JSON.stringify({ success, action: 'start', container: body.container }),
-        { headers }
-      );
+    // Stop or start one sandbox container
+    if ((url.pathname === '/chaos/stop' || url.pathname === '/chaos/start') && req.method === 'POST') {
+      if (!isAuthorized(req)) {
+        return new Response(JSON.stringify({ error: 'Missing or wrong token' }), { status: 401, headers });
+      }
+      const { container } = (await req.json().catch(() => ({}))) as { container?: string };
+      if (!container || !CONTAINERS.includes(container)) {
+        return new Response(JSON.stringify({ error: 'Not a sandbox container' }), { status: 403, headers });
+      }
+      const action = url.pathname === '/chaos/stop' ? 'stop' : 'start';
+      const success = await (action === 'stop' ? stopContainer(container) : startContainer(container));
+      return new Response(JSON.stringify({ success, action, container }), { headers });
     }
 
     return new Response(JSON.stringify({ error: 'Endpoint not found' }), {
