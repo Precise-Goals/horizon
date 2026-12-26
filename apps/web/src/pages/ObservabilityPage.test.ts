@@ -50,24 +50,24 @@ describe('Observability & Real-time Telemetry Pipeline Suite', () => {
       id: 'INC-74921',
       title: 'P1 CRITICAL: db-primary (Primary PostgreSQL Replica) Probe Timeout [3/3 Misses]',
       severity: 'P1' as const,
-      source: 'Datadog APM' as const,
+      source: 'Simulated APM' as const,
       targetNode,
       targetName: 'Primary PostgreSQL Database',
       status: 'FIRING' as const,
       blastRadius,
       consecutiveMisses: 3,
       detectedAt: new Date().toISOString(),
-      summary: 'Datadog synthetic TCP health probe failed 3 consecutive times (>1500ms timeout). Replication stream stalled.',
+      summary: 'Synthetic TCP health probe failed 3 consecutive times (>1500ms timeout). Replication stream stalled.',
     };
 
     expect(incident.severity).toBe('P1');
-    expect(incident.source).toBe('Datadog APM');
+    expect(incident.source).toBe('Simulated APM');
     expect(incident.consecutiveMisses).toBe(3);
     expect(incident.blastRadius.length).toBeGreaterThan(0);
     expect(incident.blastRadius).toContain('redis-cache');
   });
 
-  it('verifies Datadog APM latency wave SVG path calculation', () => {
+  it('verifies Simulated APM latency wave SVG path calculation', () => {
     // Generate simulated points similar to ObservabilityPage
     const history = [
       { latencyMs: 12.4, errorRate: 0.0, cpuPercent: 34 },
@@ -168,10 +168,10 @@ describe('Observability & Real-time Telemetry Pipeline Suite', () => {
     // Test full 7-pipeline recovery manifest
     const manifest = await generateFullRecoveryChecksumManifest({
       telemetry: { targetNode: 'db-primary', latencyMs: 999.0, errorRate: 1.0, consecutiveMisses: 3 },
-      incident: { id: 'INC-999', severity: 'P1', source: 'Datadog APM', blastRadius: ['redis-cache'] },
+      incident: { id: 'INC-999', severity: 'P1', source: 'Simulated APM', blastRadius: ['redis-cache'] },
       dagPlan: { tiers: [{ tier: 0, services: ['db-primary'], action: 'Failover' }] },
       aiDiagnosis: { source: 'sarvam-ai-cloud', model: 'sarvam-2b', rootCause: 'DB pool depleted', rawOutput: 'Promote replica' },
-      governance: { chainId: 91562037, contract: '0x3EDad...', signer: '0x735...', signature: '0xabc...' },
+      approval: { approver: 'Asha Rao', approvedAt: '2026-08-07T00:00:00Z' },
       execution: { recoveredNodes: ['db-primary', 'redis-cache'], resolvedAt: new Date().toISOString(), elapsedSec: 24.8 },
     });
 
@@ -187,12 +187,12 @@ describe('Observability & Real-time Telemetry Pipeline Suite', () => {
     expect(manifest[1].pipelineId).toBe('pipe-anomaly-flapping-guard');
     expect(manifest[2].pipelineId).toBe('pipe-kahn-dag-sequencing');
     expect(manifest[3].pipelineId).toBe('pipe-real-ai-sre-reasoning');
-    expect(manifest[4].pipelineId).toBe('pipe-eip712-governance-gate');
+    expect(manifest[4].pipelineId).toBe('pipe-human-approval');
     expect(manifest[5].pipelineId).toBe('pipe-execution-self-healing');
-    expect(manifest[6].pipelineId).toBe('pipe-merkle-audit-anchoring');
+    expect(manifest[6].pipelineId).toBe('pipe-recovery-record');
   });
 
-  it('validates multi-service Dynatrace OneAgent telemetry cluster matrix', () => {
+  it('validates multi-service service probe matrix', () => {
     const requiredClusterServices = [
       'db-primary',
       'db-replica',
@@ -222,13 +222,13 @@ describe('Observability & Real-time Telemetry Pipeline Suite', () => {
       restoredCount: 4,
       blastRadius: ['redis-cache', 'auth-service', 'payment-worker'],
       provenance: 'Original Sarvam Cloud AI (sarvam-2b)',
-      merkleRoot: '0x3992c9319075fd2531a9b7b1beac1c7378200939d711cbf51ff50808cdca8eca',
+      recordHash: '0x3992c9319075fd2531a9b7b1beac1c7378200939d711cbf51ff50808cdca8eca',
       resolvedAt: new Date().toLocaleTimeString(),
     };
 
     expect(mockReport.mttrSeconds).toBe(24.8);
     expect(mockReport.mttdSeconds).toBe(1.8);
-    expect(mockReport.merkleRoot.startsWith('0x')).toBe(true);
+    expect(mockReport.recordHash.startsWith('0x')).toBe(true);
     expect(mockReport.blastRadius).toContain('redis-cache');
 
     // DAG YAML manifest check
@@ -238,7 +238,7 @@ metadata:
   algorithm: "Kahn-Topological-Sort-O(V+E)"
 spec:
   governanceGate:
-    standard: "EIP-712"
+    standard: "human-approval"
     chainId: 91562037
 `;
     expect(sampleYaml).toContain('AutonomousRecoveryPlan');

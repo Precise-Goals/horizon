@@ -2,7 +2,7 @@
 # HORIZON AUTONOMOUS RECOVERY ENGINE — CANONICAL DAG PIPELINE SPECIFICATION
 # API Version: horizon.recovery.io/v1alpha1
 # Schema Standard: Open Container Resilience Manifest & Kahn Topological DAG
-# Blockchain Governance: MST Blockchain Testnet (Chain ID 91562037)
+# Governance: high-risk steps wait for a named person
 # ==============================================================================
 #
 # INSTRUCTIONS FOR DEPLOYMENT:
@@ -11,7 +11,7 @@
 # 3. Horizon parses the graph, validates acyclic correctness via Kahn's algorithm O(V+E),
 #    calculates downstream blast radius for every node, and mounts it into live telemetry.
 # 4. Simulate failures on any node to verify autonomous self-healing, PagerDuty alerts,
-#    and 7-stage cryptographic SHA-256 Merkle root anchoring.
+#    and 7-stage hash-linked audit records.
 # ==============================================================================
 
 apiVersion: horizon.recovery.io/v1alpha1
@@ -25,22 +25,20 @@ metadata:
   environment: production
 
   # Human-readable summary of the architectural topology:
-  description: "Mission-critical 5-tier microservices DAG with automated state failover, session hydration, and EIP-712 governance"
+  description: "Mission-critical 5-tier microservices DAG with automated state failover, session hydration, and human approval"
 
   # Pipeline version tracking
   version: "1.0.0"
 
 spec:
   # ----------------------------------------------------------------------------
-  # BLOCKCHAIN GOVERNANCE & APPROVAL GATE
+  # APPROVAL GATE
   # ----------------------------------------------------------------------------
   # Controls whether high-risk or stateful recovery operations (e.g. database failover,
-  # persistent disk restore) require human cryptographic authorization via EIP-712.
+  # persistent disk restore) wait for a named person to approve them.
   governanceGate:
-    required: true                         # Require cryptographic signature before executing Tier 0 failovers
-    standard: "EIP-712"                    # Structured typed data signing standard (EIP-712)
-    chainId: 91562037                      # MST Blockchain Testnet
-    contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7" # Horizon Subscription & Governance Contract
+    required: true                         # Require approval before executing Tier 0 failovers
+    standard: "human-approval"
 
   # ----------------------------------------------------------------------------
   # TOPOLOGY NODES SPECIFICATION
@@ -77,7 +75,7 @@ spec:
       recoveryPolicy:
         playbook: database_failover       # Playbook: database_failover | cache_purge | service_restart | restore_from_backup
         rollbackStrategy: read_replica_promotion # Automated fallback if failover fails
-        requiresApproval: true            # Stateful operations require EIP-712 cryptographic Commander sign-off
+        requiresApproval: true            # Stateful operations wait for a person
 
     # --------------------------------------------------------------------------
     # TIER 1A: DISTRIBUTED IN-MEMORY CACHE

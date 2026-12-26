@@ -1,50 +1,16 @@
 import { describe, it, expect } from 'bun:test';
+import { needsSignIn } from '../../lib/seo';
 
-describe('Public Routing & Onboarding Gate Suite', () => {
-  const PUBLIC_PATHS = [
-    '/',
-    '/patents',
-    '/policies',
-    '/governance/patents',
-    '/governance/policies',
-    '/docs',
-    '/mcp',
-  ];
-
-  const isPublicRoute = (pathname: string): boolean => {
-    return PUBLIC_PATHS.some(
-      (path) => pathname === path || pathname.startsWith(`${path}/`)
-    );
-  };
-
-  it('allows public access to /patents without onboarding clearance', () => {
-    expect(isPublicRoute('/patents')).toBe(true);
-    expect(isPublicRoute('/patents/')).toBe(true);
+describe('sign-in gate', () => {
+  it('opens public pages and unknown addresses to everyone', () => {
+    for (const path of ['/', '/docs', '/docs/', '/patents', '/policies', '/subscription', '/no-such-page']) {
+      expect(needsSignIn(path)).toBe(false);
+    }
   });
 
-  it('allows public access to /governance/patents without onboarding clearance', () => {
-    expect(isPublicRoute('/governance/patents')).toBe(true);
-  });
-
-  it('allows public access to /policies without onboarding clearance', () => {
-    expect(isPublicRoute('/policies')).toBe(true);
-    expect(isPublicRoute('/policies/')).toBe(true);
-  });
-
-  it('allows public access to /governance/policies without onboarding clearance', () => {
-    expect(isPublicRoute('/governance/policies')).toBe(true);
-  });
-
-  it('allows public access to /docs and /mcp', () => {
-    expect(isPublicRoute('/docs')).toBe(true);
-    expect(isPublicRoute('/mcp')).toBe(true);
-  });
-
-  it('requires onboarding clearance for operator command routes', () => {
-    expect(isPublicRoute('/dashboard')).toBe(false);
-    expect(isPublicRoute('/topology')).toBe(false);
-    expect(isPublicRoute('/recovery')).toBe(false);
-    expect(isPublicRoute('/audit')).toBe(false);
-    expect(isPublicRoute('/architect')).toBe(false);
+  it('asks for sign-in on every operator page', () => {
+    for (const path of ['/dashboard', '/dashboard/', '/observability', '/topology', '/recovery', '/audit', '/architect']) {
+      expect(needsSignIn(path)).toBe(true);
+    }
   });
 });

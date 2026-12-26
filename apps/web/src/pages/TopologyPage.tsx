@@ -1,4 +1,5 @@
 import React from 'react';
+import { PageHeader } from '../components/tech/PageHeader';
 import { motion, type BezierDefinition } from 'framer-motion';
 import { Link } from 'react-router';
 import { TopologyGraph } from '../components/topology/TopologyGraph';
@@ -34,38 +35,20 @@ export const TopologyPage: React.FC = () => {
   return (
     <motion.div
       variants={containerVariants}
-      initial="hidden"
+      initial={false}
       animate="visible"
       className="space-y-6 sm:space-y-8 font-sans w-full"
     >
       {/* Return Navigation */}
-      <motion.div variants={itemVariants} className="flex items-center justify-between">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#6E6258] hover:text-[#1A1A1A] transition-colors"
-        >
-          <span>&larr; Return to Home</span>
+      <PageHeader
+        title="Dependency map"
+        description="Every service and what it needs. Pick one to see what goes down with it."
+        art="graph"
+      >
+        <Link to="/recovery" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-[#0047AB]">
+          Start a recovery <ArrowRight className="size-4" />
         </Link>
-      </motion.div>
-
-      {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
-        <div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#1A1A1A]">
-            Dependency DAG Topology
-          </h1>
-          <p className="text-xs sm:text-sm text-[#5A4E44] mt-1.5 max-w-3xl leading-relaxed font-medium">
-            Dynamic Directed Acyclic Graph (DAG) visualizing parent-child service relationships, reverse dependency traversal, and failure blast radius.
-          </p>
-        </div>
-
-        <Link to="/recovery">
-          <button className="skeuo-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">
-            <span>Orchestrate Recovery</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </Link>
-      </motion.div>
+      </PageHeader>
 
       {/* Bento Metric Summary Strip */}
       <motion.div variants={itemVariants} className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -74,17 +57,17 @@ export const TopologyPage: React.FC = () => {
             <span>Monitored Nodes</span>
             <Server className="w-4 h-4 text-[#0047AB]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black font-mono text-[#1A1A1A]">7 Nodes</div>
-          <div className="text-[11px] text-emerald-800 font-mono font-bold">Microservices & Pods</div>
+          <div className="text-2xl sm:text-3xl font-semibold font-mono text-[#1A1A1A]">7 Nodes</div>
+          <div className="text-xs text-emerald-800 font-mono font-semibold">Microservices & Pods</div>
         </Card>
 
         <Card className="p-4 sm:p-5 space-y-1 skeuo-card border-[#E5D7C5]">
           <div className="flex items-center justify-between text-xs text-[#6E6258] font-medium">
             <span>Graph Health</span>
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <ShieldCheck className="w-4 h-4 text-emerald-700" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black font-mono text-emerald-700">0 Cycles</div>
-          <div className="text-[11px] text-[#6E6258] font-mono font-medium">Cycle Deadlock Free</div>
+          <div className="text-2xl sm:text-3xl font-semibold font-mono text-emerald-700">0 Cycles</div>
+          <div className="text-xs text-[#6E6258] font-mono font-medium">Cycle Deadlock Free</div>
         </Card>
 
         <Card className="p-4 sm:p-5 space-y-1 skeuo-card border-[#E5D7C5]">
@@ -92,8 +75,8 @@ export const TopologyPage: React.FC = () => {
             <span>Topological Depth</span>
             <Layers className="w-4 h-4 text-[#0047AB]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black font-mono text-[#1A1A1A]">4 Tiers</div>
-          <div className="text-[11px] text-[#6E6258] font-mono font-medium">Database to Gateway</div>
+          <div className="text-2xl sm:text-3xl font-semibold font-mono text-[#1A1A1A]">4 Tiers</div>
+          <div className="text-xs text-[#6E6258] font-mono font-medium">Database to Gateway</div>
         </Card>
 
         <Card className="p-4 sm:p-5 space-y-1 skeuo-card border-[#E5D7C5]">
@@ -101,8 +84,8 @@ export const TopologyPage: React.FC = () => {
             <span>Algorithm Complexity</span>
             <Network className="w-4 h-4 text-[#0047AB]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black font-mono text-[#0047AB]">O(V + E)</div>
-          <div className="text-[11px] text-[#6E6258] font-mono font-medium">Kahn's Sort Verified</div>
+          <div className="text-2xl sm:text-3xl font-semibold font-mono text-[#0047AB]">O(V + E)</div>
+          <div className="text-xs text-[#6E6258] font-mono font-medium">Kahn's Sort Verified</div>
         </Card>
       </motion.div>
 

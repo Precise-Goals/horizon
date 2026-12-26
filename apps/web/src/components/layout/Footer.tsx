@@ -1,263 +1,62 @@
 import React from 'react';
 import { Link } from 'react-router';
-import {
-  Terminal,
-  Sparkles,
-  ShieldCheck,
-  Gem,
-  Network,
-  RotateCcw,
-  LayoutDashboard,
-  ExternalLink,
-  ArrowUpRight,
-  Activity,
-  Lock,
-} from 'lucide-react';
-import { MST_CONFIG } from '../../engine/mstBlockchain';
+import { cn } from '../../lib/utils';
+import { PageArt } from '../tech/PageArt';
 
-/**
- * Aesthetic Antigravity-Style Footer.
- * Deep black background (#0A0A0A) with crisp white typography,
- * top-left tagline, top-right categorized links, monumental "HORIZON" display title,
- * and small copyright line at the very bottom.
- */
-export const Footer: React.FC = () => {
-  return (
-    <footer className="w-full bg-[#0A0A0A] text-white border-t border-white/10 relative overflow-hidden font-sans z-20">
-      {/* Ambient Lighting Accents */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-30 bg-[radial-gradient(ellipse_70%_40%_at_50%_0%,rgba(0,71,171,0.25),transparent)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-15 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:4rem_4rem]"
-      />
+const COLUMNS = [
+  {
+    title: 'Platform',
+    links: [
+      ['Dashboard', '/dashboard'],
+      ['Observability', '/observability'],
+      ['Dependency map', '/topology'],
+      ['Recovery', '/recovery'],
+      ['Audit log', '/audit'],
+    ],
+  },
+  {
+    title: 'Learn',
+    links: [
+      ['AI agent', '/architect'],
+      ['MCP and API docs', '/docs'],
+      ['Research paper', '/patents'],
+      ['Plans and pricing', '/subscription'],
+      ['Privacy and policies', '/policies'],
+    ],
+  },
+];
 
-      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-10 sm:pb-12 space-y-12 sm:space-y-16">
-        {/* ============================================================
-            TOP SECTION: TAGLINE (LEFT) & LINKS (RIGHT)
-            ============================================================ */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 items-start justify-between">
-          {/* TOP LEFT: Brand & Tagline */}
-          <div className="lg:col-span-5 space-y-5">
-            
-
-            {/* Main Tagline */}
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-white leading-snug">
-              Deterministic infrastructure recovery orchestrated in topological dependency order.
-            </h2>
-
-            
-
-            
-          </div>
-
-          {/* TOP RIGHT: Categorized Navigation Links */}
-          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 sm:gap-10">
-            {/* Column 1: Core Platform */}
-            <div className="space-y-4">
-              <span className="text-xs font-mono tracking-wider text-zinc-400 font-bold block">
-                Platform
-              </span>
-              <ul className="space-y-2.5 text-sm">
-                <li>
-                  <Link
-                    to="/"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>Home</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/dashboard"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>Dashboard</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/topology"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>DAG Topology</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/recovery"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>Recovery Engine</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/architect"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span className="text-[#60A5FA]">AI Flow Architect</span>
-                    <ArrowUpRight className="w-3 h-3 text-[#60A5FA]" />
-                  </Link>
-                </li>
+/** Dark footer: tagline, links, a system map in the empty space, and the large wordmark. */
+export const Footer: React.FC<{ className?: string }> = ({ className }) => (
+  <footer className={cn('tech-band relative z-20 w-full overflow-hidden bg-[#0A0A0A] text-white', className)}>
+    <div className="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8">
+      <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
+        <div>
+          <p className="max-w-md text-2xl font-semibold leading-snug sm:text-3xl">Every service back, in the right order.</p>
+          <PageArt kind="graph" className="mt-8 hidden h-36 opacity-70 sm:block" />
+        </div>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-8">
+          {COLUMNS.map((c) => (
+            <div key={c.title}>
+              <h2 className="text-sm font-semibold text-zinc-400">{c.title}</h2>
+              <ul className="mt-3">
+                {c.links.map(([label, to]) => (
+                  <li key={to}>
+                    <Link to={to} className="inline-flex min-h-11 items-center text-base text-zinc-200 hover:text-white hover:underline">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
-
-            {/* Column 2: Developer & AI */}
-            <div className="space-y-4">
-              <span className="text-xs font-mono tracking-wider text-zinc-400 font-bold block">
-                Developer & MCP
-              </span>
-              <ul className="space-y-2.5 text-sm">
-                <li>
-                  <Link
-                    to="/docs"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>MCP Server Hub</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/docs"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>Slash Commands</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/docs"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>@horizon/cli Tool</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </Link>
-                </li>
-                <li>
-                  <a
-                    href="/api/v1/health"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>Serverless API</span>
-                    <ExternalLink className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            {/* Column 3: Governance & Web3 */}
-            <div className="space-y-4">
-              <span className="text-xs font-mono tracking-wider text-zinc-400 font-bold block">
-                Governance & Web3
-              </span>
-              <ul className="space-y-2.5 text-sm">
-                <li>
-                  <Link
-                    to="/audit"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>Audit Vault</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/patents"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>Patents & Research</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/policies"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>Privacies & Policies</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/subscription"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>Subscription Plans</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </Link>
-                </li>
-                <li>
-                  <a
-                    href={MST_CONFIG.explorerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>MSTScan Explorer</span>
-                    <ExternalLink className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={`${MST_CONFIG.explorerUrl}/token/${MST_CONFIG.subscriptionContractAddress}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 group"
-                  >
-                    <span>ZXPASS Contract</span>
-                    <ExternalLink className="w-3 h-3 text-zinc-500 group-hover:text-white transition-colors" />
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* ============================================================
-            MIDDLE SECTION: MONUMENTAL "HORIZON" DISPLAY TITLE
-            ============================================================ */}
-        <div className="pt-10 sm:pt-14 md:pt-16 pb-4 sm:pb-6 border-t border-white/10 select-none">
-          <h1 className="footer-horizon-title text-[17vw] sm:text-[16vw] md:text-[15vw] lg:text-[14vw] font-black uppercase tracking-tighter leading-none text-transparent bg-clip-text text-center sm:text-left drop-shadow-[0_4px_30px_rgba(255,255,255,0.06)]">
-            Horizon
-          </h1>
-        </div>
-
-        {/* ============================================================
-            BOTTOM ROW: SMALL COPYRIGHT LINE BELOW THE BIG TEXT
-            ============================================================ */}
-        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-400">
-          <p className="text-zinc-400">
-            2026 all rights reserved - horizon
-          </p>
-
-          <div className="flex flex-wrap items-center gap-4 text-zinc-400 text-[11px]">
-            <Link to="/policies" className="hover:text-white transition-colors">
-              Privacies & Policies
-            </Link>
-            <span>&bull;</span>
-            <Link to="/patents" className="hover:text-white transition-colors">
-              Patents & Research
-            </Link>
-            <span>&bull;</span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>Network: MST Testnet (Chain ID 91562037)</span>
-            </span>
-          </div>
-        </div>
+          ))}
+        </nav>
       </div>
-    </footer>
-  );
-};
+
+      <p aria-hidden="true" className="footer-horizon-title mt-10 select-none text-center text-[17vw] font-black uppercase leading-none tracking-tighter xl:text-[13rem]">
+        Horizon
+      </p>
+      <p className="mt-6 border-t border-white/15 pt-6 text-sm text-zinc-400">© 2026 Horizon. Services and incidents on this site are simulated.</p>
+    </div>
+  </footer>
+);

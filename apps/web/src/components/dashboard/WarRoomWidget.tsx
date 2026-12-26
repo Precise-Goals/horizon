@@ -43,10 +43,10 @@ export const WarRoomWidget: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-black text-[#1A1A1A] tracking-tight">
+                <h3 className="text-base font-semibold text-[#1A1A1A] tracking-tight">
                   SRE Incident Broadcast & Team War Room
                 </h3>
-                <span className="horizon-badge text-[10px] text-[#0F8E52] bg-[#EBF7EE] border-[#0F8E52]/20 font-bold">
+                <span className="horizon-badge text-xs text-[#0B7A45] bg-[#EBF7EE] border-[#0B7A45]/20 font-semibold">
                   MULTI-CHANNEL
                 </span>
               </div>
@@ -61,7 +61,7 @@ export const WarRoomWidget: React.FC = () => {
               variant="secondary"
               size="sm"
               onClick={() => setIsConfigOpen((prev) => !prev)}
-              className="gap-1.5 text-xs rounded-xl font-bold"
+              className="gap-1.5 text-xs rounded-xl font-semibold"
               title="Configure Slack / Discord Webhook URL"
             >
               <Settings className="w-3.5 h-3.5" />
@@ -74,11 +74,11 @@ export const WarRoomWidget: React.FC = () => {
         {isConfigOpen && (
           <div className="mb-4 p-4 rounded-2xl bg-[#F4EBE0] border border-[rgba(26,26,26,0.12)] space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#1A1A1A] flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-[#1A1A1A] flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5 text-[#0047AB]" />
                 Outbound Incident Webhook Configuration
               </span>
-              <span className="text-[10px] font-mono text-[#666666]">Slack &bull; Discord &bull; Custom HTTP</span>
+              <span className="text-xs font-mono text-[#666666]">Slack &bull; Discord &bull; Custom HTTP</span>
             </div>
             <div className="flex items-center gap-2">
               <input
@@ -92,7 +92,7 @@ export const WarRoomWidget: React.FC = () => {
                 variant="primary"
                 size="sm"
                 onClick={handleSaveWebhook}
-                className="gap-1.5 text-xs rounded-xl px-3 font-bold"
+                className="gap-1.5 text-xs rounded-xl px-3 font-semibold"
               >
                 {webhookSaved ? <Check className="w-3.5 h-3.5" /> : <Send className="w-3.5 h-3.5" />}
                 <span>{webhookSaved ? 'Saved!' : 'Save'}</span>
@@ -106,7 +106,7 @@ export const WarRoomWidget: React.FC = () => {
           <button
             onClick={() => setActiveChannel('all')}
             className={cn(
-              'px-3 py-1 rounded-lg font-bold transition-all cursor-pointer',
+              'px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer',
               activeChannel === 'all'
                 ? 'bg-[#EBF1FA] text-[#0047AB] border border-[#0047AB]/20 shadow-sm'
                 : 'text-[#666666] hover:text-[#1A1A1A]'
@@ -117,7 +117,7 @@ export const WarRoomWidget: React.FC = () => {
           <button
             onClick={() => setActiveChannel('#sre-bridge')}
             className={cn(
-              'px-3 py-1 rounded-lg font-mono text-[11px] font-bold transition-all cursor-pointer',
+              'px-3 py-1 rounded-lg font-mono text-xs font-semibold transition-all cursor-pointer',
               activeChannel === '#sre-bridge'
                 ? 'bg-[#EBF1FA] text-[#0047AB] border border-[#0047AB]/20 shadow-sm'
                 : 'text-[#666666] hover:text-[#1A1A1A]'
@@ -128,7 +128,7 @@ export const WarRoomWidget: React.FC = () => {
           <button
             onClick={() => setActiveChannel('#database-ops')}
             className={cn(
-              'px-3 py-1 rounded-lg font-mono text-[11px] font-bold transition-all cursor-pointer',
+              'px-3 py-1 rounded-lg font-mono text-xs font-semibold transition-all cursor-pointer',
               activeChannel === '#database-ops'
                 ? 'bg-[#FEF6E7] text-[#B45309] border border-[#D97706]/20 shadow-sm'
                 : 'text-[#666666] hover:text-[#1A1A1A]'
@@ -139,7 +139,7 @@ export const WarRoomWidget: React.FC = () => {
           <button
             onClick={() => setActiveChannel('#secops-governance')}
             className={cn(
-              'px-3 py-1 rounded-lg font-mono text-[11px] font-bold transition-all cursor-pointer',
+              'px-3 py-1 rounded-lg font-mono text-xs font-semibold transition-all cursor-pointer',
               activeChannel === '#secops-governance'
                 ? 'bg-[#F5F3FF] text-[#7C3AED] border border-[#7C3AED]/20 shadow-sm'
                 : 'text-[#666666] hover:text-[#1A1A1A]'
@@ -156,19 +156,19 @@ export const WarRoomWidget: React.FC = () => {
               key={msg.id}
               className="p-3 rounded-xl bg-[#FAF3EA] border border-[rgba(26,26,26,0.1)] hover:border-[#0047AB]/30 transition-all space-y-1 shadow-[0_1px_2px_rgba(26,26,26,0.04)]"
             >
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[#0047AB] font-bold">{msg.channel}</span>
-                  <span className="text-[#888888]">&bull;</span>
-                  <span className="font-bold text-[#1A1A1A]">{msg.sender}</span>
+                  <span className="font-mono text-[#0047AB] font-semibold">{msg.channel}</span>
+                  <span className="text-[#6E6258]">&bull;</span>
+                  <span className="font-semibold text-[#1A1A1A]">{msg.sender}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   {msg.badge && (
-                    <span className="font-mono text-[9px] px-1.5 py-0.2 rounded bg-[#FEF6E7] text-[#B45309] border border-[#D97706]/20 font-bold">
+                    <span className="font-mono text-xs px-1.5 py-0.2 rounded bg-[#FEF6E7] text-[#B45309] border border-[#D97706]/20 font-semibold">
                       {msg.badge}
                     </span>
                   )}
-                  <span className="font-mono text-[10px] text-[#777777]">{msg.timestamp}</span>
+                  <span className="font-mono text-xs text-[#5A4E44]">{msg.timestamp}</span>
                 </div>
               </div>
               <p className="text-xs text-[#444444] leading-relaxed">{msg.text}</p>
@@ -177,9 +177,9 @@ export const WarRoomWidget: React.FC = () => {
         </div>
       </div>
 
-      <div className="mt-3 pt-2.5 border-t border-[rgba(26,26,26,0.08)] flex items-center justify-between text-[10px] font-mono text-[#666666]">
+      <div className="mt-3 pt-2.5 border-t border-[rgba(26,26,26,0.08)] flex items-center justify-between text-xs font-mono text-[#666666]">
         <span>Outbound Webhook: {notificationHub.getWebhookUrl() ? 'Configured (Active)' : 'Local Broadcast Only'}</span>
-        <span>Audit Sync: MST Testnet Block Hash Verified</span>
+        <span>Simulated channels. No messages leave this page.</span>
       </div>
     </Card>
   );

@@ -62,8 +62,8 @@ export const AlertSoundToast: React.FC<AlertSoundToastProps> = ({
                   )}
                 />
               </div>
-              <h4 className="text-xs sm:text-sm font-black text-[#1A1A1A] tracking-wider flex items-center gap-1.5">
-                <Flame className={cn('w-4 h-4', isResolved ? 'text-emerald-600' : 'text-red-600 animate-pulse')} />
+              <h4 className="text-xs sm:text-sm font-semibold text-[#1A1A1A] tracking-wider flex items-center gap-1.5">
+                <Flame className={cn('w-4 h-4', isResolved ? 'text-emerald-700' : 'text-red-600 animate-pulse')} />
                 <span>{isResolved ? 'Failure Resolved' : 'Alert: Node Failure'}</span>
               </h4>
             </div>
@@ -82,15 +82,15 @@ export const AlertSoundToast: React.FC<AlertSoundToastProps> = ({
           {/* Node Failure Details */}
           <div className="space-y-1 text-xs">
             <div className="text-[#5A4E44]">
-              Target: <strong className="text-[#1A1A1A] font-bold">{nodeName}</strong>
-              {nodeId && <span className="font-mono text-[10px] text-[#8A7B6D] ml-1">({nodeId})</span>}
+              Target: <strong className="text-[#1A1A1A] font-semibold">{nodeName}</strong>
+              {nodeId && <span className="font-mono text-xs text-[#6E6258] ml-1">({nodeId})</span>}
             </div>
             {incidentId && (
-              <div className="text-[11px] font-mono text-[#6E6258]">
+              <div className="text-xs font-mono text-[#6E6258]">
                 Incident ID: <strong>{incidentId}</strong>
               </div>
             )}
-            <div className="text-[11px] font-mono font-bold pt-0.5">
+            <div className="text-xs font-mono font-semibold pt-0.5">
               {isResolved ? (
                 <span className="text-emerald-700 flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -116,14 +116,14 @@ export const AlertSoundToast: React.FC<AlertSoundToastProps> = ({
               {isSounding ? (
                 <button
                   onClick={onStopAlert}
-                  className="w-full py-2.5 px-4 rounded-xl font-black text-xs tracking-wider text-white bg-red-600 hover:bg-red-700 active:translate-x-0.5 active:translate-y-0.5 border-2 border-[#1A1A1A] shadow-[3px_3px_0px_#1A1A1A] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs tracking-wider text-white bg-red-600 hover:bg-red-700 active:translate-x-0.5 active:translate-y-0.5 border-2 border-[#1A1A1A] shadow-[3px_3px_0px_#1A1A1A] transition-all flex items-center justify-center gap-2 cursor-pointer"
                   title="Stop the alert sound tune immediately"
                 >
                   <VolumeX className="w-4 h-4" />
                   <span>Stop Alert</span>
                 </button>
               ) : (
-                <div className="w-full py-2 px-3 rounded-xl font-bold text-xs bg-[#FAF3EA] text-stone-600 border border-[#E5D7C5] flex items-center justify-center gap-1.5">
+                <div className="w-full py-2 px-3 rounded-xl font-semibold text-xs bg-[#FAF3EA] text-stone-600 border border-[#E5D7C5] flex items-center justify-center gap-1.5">
                   <VolumeX className="w-3.5 h-3.5 text-stone-500" />
                   <span>Alert Sound Stopped</span>
                 </div>
@@ -132,9 +132,9 @@ export const AlertSoundToast: React.FC<AlertSoundToastProps> = ({
           )}
 
           {/* Remediation Workflow Notice */}
-          <div className="pt-2 border-t border-[#E8DAC8] flex items-center justify-between text-[10px] font-mono text-[#6E6258]">
+          <div className="pt-2 border-t border-[#E8DAC8] flex items-center justify-between text-xs font-mono text-[#6E6258]">
             <span>Remedy Workflow:</span>
-            <span className="font-bold text-[#0047AB]">
+            <span className="font-semibold text-[#0047AB]">
               {isResolved
                 ? 'Completed (100% Green)'
                 : autoRemediate

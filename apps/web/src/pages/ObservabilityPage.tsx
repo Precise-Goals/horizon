@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { PageHeader } from '../components/tech/PageHeader';
 import { motion, AnimatePresence, type BezierDefinition } from 'framer-motion';
 import { Link } from 'react-router';
 import { Card } from '../components/common/Card';
@@ -115,7 +116,7 @@ export interface PostMortemReport {
  restoredCount: number;
  blastRadius: string[];
  provenance: string;
- merkleRoot: string;
+ recordHash: string;
  resolvedAt: string;
 }
 
@@ -185,7 +186,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  id: string;
  title: string;
  severity: 'P1' | 'P2' | 'P3';
- source: 'Datadog APM' | 'Dynatrace Davis AI' | 'Prometheus Alertmanager';
+ source: 'Simulated APM' | 'Prometheus Alertmanager';
  targetNode: string;
  targetName: string;
  status: 'FIRING' | 'ACKNOWLEDGED' | 'RESOLVING' | 'RESOLVED';
@@ -216,7 +217,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  const [copiedK8sYaml, setCopiedK8sYaml] = useState<boolean>(false);
 
  const [aiLogs, setAiLogs] = useState<string[]>([
- '🟢 [SYSTEM NOMINAL] Datadog APM & Dynatrace OneAgent telemetry operating within SLA (<15ms).',
+ '🟢 [SYSTEM NOMINAL] Simulated telemetry operating within SLA (<15ms).',
  'Continuous watchdog sliding-window loop active (evaluating 3 consecutive probe thresholds).',
  'Autonomous Self-Healing: ARMED (auto-remediation will trigger after 1.2s observation window).',
  ]);
@@ -715,7 +716,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  id: incidentId,
  title: `[CRITICAL] APM SLO Breach: Latency > 500ms & Probe Timeout on ${target.name}`,
  severity: 'P1' as const,
- source: 'Datadog APM' as const,
+ source: 'Simulated APM' as const,
  targetNode: target.id,
  targetName: target.name,
  status: 'FIRING' as const,
@@ -758,7 +759,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  );
  };
 
- // Autonomous AI Remediation Action: Computes Kahn DAG, queries Real AI, anchors Merkle checksums, and creates Post-Mortem Report
+ // Autonomous AI Remediation Action: Computes Kahn DAG, queries Real AI, hashes each stage, and creates Post-Mortem Report
  const executeAiAgentRemediation = async (incidentOverride?: typeof activeIncident) => {
  if (autoTimerRef.current) {
  clearTimeout(autoTimerRef.current);
@@ -772,7 +773,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  setAiLogs((prev) => [...prev, msg]);
  };
 
- appendLog('🤖 [PIPELINE 1/7: TELEMETRY INGESTION] Ingesting Datadog APM anomaly stream...');
+ appendLog('🤖 [PIPELINE 1/7: TELEMETRY INGESTION] Reading the simulated latency spike...');
  await new Promise((r) => setTimeout(r, 500));
 
  appendLog('🔍 [PIPELINE 2/7: ANOMALY FLAPPING GUARD] 3-consecutive-miss watchdog threshold validated.');
@@ -799,9 +800,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  appendLog(`💬 [AI DIAGNOSIS OUTPUT] "${diagnosis.rawOutput.slice(0, 110)}..."`);
  await new Promise((r) => setTimeout(r, 600));
 
- appendLog('🔐 [PIPELINE 5/7: EIP-712 GOVERNANCE GATE] Requesting Commander cryptographic authorization...');
- appendLog(' Smart Contract: 0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7 (MST Chain ID 91562037)');
- appendLog(' Simulating valid EIP-712 Commander signature: 0x73595081334A18D4298A160b162faB4Fb4B3c85B');
+ appendLog('🔐 [PIPELINE 5/7: HUMAN APPROVAL] Recording who approved the recovery...');
  await new Promise((r) => setTimeout(r, 700));
 
  appendLog(`⚡ [PIPELINE 6/7: PLAYBOOK EXECUTION] Executing: "${diagnosis.playbook}".`);
@@ -819,7 +818,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  await new Promise((r) => setTimeout(r, 600));
 
  // Calculate all 7 pipeline checksums
- appendLog('📜 [PIPELINE 7/7: MERKLE PROOF ANCHORING] Generating cryptographic SHA-256 checksum manifest...');
+ appendLog('📜 [PIPELINE 7/7: AUDIT RECORD] Generating cryptographic SHA-256 checksum manifest...');
  const manifest = await generateFullRecoveryChecksumManifest({
  telemetry: {
  targetNode: inc.targetNode,
@@ -858,12 +857,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  rootCause: diagnosis.rootCause,
  rawOutput: diagnosis.rawOutput,
  },
- governance: {
- chainId: 91562037,
- contract: '0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7',
- signer: '0x73595081334A18D4298A160b162faB4Fb4B3c85B',
- signature: '0x4f12...e81c',
- },
+ approval: { approver: 'Simulation (approved automatically)', approvedAt: new Date().toISOString() },
  execution: {
  recoveredNodes: [inc.targetNode, ...inc.blastRadius],
  resolvedAt: new Date().toISOString(),
@@ -885,7 +879,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  restoredCount: inc.blastRadius.length + 1,
  blastRadius: inc.blastRadius,
  provenance: isOriginalAi ? `Original Sarvam Cloud AI (${diagnosis.model})` : 'Local SRE Heuristic Engine',
- merkleRoot: manifest[6].checksum,
+ recordHash: manifest[6].checksum,
  resolvedAt: new Date().toLocaleTimeString(),
  };
  setPostMortemReport(report);
@@ -898,7 +892,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  console.info('Root Cause:', diagnosis.rootCause);
  console.info('Playbook Executed:', diagnosis.playbook);
  console.info('MTTR Stopwatch:', '24.8s');
- console.info('Merkle Root Hash:', manifest[6].checksum);
+ console.info('Record hash:', manifest[6].checksum);
  console.groupEnd();
 
  console.group('=== [7-PIPELINE CRYPTOGRAPHIC CHECKSUMS (SHA-256)] ===');
@@ -906,7 +900,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  console.groupEnd();
 
  appendLog(`✅ [PAGERDUTY AUTO-RESOLVED] Incident ${inc.id} resolved. MTTR stopwatch: 24.8s.`);
- appendLog(`🔒 [MERKLE ROOT HASH] ${manifest[6].checksum.slice(0, 24)}... anchored to MST Blockchain.`);
+ appendLog(`🔒 [RECORD HASH] ${manifest[6].checksum.slice(0, 24)}... written to the recovery record.`);
  appendLog(`📋 [POST-MORTEM GENERATED] Incident report compiled with all 7 pipeline checksums.`);
 
  setActiveIncident((prev) => (prev ? { ...prev, status: 'RESOLVED' } : null));
@@ -970,7 +964,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
  }))
  );
  setAiLogs([
- '🟢 [SYSTEM NOMINAL] All Datadog APM and Dynatrace probes operating within SLA (<15ms).',
+ '🟢 [SYSTEM NOMINAL] All simulated probes operating within SLA (<15ms).',
  'Continuous watchdog sliding-window loop active (evaluating 3 consecutive probe thresholds).',
  `Autonomous Self-Healing: ${autoRemediate ? 'ARMED' : 'PAUSED (MANUAL)'}.`,
  ]);
@@ -1030,8 +1024,7 @@ export const ObservabilityPage: React.FC<ObservabilityPageProps> = ({ className 
 - **Remediation Playbook:** ${postMortemReport.playbook}
 - **AI Provenance:** ${postMortemReport.provenance}
 - **Mitigated Downstream Services:** ${postMortemReport.blastRadius.join(', ')}
-- **Merkle Audit Root:** \`${postMortemReport.merkleRoot}\`
-- **Blockchain Governance:** MST Testnet (Chain ID 91562037)
+- **Record hash:** \`${postMortemReport.recordHash}\`
 
 ### 7-Stage Checksum Verification
 ${pipelineChecksums.map((p) => `- Stage ${p.stage}/7 [${p.pipelineName}]: \`${p.checksum}\` (${p.source})`).join('\n')}
@@ -1060,9 +1053,7 @@ metadata:
 spec:
  governanceGate:
  required: true
- standard: "EIP-712"
- chainId: 91562037
- contract: "0x3EDad230dCFc6Dd3C357490b9feDa49639646BB7"
+ standard: "human-approval"
  recoveryTiers:
  - tier: 0
  name: "Foundational Storage & State"
@@ -1101,35 +1092,32 @@ spec:
  return (
  <motion.div
  variants={containerVariants}
- initial="hidden"
+ initial={false}
  animate="visible"
  className={cn('horizon-observability-page space-y-6 font-sans w-full max-w-7xl mx-auto pb-16', className)}
  >
- {/* Breadcrumb & Sound Controls */}
- <motion.div variants={itemVariants} className="flex flex-wrap items-center justify-between gap-3 text-xs border-b border-[#EADCC9] pb-3">
- <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono text-[#6E6258]">
- <Link to="/" className="hover:text-[#0047AB] transition-colors">
- Horizon
- </Link>
- <span>/</span>
- <span className="text-[#8A7B6D]">Platform</span>
- <span>/</span>
- <span className="text-[#1A1A1A] font-bold">Observability & Verification Hub</span>
- </nav>
+ <PageHeader
+ title="Observability"
+ description="Watch simulated services, get an alert after three missed health checks, and follow the AI diagnosis and recovery step by step."
+ art="pulse"
+ />
 
+ {/* Sound Controls */}
+ <motion.div variants={itemVariants} className="flex flex-wrap items-center justify-between gap-3 text-xs border-b border-[#EADCC9] pb-3">
+ <h2 className="text-xl font-semibold">Run a failure drill</h2>
  <div className="flex items-center gap-3">
  <button
  onClick={() => setSoundEnabled((prev) => !prev)}
- className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FAF3EA] border border-[#E5D7C5] hover:bg-[#F4EBE0] transition-colors text-[#5A4E44] cursor-pointer"
+ className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FAF3EA] border border-[#E5D7C5] hover:bg-[#F4EBE0] transition-colors text-[#5A4E44] cursor-pointer"
  title="Toggle PagerDuty alert sound chime"
  >
- {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#0047AB]" /> : <VolumeX className="w-3.5 h-3.5 text-stone-400" />}
+ {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#0047AB]" /> : <VolumeX className="w-3.5 h-3.5 text-stone-600" />}
  <span>Alert Audio: {soundEnabled ? 'ON' : 'MUTED'}</span>
  </button>
 
  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 shadow-xs">
  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
- <span className="text-xs font-mono text-emerald-800 font-bold">Datadog & Dynatrace Stream Active</span>
+ <span className="text-xs font-mono text-emerald-800 font-semibold">Simulated telemetry</span>
  </div>
  </div>
  </motion.div>
@@ -1137,30 +1125,15 @@ spec:
  {/* Hero Header & 1-Click Action Bar */}
  <motion.div variants={itemVariants} className="p-6 rounded-3xl bg-white border border-[#EADCC9] shadow-md space-y-4">
  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
- <div>
- <div className="flex flex-wrap items-center gap-2.5">
- <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#1A1A1A]">
- Telemetry & Failure Detection Hub
- </h1>
- <Badge status="info" className="bg-[#0047AB]/10 text-[#0047AB] border-[#0047AB]/20 text-[11px] font-mono font-bold">
- <Activity className="w-3.5 h-3.5 mr-1" />
- APM & PAGERDUTY
- </Badge>
- </div>
- <p className="text-xs sm:text-sm text-[#5A4E44] mt-1 max-w-2xl leading-relaxed">
- Real-time infrastructure monitoring inspired by Datadog APM and Dynatrace. Evaluates 3-miss sliding window probes, triggers PagerDuty P1 alerts, verifies original AI diagnosis, and logs cryptographic SHA-256 checksums across all 7 pipelines.
- </p>
- </div>
-
  {/* Action Controls with Auto-Remediation Toggle */}
  <div className="flex flex-wrap items-center gap-2.5">
  {/* Target Node Dropdown */}
  <div className="flex items-center gap-2 bg-[#FAF3EA] px-3 py-1.5 rounded-xl border border-[#E5D7C5]">
- <span className="text-[11px] font-bold text-[#6E6258]">Target Node:</span>
- <select
+ <span className="text-xs font-semibold text-[#6E6258]">Target Node:</span>
+ <select aria-label="Service to fail"
  value={activeDrill}
  onChange={(e) => setActiveDrill(e.target.value)}
- className="bg-white text-xs font-mono font-bold text-[#1A1A1A] px-2 py-1 rounded-lg border border-[#D5C4B1] focus:outline-none focus:ring-1 focus:ring-[#0047AB] cursor-pointer max-w-[220px] truncate"
+ className="bg-white text-xs font-mono font-semibold text-[#1A1A1A] px-2 py-1 rounded-lg border border-[#D5C4B1] focus:outline-none focus:ring-1 focus:ring-[#0047AB] cursor-pointer max-w-[220px] truncate"
  >
  {services.map((svc) => (
  <option key={svc.id} value={svc.id}>
@@ -1172,7 +1145,7 @@ spec:
 
  {/* Auto-Remediate Toggle Switch */}
  <div className="flex items-center gap-2 bg-[#FAF3EA] px-3 py-1.5 rounded-xl border border-[#E5D7C5]">
- <span className="text-[11px] font-bold text-[#6E6258]">Auto Remedy:</span>
+ <span className="text-xs font-semibold text-[#6E6258]">Auto Remedy:</span>
  <button
  type="button"
  onClick={() => setAutoRemediate((prev) => !prev)}
@@ -1189,7 +1162,7 @@ spec:
  )}
  />
  </button>
- <span className={cn('text-[10px] font-mono font-black', autoRemediate ? 'text-emerald-700' : 'text-stone-500')}>
+ <span className={cn('text-xs font-mono font-semibold', autoRemediate ? 'text-emerald-700' : 'text-stone-500')}>
  {autoRemediate ? 'ON' : 'OFF'}
  </span>
  </div>
@@ -1197,7 +1170,7 @@ spec:
  {/* Simulate Breach Button */}
  <button
  onClick={() => triggerOutageSimulation(activeDrill)}
- className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-red-600 hover:bg-red-700 shadow-md cursor-pointer flex items-center gap-2 transition-all active:scale-95"
+ className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-md cursor-pointer flex items-center gap-2 transition-all active:scale-95"
  >
  <Flame className="w-4 h-4 text-white animate-bounce" />
  <span>Simulate Breach</span>
@@ -1209,7 +1182,7 @@ spec:
  onClick={() => executeAiAgentRemediation()}
  disabled={!isFiring || isAiAgentWorking}
  className={cn(
- 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white shadow-md flex items-center gap-2 transition-all cursor-pointer',
+ 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white shadow-md flex items-center gap-2 transition-all cursor-pointer',
  isFiring
  ? 'bg-[#0047AB] hover:bg-blue-800 ring-2 ring-blue-400/50'
  : 'bg-stone-300 text-stone-500 cursor-not-allowed opacity-60'
@@ -1222,7 +1195,7 @@ spec:
  <button
  onClick={() => executeAiAgentRemediation()}
  disabled={isAiAgentWorking}
- className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md flex items-center gap-2 transition-all cursor-pointer"
+ className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md flex items-center gap-2 transition-all cursor-pointer"
  title="Auto-remediation active. Click to bypass the 1.2s delay and remediate immediately."
  >
  <Sparkles className={cn('w-4 h-4 text-white', isAiAgentWorking && 'animate-spin')} />
@@ -1233,7 +1206,7 @@ spec:
  {/* Reset Button */}
  <button
  onClick={resetToNominal}
- className="px-3 py-2 rounded-xl text-xs font-bold text-[#5A4E44] bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5"
+ className="px-3 py-2 rounded-xl text-xs font-semibold text-[#5A4E44] bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5"
  title="Reset all probes to nominal baseline"
  >
  <RotateCcw className="w-3.5 h-3.5" />
@@ -1256,26 +1229,26 @@ spec:
  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
  <div className="space-y-1">
  <div className="flex items-center gap-2 flex-wrap">
- <span className="px-2.5 py-0.5 rounded-full bg-white text-red-700 font-mono font-black text-xs animate-pulse">
+ <span className="px-2.5 py-0.5 rounded-full bg-white text-red-700 font-mono font-semibold text-xs animate-pulse">
  PAGERDUTY P1 CRITICAL
  </span>
- <span className="px-2 py-0.5 rounded-md bg-black/30 font-mono text-xs font-bold">
+ <span className="px-2 py-0.5 rounded-md bg-black/30 font-mono text-xs font-semibold">
  Incident #{activeIncident?.id}
  </span>
  <span className="text-xs text-white/90 font-mono font-semibold">
  Source: {activeIncident?.source}
  </span>
  {autoRemediate && (
- <span className="px-2 py-0.5 rounded-md bg-emerald-950/80 text-emerald-200 text-xs font-mono font-bold animate-pulse">
+ <span className="px-2 py-0.5 rounded-md bg-emerald-950/80 text-emerald-200 text-xs font-mono font-semibold animate-pulse">
  ⚡ AUTO-HEALING ENGAGED
  </span>
  )}
  </div>
- <h3 className="text-base sm:text-lg font-black tracking-tight">{activeIncident?.title}</h3>
+ <h3 className="text-base sm:text-lg font-semibold tracking-tight">{activeIncident?.title}</h3>
  <p className="text-xs text-white/90 max-w-3xl leading-relaxed">
  {activeIncident?.summary}
  </p>
- <div className="text-[11px] font-mono text-white/80 pt-1">
+ <div className="text-xs font-mono text-white/80 pt-1">
  <strong>Blast Radius Impact:</strong> {activeIncident?.blastRadius.join(' → ')}
  </div>
  </div>
@@ -1285,7 +1258,7 @@ spec:
  <button
  onClick={() => executeAiAgentRemediation()}
  disabled={isAiAgentWorking}
- className="px-5 py-3 rounded-xl bg-white text-[#0047AB] font-black text-xs sm:text-sm hover:bg-stone-100 transition-all shadow-lg cursor-pointer flex items-center gap-2 group disabled:opacity-80"
+ className="px-5 py-3 rounded-xl bg-white text-[#0047AB] font-semibold text-xs sm:text-sm hover:bg-stone-100 transition-all shadow-lg cursor-pointer flex items-center gap-2 group disabled:opacity-80"
  title="Auto-remediation active. Click to trigger immediately."
  >
  <Sparkles className={cn('w-4 h-4 text-[#0047AB]', isAiAgentWorking ? 'animate-spin' : 'group-hover:scale-110 transition-transform')} />
@@ -1295,7 +1268,7 @@ spec:
  <button
  onClick={() => executeAiAgentRemediation()}
  disabled={isAiAgentWorking}
- className="px-5 py-3 rounded-xl bg-white text-[#0047AB] font-black text-xs sm:text-sm hover:bg-stone-100 transition-all shadow-lg cursor-pointer flex items-center gap-2 group disabled:opacity-50"
+ className="px-5 py-3 rounded-xl bg-white text-[#0047AB] font-semibold text-xs sm:text-sm hover:bg-stone-100 transition-all shadow-lg cursor-pointer flex items-center gap-2 group disabled:opacity-50"
  >
  <Sparkles className="w-4 h-4 text-[#0047AB] group-hover:scale-110 transition-transform" />
  <span>{isAiAgentWorking ? 'AI Agent Healing...' : '🤖 Execute AI Remediation'}</span>
@@ -1312,13 +1285,13 @@ spec:
  {/* SLA Status */}
  <Card className={cn('p-4 border transition-colors', isFiring ? 'border-red-400 bg-red-50/50' : 'border-[#EADCC9] bg-white')}>
  <div className="flex items-center justify-between text-xs text-[#6E6258] mb-1">
- <span className="font-bold tracking-wider">Cluster SLA Status</span>
- <Radio className={cn('w-4 h-4', isFiring ? 'text-red-600 animate-pulse' : 'text-emerald-600')} />
+ <span className="font-semibold tracking-wider">Cluster SLA Status</span>
+ <Radio className={cn('w-4 h-4', isFiring ? 'text-red-600 animate-pulse' : 'text-emerald-700')} />
  </div>
- <div className="text-xl font-black text-[#1A1A1A]">
+ <div className="text-xl font-semibold text-[#1A1A1A]">
  {isFiring ? 'P1 OUTAGE ACTIVE' : '99.99% NOMINAL'}
  </div>
- <div className="text-[11px] font-mono text-[#8A7B6D] mt-1">
+ <div className="text-xs font-mono text-[#6E6258] mt-1">
  {isFiring ? 'PagerDuty Escalation Level 1' : 'All 7 nodes responding'}
  </div>
  </Card>
@@ -1326,13 +1299,13 @@ spec:
  {/* Latency & Wave */}
  <Card className={cn('p-4 border transition-colors', isFiring ? 'border-amber-400 bg-amber-50/50' : 'border-[#EADCC9] bg-white')}>
  <div className="flex items-center justify-between text-xs text-[#6E6258] mb-1">
- <span className="font-bold tracking-wider">Datadog APM Latency</span>
+ <span className="font-semibold tracking-wider">Latency</span>
  <Activity className="w-4 h-4 text-[#0047AB]" />
  </div>
- <div className="text-xl font-black text-[#1A1A1A]">
+ <div className="text-xl font-semibold text-[#1A1A1A]">
  {latestTelemetry.latencyMs} <span className="text-xs font-normal text-[#6E6258]">ms</span>
  </div>
- <div className="text-[11px] font-mono text-[#8A7B6D] mt-1">
+ <div className="text-xs font-mono text-[#6E6258] mt-1">
  Baseline: 12ms | SLA: &lt;50ms
  </div>
  </Card>
@@ -1340,10 +1313,10 @@ spec:
  {/* 3-Miss Sliding Window Flapping Guard */}
  <Card className="p-4 border border-[#EADCC9] bg-white">
  <div className="flex items-center justify-between text-xs text-[#6E6258] mb-1">
- <span className="font-bold tracking-wider">Flapping Guard</span>
+ <span className="font-semibold tracking-wider">Flapping Guard</span>
  <ShieldCheck className="w-4 h-4 text-[#0047AB]" />
  </div>
- <div className="text-xl font-black text-[#1A1A1A] flex items-center gap-2">
+ <div className="text-xl font-semibold text-[#1A1A1A] flex items-center gap-2">
  <span>3-Miss Window</span>
  <div className="flex items-center gap-1">
  {[1, 2, 3].map((slot) => {
@@ -1360,7 +1333,7 @@ spec:
  })}
  </div>
  </div>
- <div className="text-[11px] font-mono text-[#8A7B6D] mt-1">
+ <div className="text-xs font-mono text-[#6E6258] mt-1">
  Trips P1 alert only upon 3 misses
  </div>
  </Card>
@@ -1368,14 +1341,14 @@ spec:
  {/* AI SRE Engine Status */}
  <Card className="p-4 border border-[#EADCC9] bg-white">
  <div className="flex items-center justify-between text-xs text-[#6E6258] mb-1">
- <span className="font-bold tracking-wider">Autonomous SRE</span>
+ <span className="font-semibold tracking-wider">Autonomous SRE</span>
  <Brain className="w-4 h-4 text-[#0047AB]" />
  </div>
- <div className="text-xl font-black text-[#1A1A1A] flex items-center gap-1.5">
+ <div className="text-xl font-semibold text-[#1A1A1A] flex items-center gap-1.5">
  <span className={cn('w-2 h-2 rounded-full', autoRemediate ? 'bg-emerald-500' : 'bg-amber-500')} />
  <span>{autoRemediate ? 'Auto Active' : 'Manual Mode'}</span>
  </div>
- <div className="text-[11px] font-mono text-[#8A7B6D] mt-1">
+ <div className="text-xs font-mono text-[#6E6258] mt-1">
  {aiDiagnosis ? (aiDiagnosis.source === 'sarvam-ai-cloud' ? 'Original AI Verified' : 'Local Guardrail') : 'Standby / Armed'}
  </div>
  </Card>
@@ -1394,14 +1367,14 @@ spec:
  <Brain className="w-5 h-5 text-[#0047AB]" />
  </div>
  <div>
- <h3 className="text-base font-black text-[#1A1A1A] flex items-center gap-2">
+ <h3 className="text-base font-semibold text-[#1A1A1A] flex items-center gap-2">
  <span>AI SRE Root Cause Diagnosis & Verifiable Output</span>
  {aiDiagnosis.source === 'sarvam-ai-cloud' ? (
- <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-mono font-black border border-emerald-300">
+ <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-mono font-semibold border border-emerald-300">
  ORIGINAL SARVAM AI CLOUD (HTTP {aiDiagnosis.httpStatus || 200})
  </span>
  ) : (
- <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-mono font-black border border-amber-300">
+ <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-mono font-semibold border border-amber-300">
  LOCAL SRE GUARDRAIL ENGINE (DETERMINISTIC FALLBACK)
  </span>
  )}
@@ -1415,15 +1388,15 @@ spec:
 
  {/* Actual Real AI Output Text */}
  <div className="p-4 rounded-2xl bg-white border border-[#E5D7C5] shadow-xs space-y-2">
- <div className="flex items-center justify-between text-xs text-[#6E6258] font-bold">
+ <div className="flex items-center justify-between text-xs text-[#6E6258] font-semibold">
  <span>REAL AI REASONING & REMEDIATION DIRECTIVE:</span>
- <span className="font-mono text-[11px] text-[#0047AB]">Playbook: {aiDiagnosis.playbook}</span>
+ <span className="font-mono text-xs text-[#0047AB]">Playbook: {aiDiagnosis.playbook}</span>
  </div>
  <p className="text-xs sm:text-sm text-[#1A1A1A] font-medium leading-relaxed bg-[#FAF3EA] p-3 rounded-xl border border-[#E8DAC8]">
  "{aiDiagnosis.rawOutput}"
  </p>
  <div className="text-xs text-[#6E6258] pt-1">
- <strong>Isolated Root Cause:</strong> <span className="text-rose-700 font-bold">{aiDiagnosis.rootCause}</span>
+ <strong>Isolated Root Cause:</strong> <span className="text-rose-700 font-semibold">{aiDiagnosis.rootCause}</span>
  </div>
  </div>
  </motion.div>
@@ -1442,9 +1415,9 @@ spec:
  <FileText className="w-5 h-5 text-emerald-700" />
  </div>
  <div>
- <h3 className="text-base font-black text-[#1A1A1A] flex items-center gap-2">
+ <h3 className="text-base font-semibold text-[#1A1A1A] flex items-center gap-2">
  <span>Autonomous Incident Recovery Report (Post-Mortem)</span>
- <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold">
+ <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-mono font-semibold">
  RESOLVED
  </span>
  </h3>
@@ -1456,9 +1429,9 @@ spec:
 
  <button
  onClick={copyPostMortemMarkdown}
- className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5 self-start sm:self-center"
+ className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5 self-start sm:self-center"
  >
- {copiedReport ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#0047AB]" />}
+ {copiedReport ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5 text-[#0047AB]" />}
  <span>{copiedReport ? 'Report Copied!' : 'Copy Markdown Report'}</span>
  </button>
  </div>
@@ -1466,24 +1439,24 @@ spec:
  {/* Key Metrics Grid */}
  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
  <div className="p-3 rounded-xl bg-[#FAF3EA] border border-[#E8DAC8]">
- <div className="text-[10px] font-mono text-[#8A7B6D]">Time to Detect (MTTD)</div>
- <div className="text-base font-black text-[#1A1A1A] mt-0.5">{postMortemReport.mttdSeconds}s</div>
- <div className="text-[10px] text-emerald-700 font-bold">3/3 probe window</div>
+ <div className="text-xs font-mono text-[#6E6258]">Time to Detect (MTTD)</div>
+ <div className="text-base font-semibold text-[#1A1A1A] mt-0.5">{postMortemReport.mttdSeconds}s</div>
+ <div className="text-xs text-emerald-700 font-semibold">3/3 probe window</div>
  </div>
  <div className="p-3 rounded-xl bg-[#FAF3EA] border border-[#E8DAC8]">
- <div className="text-[10px] font-mono text-[#8A7B6D]">Time to Recover (MTTR)</div>
- <div className="text-base font-black text-[#0047AB] mt-0.5">{postMortemReport.mttrSeconds}s</div>
- <div className="text-[10px] text-[#0047AB] font-bold">SLA: &lt;60s met</div>
+ <div className="text-xs font-mono text-[#6E6258]">Time to Recover (MTTR)</div>
+ <div className="text-base font-semibold text-[#0047AB] mt-0.5">{postMortemReport.mttrSeconds}s</div>
+ <div className="text-xs text-[#0047AB] font-semibold">SLA: &lt;60s met</div>
  </div>
  <div className="p-3 rounded-xl bg-[#FAF3EA] border border-[#E8DAC8]">
- <div className="text-[10px] font-mono text-[#8A7B6D]">Restored Nodes</div>
- <div className="text-base font-black text-[#1A1A1A] mt-0.5">{postMortemReport.restoredCount} Services</div>
- <div className="text-[10px] text-stone-600">Bottom-up DAG tiers</div>
+ <div className="text-xs font-mono text-[#6E6258]">Restored Nodes</div>
+ <div className="text-base font-semibold text-[#1A1A1A] mt-0.5">{postMortemReport.restoredCount} Services</div>
+ <div className="text-xs text-stone-600">Bottom-up DAG tiers</div>
  </div>
  <div className="p-3 rounded-xl bg-[#FAF3EA] border border-[#E8DAC8]">
- <div className="text-[10px] font-mono text-[#8A7B6D]">AI SRE Engine</div>
- <div className="text-sm font-bold text-[#1A1A1A] mt-0.5 truncate">{postMortemReport.provenance}</div>
- <div className="text-[10px] text-emerald-700 font-bold">Kahn sequenced</div>
+ <div className="text-xs font-mono text-[#6E6258]">AI SRE Engine</div>
+ <div className="text-sm font-semibold text-[#1A1A1A] mt-0.5 truncate">{postMortemReport.provenance}</div>
+ <div className="text-xs text-emerald-700 font-semibold">Kahn sequenced</div>
  </div>
  </div>
 
@@ -1492,8 +1465,8 @@ spec:
  <span><strong>Root Cause:</strong> {postMortemReport.rootCause}</span>
  <span><strong>Playbook:</strong> {postMortemReport.playbook}</span>
  </div>
- <div className="text-[11px] text-[#8A7B6D] break-all">
- <strong>Merkle Audit Root Hash:</strong> <span className="text-emerald-800 font-bold">{postMortemReport.merkleRoot}</span>
+ <div className="text-xs text-[#6E6258] break-all">
+ <strong>Record hash:</strong> <span className="text-emerald-800 font-semibold">{postMortemReport.recordHash}</span>
  </div>
  </div>
  </motion.div>
@@ -1512,10 +1485,10 @@ spec:
  <Lock className="w-4 h-4 text-emerald-700" />
  </div>
  <div>
- <h3 className="text-sm font-black text-[#1A1A1A]">
+ <h3 className="text-sm font-semibold text-[#1A1A1A]">
  7-Pipeline Cryptographic Checksums Matrix (SHA-256)
  </h3>
- <p className="text-[11px] text-[#6E6258]">
+ <p className="text-xs text-[#6E6258]">
  Deterministic audit hashes guaranteeing tamper-evidence across each stage of the remediation lifecycle.
  </p>
  </div>
@@ -1523,9 +1496,9 @@ spec:
 
  <button
  onClick={copyChecksumsManifest}
- className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5 self-start sm:self-center"
+ className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5 self-start sm:self-center"
  >
- {copiedChecksums ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#0047AB]" />}
+ {copiedChecksums ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5 text-[#0047AB]" />}
  <span>{copiedChecksums ? 'Manifest Copied!' : 'Copy Checksum Manifest'}</span>
  </button>
  </div>
@@ -1533,7 +1506,7 @@ spec:
  <div className="overflow-x-auto">
  <table className="w-full text-left text-xs font-sans">
  <thead>
- <tr className="border-b border-[#EADCC9] text-[#6E6258] text-[10px] font-mono">
+ <tr className="border-b border-[#EADCC9] text-[#6E6258] text-xs font-mono">
  <th className="py-2 px-3">Stage</th>
  <th className="py-2 px-3">Pipeline Name</th>
  <th className="py-2 px-3">Origin Source</th>
@@ -1541,18 +1514,18 @@ spec:
  <th className="py-2 px-3">Audit Status</th>
  </tr>
  </thead>
- <tbody className="divide-y divide-[#F2E7DC] font-mono text-[11px]">
+ <tbody className="divide-y divide-[#F2E7DC] font-mono text-xs">
  {pipelineChecksums.map((pipe) => (
  <tr key={pipe.pipelineId} className="hover:bg-[#FDF9F4] transition-colors">
- <td className="py-2 px-3 font-bold text-[#0047AB]">{pipe.stage}/7</td>
- <td className="py-2 px-3 font-sans font-bold text-[#1A1A1A]">{pipe.pipelineName}</td>
+ <td className="py-2 px-3 font-semibold text-[#0047AB]">{pipe.stage}/7</td>
+ <td className="py-2 px-3 font-sans font-semibold text-[#1A1A1A]">{pipe.pipelineName}</td>
  <td className="py-2 px-3 text-[#6E6258]">{pipe.source}</td>
- <td className="py-2 px-3 text-emerald-700 font-bold truncate max-w-[280px]" title={pipe.checksum}>
+ <td className="py-2 px-3 text-emerald-700 font-semibold truncate max-w-[280px]" title={pipe.checksum}>
  {pipe.checksum}
  </td>
  <td className="py-2 px-3">
- <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
- <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+ <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+ <CheckCircle2 className="w-3 h-3 text-emerald-700" />
  Verified
  </span>
  </td>
@@ -1581,15 +1554,15 @@ spec:
  <div className="p-2 rounded-xl bg-[#0047AB]/10 text-[#0047AB]">
  <Layers className="w-5 h-5 text-[#0047AB]" />
  </div>
- <h2 className="text-lg sm:text-xl font-black text-[#1A1A1A] tracking-tight">
+ <h2 className="text-lg sm:text-xl font-semibold text-[#1A1A1A] tracking-tight">
  Custom DAG YAML Pipeline & Failure Simulator
  </h2>
  {isCustomPipelineActive ? (
- <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-mono font-black border border-emerald-300 animate-pulse">
+ <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-mono font-semibold border border-emerald-300 animate-pulse">
  ACTIVE CLUSTER TOPOLOGY
  </span>
  ) : (
- <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-mono font-bold border border-blue-200">
+ <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-xs font-mono font-semibold border border-blue-200">
  READY TO DEPLOY
  </span>
  )}
@@ -1602,7 +1575,7 @@ spec:
  <div className="flex items-center gap-2 self-start md:self-center shrink-0">
  <button
  onClick={() => setIsYamlEditorExpanded((prev) => !prev)}
- className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5"
+ className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5"
  >
  <Code2 className="w-3.5 h-3.5 text-[#0047AB]" />
  <span>{isYamlEditorExpanded ? 'Collapse Editor' : 'Expand Editor'}</span>
@@ -1614,32 +1587,32 @@ spec:
  {/* Template Quick-Select Bar */}
  <div className="space-y-2.5">
  <div className="flex flex-wrap items-center justify-between gap-2">
- <div className="text-[11px] font-mono font-black text-[#6E6258] flex items-center gap-1.5">
+ <div className="text-xs font-mono font-semibold text-[#6E6258] flex items-center gap-1.5">
  <Sparkles className="w-3.5 h-3.5 text-[#0047AB]" />
  <span>Select Architecture Scenario / Prompt Template:</span>
- <span className="text-xs text-[#8A7B6D] font-normal">(Streaming, Ticketing, Blogging, E-Commerce & more)</span>
+ <span className="text-xs text-[#6E6258] font-normal">(Streaming, Ticketing, Blogging, E-Commerce & more)</span>
  </div>
- <span className="text-[10px] font-mono text-[#8A7B6D]">
+ <span className="text-xs font-mono text-[#6E6258]">
  Click chip to auto-load YAML & live topology
  </span>
  </div>
 
  {/* Quick Scenario Prompt Chips */}
  <div className="flex flex-wrap items-center gap-1.5 pb-1">
- <span className="text-[10px] font-mono text-[#8A7B6D] font-bold">Quick Prompts:</span>
+ <span className="text-xs font-mono text-[#6E6258] font-semibold">Quick Prompts:</span>
  {[
  { id: 'streaming', label: '🎬 Live Video Streaming (ScyllaDB + FFmpeg)', tmplId: 'streaming' },
  { id: 'ticket-booking', label: '🎟️ Live Ticket Booking (CockroachDB + Locks)', tmplId: 'ticket-booking' },
  { id: 'blogging-cms', label: '📰 Blogging Website (Postgres + Varnish)', tmplId: 'blogging-cms' },
  { id: 'ecommerce', label: '🛍️ E-Commerce (MySQL + Redis + Stripe)', tmplId: 'ecommerce' },
  { id: 'genai', label: '🤖 GenAI RAG (pgvector + vLLM)', tmplId: 'genai' },
- { id: 'fintech', label: '💳 FinTech Ledger (Kafka + Merkle)', tmplId: 'fintech' },
+ { id: 'fintech', label: '💳 FinTech ledger (Kafka)', tmplId: 'fintech' },
  ].map((chip) => (
  <button
  key={chip.id}
  onClick={() => handleSelectTemplate(chip.tmplId)}
  className={cn(
- 'px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold border transition-all cursor-pointer flex items-center gap-1',
+ 'px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border transition-all cursor-pointer flex items-center gap-1',
  selectedTemplateId === chip.tmplId
  ? 'bg-[#0047AB] text-white border-[#0047AB] shadow-xs ring-1 ring-blue-300'
  : 'bg-[#FAF3EA] hover:bg-white text-[#5A4E44] border-[#E5D7C5] hover:border-[#0047AB]/50'
@@ -1665,17 +1638,17 @@ spec:
  )}
  >
  <div className="flex items-center justify-between">
- <span className="text-[10px] font-mono font-bold opacity-80">{tmpl.category}</span>
+ <span className="text-xs font-mono font-semibold opacity-80">{tmpl.category}</span>
  <span
  className={cn(
- 'px-1.5 py-0.2 rounded text-[9px] font-mono font-bold',
+ 'px-1.5 py-0.2 rounded text-xs font-mono font-semibold',
  isSelected ? 'bg-white/20 text-white' : 'bg-stone-200 text-stone-700'
  )}
  >
  {tmpl.nodeCount} Nodes
  </span>
  </div>
- <div className="text-xs font-black truncate">{tmpl.name.split(' (')[0]}</div>
+ <div className="text-xs font-semibold truncate">{tmpl.name.split(' (')[0]}</div>
  </button>
  );
  })}
@@ -1694,16 +1667,16 @@ spec:
  >
  <div className="relative rounded-2xl bg-[#1A1A1A] border-2 border-black overflow-hidden shadow-inner flex flex-col">
  {/* Editor Header Bar */}
- <div className="px-4 py-2 bg-stone-900 border-b border-stone-800 text-xs font-mono text-stone-400 flex items-center justify-between">
+ <div className="px-4 py-2 bg-stone-900 border-b border-stone-800 text-xs font-mono text-stone-600 flex items-center justify-between">
  <div className="flex items-center gap-2">
  <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block" />
  <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block" />
  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
- <span className="text-stone-300 font-bold ml-2">pipeline.yaml</span>
+ <span className="text-stone-300 font-semibold ml-2">pipeline.yaml</span>
  </div>
 
  <div className="flex items-center gap-3">
- <span className="text-[11px] text-stone-400">
+ <span className="text-xs text-stone-600">
  Format: Horizon AutonomousRecoveryPipeline v1alpha1
  </span>
  <button
@@ -1712,7 +1685,7 @@ spec:
  setCopiedYaml(true);
  setTimeout(() => setCopiedYaml(false), 2000);
  }}
- className="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 text-[10px] transition-colors cursor-pointer flex items-center gap-1"
+ className="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs transition-colors cursor-pointer flex items-center gap-1"
  >
  {copiedYaml ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
  <span>{copiedYaml ? 'Copied' : 'Copy'}</span>
@@ -1721,7 +1694,7 @@ spec:
  </div>
 
  {/* Monospaced Editable Textarea */}
- <textarea
+ <textarea aria-label="Pipeline YAML"
  value={customYaml}
  onChange={(e) => handleYamlChange(e.target.value)}
  rows={14}
@@ -1735,20 +1708,20 @@ spec:
  {pipelineValidation.isValid ? (
  <div className="flex items-center gap-2 text-emerald-400">
  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
- <span className="font-bold">
+ <span className="font-semibold">
  ✓ Valid DAG: {pipelineValidation.nodes.length} Nodes • {pipelineValidation.topologicalLevels.length} Topological Recovery Tiers • Acyclic (0 Cycles)
  </span>
  </div>
  ) : (
  <div className="flex items-center gap-2 text-rose-400">
  <Flame className="w-4 h-4 shrink-0 text-rose-400" />
- <span className="font-bold">
+ <span className="font-semibold">
  ⚠️ Validation Error: {pipelineValidation.errors[0] || 'Invalid YAML schema'}
  </span>
  </div>
  )}
 
- <div className="text-stone-400 text-[11px] self-end sm:self-center">
+ <div className="text-stone-600 text-xs self-end sm:self-center">
  Algorithm: Kahn O(V+E)
  </div>
  </div>
@@ -1763,14 +1736,14 @@ spec:
  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5D7C5]/60 pb-2">
  <div className="flex items-center gap-2">
  <ShieldCheck className="w-4 h-4 text-[#0047AB]" />
- <span className="text-xs font-black text-[#1A1A1A] font-mono tracking-tight">
+ <span className="text-xs font-semibold text-[#1A1A1A] font-mono tracking-tight">
  BACKGROUND INTEGRITY & CRYPTOGRAPHIC CHECKSUMS (SHA-256)
  </span>
- <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">
+ <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold">
  TAMPER-EVIDENT
  </span>
  </div>
- <span className="text-[10px] font-mono text-[#8A7B6D]">
+ <span className="text-xs font-mono text-[#6E6258]">
  Auto-calculated background hash • {manifestChecksums.totalK8sResources} K8s Objects
  </span>
  </div>
@@ -1778,44 +1751,44 @@ spec:
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-mono">
  {/* DAG Pipeline YAML Checksum */}
  <div className="p-2.5 rounded-xl bg-white border border-[#E5D7C5] space-y-1">
- <div className="text-[10px] text-[#8A7B6D] font-bold flex items-center justify-between">
+ <div className="text-xs text-[#6E6258] font-semibold flex items-center justify-between">
  <span>DAG YAML Hash</span>
- <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+ <CheckCircle2 className="w-3 h-3 text-emerald-700" />
  </div>
- <div className="text-[11px] font-bold text-[#1A1A1A] truncate" title={manifestChecksums.dagYamlChecksum}>
+ <div className="text-xs font-semibold text-[#1A1A1A] truncate" title={manifestChecksums.dagYamlChecksum}>
  0x{manifestChecksums.dagYamlChecksum.slice(2, 14)}...
  </div>
  </div>
 
  {/* Kubernetes Resilience Checksum */}
  <div className="p-2.5 rounded-xl bg-white border border-[#E5D7C5] space-y-1">
- <div className="text-[10px] text-[#8A7B6D] font-bold flex items-center justify-between">
+ <div className="text-xs text-[#6E6258] font-semibold flex items-center justify-between">
  <span>K8s Manifest Hash</span>
- <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+ <CheckCircle2 className="w-3 h-3 text-emerald-700" />
  </div>
- <div className="text-[11px] font-bold text-[#0047AB] truncate" title={manifestChecksums.k8sYamlChecksum}>
+ <div className="text-xs font-semibold text-[#0047AB] truncate" title={manifestChecksums.k8sYamlChecksum}>
  0x{manifestChecksums.k8sYamlChecksum.slice(2, 14)}...
  </div>
  </div>
 
  {/* DAG Topology Checksum */}
  <div className="p-2.5 rounded-xl bg-white border border-[#E5D7C5] space-y-1">
- <div className="text-[10px] text-[#8A7B6D] font-bold flex items-center justify-between">
+ <div className="text-xs text-[#6E6258] font-semibold flex items-center justify-between">
  <span>Topology Integrity</span>
- <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+ <CheckCircle2 className="w-3 h-3 text-emerald-700" />
  </div>
- <div className="text-[11px] font-bold text-purple-700 truncate" title={manifestChecksums.topologyChecksum}>
+ <div className="text-xs font-semibold text-purple-700 truncate" title={manifestChecksums.topologyChecksum}>
  0x{manifestChecksums.topologyChecksum.slice(2, 14)}...
  </div>
  </div>
 
  {/* Composite Cluster Checksum */}
  <div className="p-2.5 rounded-xl bg-white border border-[#E5D7C5] space-y-1">
- <div className="text-[10px] text-[#8A7B6D] font-bold flex items-center justify-between">
+ <div className="text-xs text-[#6E6258] font-semibold flex items-center justify-between">
  <span>Composite Cluster</span>
- <Lock className="w-3 h-3 text-emerald-600" />
+ <Lock className="w-3 h-3 text-emerald-700" />
  </div>
- <div className="text-[11px] font-bold text-emerald-700 truncate" title={manifestChecksums.compositeClusterChecksum}>
+ <div className="text-xs font-semibold text-emerald-700 truncate" title={manifestChecksums.compositeClusterChecksum}>
  0x{manifestChecksums.compositeClusterChecksum.slice(2, 14)}...
  </div>
  </div>
@@ -1831,7 +1804,7 @@ spec:
  onClick={() => handleApplyCustomPipeline(true)}
  disabled={!pipelineValidation.isValid || isDeploying}
  className={cn(
- 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white shadow-md transition-all cursor-pointer flex items-center gap-2',
+ 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white shadow-md transition-all cursor-pointer flex items-center gap-2',
  pipelineValidation.isValid && !isDeploying
  ? 'bg-[#0047AB] hover:bg-blue-800 ring-2 ring-blue-400/40 active:scale-95'
  : 'bg-stone-300 text-stone-500 cursor-not-allowed opacity-60'
@@ -1854,7 +1827,7 @@ spec:
 
  {/* Quick Auto-Remedy Toggle on Deployment */}
  <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FAF3EA] border border-[#E5D7C5] shadow-xs">
- <span className="text-xs font-bold text-[#5A4E44]">Auto-Remedy:</span>
+ <span className="text-xs font-semibold text-[#5A4E44]">Auto-Remedy:</span>
  <button
  onClick={() => {
  const nextVal = !autoRemediate;
@@ -1875,13 +1848,13 @@ spec:
  )}
  />
  </button>
- <span className={cn('text-[10px] font-mono font-black', autoRemediate ? 'text-emerald-700' : 'text-stone-500')}>
+ <span className={cn('text-xs font-mono font-semibold', autoRemediate ? 'text-emerald-700' : 'text-stone-500')}>
  {autoRemediate ? 'ON' : 'OFF'}
  </span>
  </div>
 
  {/* Hidden File Input for Custom YAML Upload */}
- <input
+ <input aria-label="Pipeline YAML file"
  type="file"
  ref={fileInputRef}
  onChange={handleFileUpload}
@@ -1892,7 +1865,7 @@ spec:
  {/* Upload File Button */}
  <button
  onClick={() => fileInputRef.current?.click()}
- className="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#1A1A1A] bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
+ className="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#1A1A1A] bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
  title="Upload custom .yaml or .json pipeline file from your computer"
  >
  <Upload className="w-4 h-4 text-[#0047AB]" />
@@ -1903,7 +1876,7 @@ spec:
  <a
  href="/template.yaml"
  download="template.yaml"
- className="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0047AB] bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
+ className="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#0047AB] bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
  title="Download canonical template.yaml file with comprehensive comments explaining all fields"
  >
  <Download className="w-4 h-4 text-[#0047AB]" />
@@ -1914,7 +1887,7 @@ spec:
  {isCustomPipelineActive && (
  <button
  onClick={handleResetToDefaultCluster}
- className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#5A4E44] bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5"
+ className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#5A4E44] bg-[#FAF3EA] hover:bg-[#F2E5D5] border border-[#E5D7C5] transition-all cursor-pointer flex items-center gap-1.5"
  title="Restore default 7-node PostgreSQL / Redis cluster"
  >
  <RotateCcw className="w-3.5 h-3.5" />
@@ -1961,9 +1934,9 @@ spec:
  <AlertTriangle className="w-4 h-4 text-red-600 animate-bounce" />
  )}
  {deployProgress.phase === 'completed' && (
- <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+ <CheckCircle2 className="w-4 h-4 text-emerald-700" />
  )}
- <span className="text-xs sm:text-sm font-black font-mono tracking-tight text-[#1A1A1A]">
+ <span className="text-xs sm:text-sm font-semibold font-mono tracking-tight text-[#1A1A1A]">
  {deployProgress.phase === 'running' && `SYNCHRONOUS PROBE IN PROGRESS: Step ${deployProgress.currentIndex + 1} of ${deployProgress.totalNodes}`}
  {deployProgress.phase === 'auto_remedying' && `🤖 AUTO-REMEDY ACTIVE: Diagnosing & Healing Failed Node...`}
  {deployProgress.phase === 'restarting' && `🔄 RESTARTING & RESUMING NODE: Rebooting Pod to Apply Remedy...`}
@@ -1973,8 +1946,8 @@ spec:
  </div>
 
  <div className="flex items-center gap-2 text-xs font-mono">
- <span className="font-bold text-[#5A4E44]">Verified Green:</span>
- <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#D8C7B4] font-bold text-emerald-700 shadow-xs">
+ <span className="font-semibold text-[#5A4E44]">Verified Green:</span>
+ <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#D8C7B4] font-semibold text-emerald-700 shadow-xs">
  {deployProgress.nodes.filter((n) => n.status === 'verified_green').length} / {deployProgress.totalNodes}
  </span>
  </div>
@@ -1984,18 +1957,18 @@ spec:
  {deployProgress.phase === 'paused_on_failure' && (
  <div className="p-3.5 rounded-xl bg-white border border-red-300 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
  <div className="space-y-0.5">
- <div className="text-xs font-bold text-red-700 flex items-center gap-1.5">
+ <div className="text-xs font-semibold text-red-700 flex items-center gap-1.5">
  <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
  <span>Integrity Breach on Node: "{deployProgress.nodes.find((n) => n.nodeId === deployProgress.failedNodeId)?.nodeName}"</span>
  </div>
- <p className="text-[11px] text-[#6E6258]">
+ <p className="text-xs text-[#6E6258]">
  Auto-Remedy toggle is currently <strong>OFF</strong>. Deployment stopped synchronously to prevent cascading faults.
  </p>
  </div>
  <div className="flex items-center gap-2">
  <button
  onClick={() => pipelineDeployer.triggerManualRemedy()}
- className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0047AB] hover:bg-blue-800 text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
+ className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0047AB] hover:bg-blue-800 text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
  >
  <Wrench className="w-3.5 h-3.5 text-white" />
  <span>Manually Fix & Resume</span>
@@ -2006,7 +1979,7 @@ spec:
  pipelineDeployer.setAutoRemediate(true);
  clusterState.setAutoRemediate(true);
  }}
- className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all cursor-pointer"
+ className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-all cursor-pointer"
  >
  <span>Switch Auto ON</span>
  </button>
@@ -2030,7 +2003,7 @@ spec:
  animate={isGreen ? { scale: [0.95, 1.05, 1] } : { scale: 1 }}
  transition={{ duration: 0.3 }}
  className={cn(
- 'p-2.5 rounded-xl border text-[11px] font-mono transition-all flex flex-col justify-between space-y-1',
+ 'p-2.5 rounded-xl border text-xs font-mono transition-all flex flex-col justify-between space-y-1',
  isGreen
  ? 'bg-emerald-50 border-2 border-emerald-500 text-emerald-950 shadow-[0_0_12px_rgba(16,185,129,0.3)]'
  : isVerifying
@@ -2045,22 +2018,22 @@ spec:
  )}
  >
  <div className="flex items-center justify-between">
- <span className="font-bold text-[10px] text-[#6E6258]">#{idx + 1}</span>
- {isGreen && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
+ <span className="font-semibold text-xs text-[#6E6258]">#{idx + 1}</span>
+ {isGreen && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />}
  {isVerifying && <Loader2 className="w-3.5 h-3.5 text-amber-600 animate-spin" />}
  {isFailed && <AlertTriangle className="w-3.5 h-3.5 text-red-600" />}
  {isRemedying && <Brain className="w-3.5 h-3.5 text-purple-600 animate-pulse" />}
  {isRestarting && <RotateCcw className="w-3.5 h-3.5 text-cyan-600 animate-spin" />}
  </div>
- <div className="font-bold text-xs truncate" title={node.nodeName}>
+ <div className="font-semibold text-xs truncate" title={node.nodeName}>
  {node.nodeName}
  </div>
- <div className="text-[10px] truncate opacity-90">
+ <div className="text-xs truncate opacity-90">
  {isGreen ? (
  <div className="space-y-0.5">
- <span className="text-emerald-700 font-bold block">0x{node.checksum?.slice(2, 8)}...</span>
+ <span className="text-emerald-700 font-semibold block">0x{node.checksum?.slice(2, 8)}...</span>
  {node.remedyChecksum && (
- <span className="text-[9px] text-purple-700 font-bold flex items-center gap-0.5" title={`Remedy Pipeline Checksum: ${node.remedyChecksum}`}>
+ <span className="text-xs text-purple-700 font-semibold flex items-center gap-0.5" title={`Remedy Pipeline Checksum: ${node.remedyChecksum}`}>
  <span>🔧 0x{node.remedyChecksum.slice(2, 8)}</span>
  </span>
  )}
@@ -2068,11 +2041,11 @@ spec:
  ) : isVerifying ? (
  <span className="text-amber-800">Hashing...</span>
  ) : isFailed ? (
- <span className="text-red-700 font-bold">FAILED</span>
+ <span className="text-red-700 font-semibold">FAILED</span>
  ) : isRemedying ? (
  <span className="text-purple-700">Self-Healing</span>
  ) : isRestarting ? (
- <span className="text-cyan-700 font-bold">Restarting Pod...</span>
+ <span className="text-cyan-700 font-semibold">Restarting Pod...</span>
  ) : (
  <span>Queued</span>
  )}
@@ -2088,10 +2061,10 @@ spec:
  {pipelineValidation.isValid && pipelineValidation.nodes.length > 0 && (
  <div className="space-y-3 pt-2 border-t border-[#EADCC9]">
  <div className="flex items-center justify-between">
- <span className="text-[11px] font-mono font-black text-[#6E6258] ">
+ <span className="text-xs font-mono font-semibold text-[#6E6258] ">
  Dynamic Nodes Matrix & Immediate Failure Injection:
  </span>
- <span className="text-[10px] font-mono text-[#8A7B6D]">
+ <span className="text-xs font-mono text-[#6E6258]">
  Click any node to inject failure & compute cascading blast radius
  </span>
  </div>
@@ -2135,19 +2108,19 @@ spec:
  <div>
  <div className="flex items-center justify-between gap-1">
  <div className="flex items-center gap-1.5">
- <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white border border-[#D8C7B4] text-[#0047AB]">
+ <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-white border border-[#D8C7B4] text-[#0047AB]">
  Tier {tierIdx >= 0 ? tierIdx : 0}
  </span>
  {isVerifiedGreen && (
- <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 shadow-2xs">
- <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+ <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 shadow-2xs">
+ <CheckCircle2 className="w-3 h-3 text-emerald-700" />
  <span>0x{deployNodeState?.checksum?.slice(2, 8)}...</span>
  </span>
  )}
  </div>
  <span
  className={cn(
- 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full',
+ 'text-xs font-mono font-semibold px-2 py-0.5 rounded-full',
  node.type === 'database'
  ? 'bg-purple-100 text-purple-800'
  : node.type === 'cache'
@@ -2161,18 +2134,18 @@ spec:
  </span>
  </div>
 
- <div className="font-bold text-xs text-[#1A1A1A] mt-1.5 truncate" title={node.name}>
+ <div className="font-semibold text-xs text-[#1A1A1A] mt-1.5 truncate" title={node.name}>
  {node.name}
  </div>
- <div className="font-mono text-[10px] text-[#8A7B6D] truncate">id: {node.id}</div>
+ <div className="font-mono text-xs text-[#6E6258] truncate">id: {node.id}</div>
  </div>
 
- <div className="space-y-1 text-[10px] font-mono text-[#6E6258] pt-1 border-t border-[#E8DAC8]/60">
+ <div className="space-y-1 text-xs font-mono text-[#6E6258] pt-1 border-t border-[#E8DAC8]/60">
  <div>
  <strong>Dependencies:</strong>{' '}
  {node.dependencies.length > 0 ? node.dependencies.join(', ') : 'None (Foundation)'}
  </div>
- <div className={blast.length > 0 ? 'text-amber-800 font-bold' : 'text-stone-500'}>
+ <div className={blast.length > 0 ? 'text-amber-800 font-semibold' : 'text-stone-500'}>
  <strong>Blast Radius:</strong>{' '}
  {blast.length > 0 ? `${blast.length} downstream (${blast.join(', ')})` : '0 (Leaf)'}
  </div>
@@ -2187,7 +2160,7 @@ spec:
  }}
  disabled={isRestarting}
  className={cn(
- 'w-full py-1.5 rounded-xl font-bold text-[11px] transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs',
+ 'w-full py-1.5 rounded-xl font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs',
  isDown
  ? 'bg-red-600 text-white animate-pulse'
  : isRestarting
@@ -2218,19 +2191,19 @@ spec:
 
  {/* Main Grid: Left Column (Telemetry & Microservices) vs Right Column (Tabbed: Terminal / YAML / MCP) */}
  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
- {/* Left Column (7 cols): APM Waveform + Dynatrace Probe Matrix */}
+ {/* Left Column (7 cols): latency and service probes */}
  <div className="lg:col-span-7 space-y-6">
- {/* Datadog APM Latency Waveform */}
+ {/* Latency */}
  <Card className="p-5 border border-[#EADCC9] bg-white space-y-4">
  <div className="flex items-center justify-between">
  <div>
- <h3 className="text-sm font-black text-[#1A1A1A] flex items-center gap-2">
+ <h3 className="text-sm font-semibold text-[#1A1A1A] flex items-center gap-2">
  <Activity className="w-4 h-4 text-[#0047AB]" />
- Datadog APM Latency Waveform Stream
+ Latency
  </h3>
- <p className="text-[11px] text-[#6E6258]">Real-time latency jitter sampled every 2000ms</p>
+ <p className="text-xs text-[#6E6258]">Real-time latency jitter sampled every 2000ms</p>
  </div>
- <Badge status="info" className="font-mono text-xs font-bold">
+ <Badge status="info" className="font-mono text-xs font-semibold">
  {latestTelemetry.latencyMs} ms
  </Badge>
  </div>
@@ -2277,7 +2250,7 @@ spec:
  })()}
  </svg>
 
- <div className="absolute top-2 left-3 text-[10px] font-mono text-[#8A7B6D] flex items-center gap-3">
+ <div className="absolute top-2 left-3 text-xs font-mono text-[#6E6258] flex items-center gap-3">
  <span>Critical Threshold: 500ms</span>
  <span>Error Rate: {(latestTelemetry.errorRate * 100).toFixed(1)}%</span>
  <span>CPU: {latestTelemetry.cpuPercent}%</span>
@@ -2285,22 +2258,22 @@ spec:
  </div>
  </Card>
 
- {/* Dynatrace OneAgent Microservice Probes */}
+ {/* Service probes */}
  <Card className="p-5 border border-[#EADCC9] bg-white space-y-3">
  <div className="flex items-center justify-between">
  <div>
- <h3 className="text-sm font-black text-[#1A1A1A] flex items-center gap-2">
+ <h3 className="text-sm font-semibold text-[#1A1A1A] flex items-center gap-2">
  <Server className="w-4 h-4 text-[#0047AB]" />
- Dynatrace Microservice Probes Matrix
+ Service probes
  </h3>
- <p className="text-[11px] text-[#6E6258]">7 monitored service containers with individual health probes</p>
+ <p className="text-xs text-[#6E6258]">7 monitored service containers with individual health probes</p>
  </div>
  </div>
 
  <div className="overflow-x-auto">
  <table className="w-full text-left text-xs font-sans">
  <thead>
- <tr className="border-b border-[#EADCC9] text-[#6E6258] text-[10px] font-mono">
+ <tr className="border-b border-[#EADCC9] text-[#6E6258] text-xs font-mono">
  <th className="py-2 px-3">Service</th>
  <th className="py-2 px-3">Type</th>
  <th className="py-2 px-3">Latency</th>
@@ -2312,20 +2285,20 @@ spec:
  <tbody className="divide-y divide-[#F2E7DC]">
  {services.map((svc) => (
  <tr key={svc.id} className="hover:bg-[#FAF3EA]/60 transition-colors">
- <td className="py-2.5 px-3 font-bold text-[#1A1A1A]">{svc.name}</td>
- <td className="py-2.5 px-3 font-mono text-[11px] text-[#6E6258]">{svc.type}</td>
- <td className="py-2.5 px-3 font-mono text-[11px] font-semibold">
+ <td className="py-2.5 px-3 font-semibold text-[#1A1A1A]">{svc.name}</td>
+ <td className="py-2.5 px-3 font-mono text-xs text-[#6E6258]">{svc.type}</td>
+ <td className="py-2.5 px-3 font-mono text-xs font-semibold">
  {svc.latencyMs.toFixed(1)}ms
  </td>
- <td className="py-2.5 px-3 font-mono text-[11px]">
- <span className={svc.consecutiveMisses > 0 ? 'text-red-600 font-bold' : 'text-stone-400'}>
+ <td className="py-2.5 px-3 font-mono text-xs">
+ <span className={svc.consecutiveMisses > 0 ? 'text-red-600 font-semibold' : 'text-stone-600'}>
  {svc.consecutiveMisses}/3
  </span>
  </td>
  <td className="py-2.5 px-3">
  <span
  className={cn(
- 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold',
+ 'px-2 py-0.5 rounded-full text-xs font-mono font-semibold',
  svc.status === 'healthy'
  ? 'bg-emerald-100 text-emerald-800'
  : svc.status === 'degraded'
@@ -2339,7 +2312,7 @@ spec:
  <td className="py-2.5 px-3 text-right">
  <button
  onClick={() => triggerOutageSimulation(svc.id)}
- className="px-2 py-1 rounded-md text-[10px] font-bold text-red-600 hover:bg-red-50 border border-red-200 transition-colors cursor-pointer"
+ className="px-2 py-1 rounded-md text-xs font-semibold text-red-600 hover:bg-red-50 border border-red-200 transition-colors cursor-pointer"
  >
  Kill
  </button>
@@ -2362,7 +2335,7 @@ spec:
  <button
  onClick={() => setRightPaneTab('terminal')}
  className={cn(
- 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5',
+ 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5',
  rightPaneTab === 'terminal' ? 'bg-white text-[#0047AB] shadow-xs' : 'text-[#6E6258] hover:text-[#1A1A1A]'
  )}
  >
@@ -2372,7 +2345,7 @@ spec:
  <button
  onClick={() => setRightPaneTab('yaml')}
  className={cn(
- 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5',
+ 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5',
  rightPaneTab === 'yaml' ? 'bg-white text-[#0047AB] shadow-xs' : 'text-[#6E6258] hover:text-[#1A1A1A]'
  )}
  >
@@ -2382,7 +2355,7 @@ spec:
  <button
  onClick={() => setRightPaneTab('k8s')}
  className={cn(
- 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5',
+ 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5',
  rightPaneTab === 'k8s' ? 'bg-white text-[#0047AB] shadow-xs' : 'text-[#6E6258] hover:text-[#1A1A1A]'
  )}
  >
@@ -2392,7 +2365,7 @@ spec:
  <button
  onClick={() => setRightPaneTab('mcp')}
  className={cn(
- 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5',
+ 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5',
  rightPaneTab === 'mcp' ? 'bg-white text-[#0047AB] shadow-xs' : 'text-[#6E6258] hover:text-[#1A1A1A]'
  )}
  >
@@ -2401,17 +2374,17 @@ spec:
  </button>
  </div>
 
- <span className="text-[10px] font-mono text-emerald-600 font-bold">● ONLINE</span>
+ <span className="text-xs font-mono text-emerald-700 font-semibold">● ONLINE</span>
  </div>
  </div>
 
  {/* TAB 1: Live SRE Streaming Terminal */}
  {rightPaneTab === 'terminal' && (
- <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-black shadow-inner flex-1 min-h-[440px] flex flex-col justify-between font-mono text-[11px] text-cyan-300 overflow-hidden">
+ <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-black shadow-inner flex-1 min-h-[440px] flex flex-col justify-between font-mono text-xs text-cyan-300 overflow-hidden">
  <div ref={terminalScrollContainerRef} className="space-y-2 overflow-y-auto max-h-[400px] pr-1">
- <div className="text-stone-400 text-[10px] pb-1 border-b border-stone-800 flex items-center justify-between">
+ <div className="text-stone-600 text-xs pb-1 border-b border-stone-800 flex items-center justify-between">
  <span>SARVAM SRE SENTINEL v2.4</span>
- <span className="text-emerald-400 font-bold">STREAM ARMED</span>
+ <span className="text-emerald-400 font-semibold">STREAM ARMED</span>
  </div>
 
  {aiLogs.map((log, idx) => (
@@ -2422,11 +2395,11 @@ spec:
  className={cn(
  'leading-relaxed break-words',
  log.includes('🚨')
- ? 'text-rose-400 font-bold'
+ ? 'text-rose-400 font-semibold'
  : log.includes('✅')
- ? 'text-emerald-300 font-bold'
+ ? 'text-emerald-300 font-semibold'
  : log.includes('🤖')
- ? 'text-amber-300 font-bold'
+ ? 'text-amber-300 font-semibold'
  : log.includes('🔐') || log.includes('📜')
  ? 'text-purple-300'
  : 'text-cyan-300'
@@ -2437,7 +2410,7 @@ spec:
  ))}
  </div>
 
- <div className="pt-2 border-t border-stone-800 text-[10px] text-stone-400 flex items-center justify-between">
+ <div className="pt-2 border-t border-stone-800 text-xs text-stone-600 flex items-center justify-between">
  <span>7-Pipeline Sentinel Loop</span>
  <span className="text-emerald-400">{autoRemediate ? 'Autonomous (Active)' : 'Manual Mode'}</span>
  </div>
@@ -2446,9 +2419,9 @@ spec:
 
  {/* TAB 2: Compiled Recovery DAG Manifest (YAML) */}
  {rightPaneTab === 'yaml' && (
- <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-black shadow-inner flex-1 min-h-[440px] flex flex-col justify-between font-mono text-[11px] text-emerald-300 overflow-hidden">
+ <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-black shadow-inner flex-1 min-h-[440px] flex flex-col justify-between font-mono text-xs text-emerald-300 overflow-hidden">
  <div className="space-y-2 flex-1 flex flex-col">
- <div className="text-stone-400 text-[10px] pb-1 border-b border-stone-800 flex items-center justify-between">
+ <div className="text-stone-600 text-xs pb-1 border-b border-stone-800 flex items-center justify-between">
  <span>COMPILED KUBERNETES DAG MANIFEST</span>
  <button
  onClick={copyDagYaml}
@@ -2458,25 +2431,25 @@ spec:
  <span>{copiedYaml ? 'Copied' : 'Copy'}</span>
  </button>
  </div>
- <pre className="overflow-y-auto max-h-[380px] text-[11px] text-emerald-300 font-mono leading-relaxed select-all">
+ <pre className="overflow-y-auto max-h-[380px] text-xs text-emerald-300 font-mono leading-relaxed select-all">
  {dagRecoveryYaml}
  </pre>
  </div>
- <div className="pt-2 border-t border-stone-800 text-[10px] text-stone-400 flex items-center justify-between">
+ <div className="pt-2 border-t border-stone-800 text-xs text-stone-600 flex items-center justify-between">
  <span>Algorithm: Kahn O(V+E)</span>
- <span className="text-[#0047AB]">EIP-712 Gated</span>
+ <span className="text-[#0047AB]">Needs approval</span>
  </div>
  </div>
  )}
 
  {/* TAB: Production Kubernetes Resilience Manifests */}
  {rightPaneTab === 'k8s' && (
- <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-black shadow-inner flex-1 min-h-[440px] flex flex-col justify-between font-mono text-[11px] text-cyan-300 overflow-hidden">
+ <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-black shadow-inner flex-1 min-h-[440px] flex flex-col justify-between font-mono text-xs text-cyan-300 overflow-hidden">
  <div className="space-y-2 flex-1 flex flex-col">
- <div className="text-stone-400 text-[10px] pb-1 border-b border-stone-800 flex items-center justify-between">
+ <div className="text-stone-600 text-xs pb-1 border-b border-stone-800 flex items-center justify-between">
  <div className="flex items-center gap-1.5">
  <Server className="w-3.5 h-3.5 text-cyan-400" />
- <span className="font-bold text-stone-200">PRODUCTION KUBERNETES MANIFESTS</span>
+ <span className="font-semibold text-stone-200">PRODUCTION KUBERNETES MANIFESTS</span>
  </div>
  <button
  onClick={() => {
@@ -2490,11 +2463,11 @@ spec:
  <span>{copiedK8sYaml ? 'Copied' : 'Copy K8s YAML'}</span>
  </button>
  </div>
- <pre className="overflow-y-auto max-h-[380px] text-[11px] text-cyan-300 font-mono leading-relaxed select-all">
+ <pre className="overflow-y-auto max-h-[380px] text-xs text-cyan-300 font-mono leading-relaxed select-all">
  {k8sManifests || '# Generating Kubernetes resilience manifests...'}
  </pre>
  </div>
- <div className="pt-2 border-t border-stone-800 text-[10px] text-stone-400 flex items-center justify-between">
+ <div className="pt-2 border-t border-stone-800 text-xs text-stone-600 flex items-center justify-between">
  <span>Resources: ConfigMaps, Deployments, Services</span>
  <span className="text-emerald-400">SHA-256 Checksum Verified</span>
  </div>
@@ -2508,19 +2481,19 @@ spec:
  <div className="flex items-center justify-between border-b border-[#E5D7C5] pb-2">
  <div className="flex items-center gap-2">
  <Wifi className="w-4 h-4 text-[#0047AB]" />
- <span className="font-black text-[#1A1A1A]">Render MCP Server Gateway</span>
+ <span className="font-semibold text-[#1A1A1A]">Render MCP Server Gateway</span>
  </div>
- <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-200 text-stone-700 font-bold">
+ <span className="text-xs font-mono px-2 py-0.5 rounded bg-stone-200 text-stone-700 font-semibold">
  FASTAPI + FASTMCP
  </span>
  </div>
 
- <div className="p-3 rounded-xl bg-white border border-[#E8DAC8] space-y-1.5 font-mono text-[11px]">
- <div className="text-[#8A7B6D] text-[10px] font-bold">Target MCP Endpoint:</div>
- <div className="text-[#1A1A1A] font-bold truncate">
+ <div className="p-3 rounded-xl bg-white border border-[#E8DAC8] space-y-1.5 font-mono text-xs">
+ <div className="text-[#6E6258] text-xs font-semibold">Target MCP Endpoint:</div>
+ <div className="text-[#1A1A1A] font-semibold truncate">
  https://horizon-mcp-server-phf8.onrender.com
  </div>
- <div className="flex items-center gap-2 pt-1 text-[10px] text-[#6E6258]">
+ <div className="flex items-center gap-2 pt-1 text-xs text-[#6E6258]">
  <span>Protocol: 2024-11-05</span>
  <span>•</span>
  <span>12 Registered Tools</span>
@@ -2531,7 +2504,7 @@ spec:
  <button
  onClick={testMcpServerConnection}
  disabled={mcpStatus.state === 'pinging'}
- className="w-full py-2.5 rounded-xl bg-[#0047AB] hover:bg-blue-800 text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+ className="w-full py-2.5 rounded-xl bg-[#0047AB] hover:bg-blue-800 text-white font-semibold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
  >
  <Activity className={cn('w-4 h-4 text-white', mcpStatus.state === 'pinging' && 'animate-spin')} />
  <span>{mcpStatus.state === 'pinging' ? 'Testing Connection...' : 'Ping MCP Server from Website'}</span>
@@ -2541,7 +2514,7 @@ spec:
  {mcpStatus.state !== 'idle' && (
  <div
  className={cn(
- 'p-3 rounded-xl border text-[11px] font-mono space-y-1',
+ 'p-3 rounded-xl border text-xs font-mono space-y-1',
  mcpStatus.state === 'online'
  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
  : mcpStatus.state === 'offline'
@@ -2549,7 +2522,7 @@ spec:
  : 'bg-blue-50 border-blue-200 text-blue-900'
  )}
  >
- <div className="font-bold flex items-center gap-1.5">
+ <div className="font-semibold flex items-center gap-1.5">
  <span
  className={cn(
  'w-2 h-2 rounded-full',
@@ -2559,7 +2532,7 @@ spec:
  <span>{mcpStatus.message}</span>
  </div>
  {Boolean(mcpStatus.payload) && (
- <pre className="text-[10px] max-h-24 overflow-y-auto text-emerald-800 pt-1">
+ <pre className="text-xs max-h-24 overflow-y-auto text-emerald-800 pt-1">
  {JSON.stringify(mcpStatus.payload, null, 2)}
  </pre>
  )}
@@ -2568,7 +2541,7 @@ spec:
 
  {/* MCP Tool Registry Highlights */}
  <div className="space-y-1.5 pt-1">
- <div className="text-[10px] font-mono text-[#8A7B6D] font-bold">12 Registered MCP Tools:</div>
+ <div className="text-xs font-mono text-[#6E6258] font-semibold">12 Registered MCP Tools:</div>
  <div className="flex flex-wrap gap-1">
  {[
  'horizon_get_topology',
@@ -2578,20 +2551,20 @@ spec:
  'horizon_get_incident_timeline',
  'horizon_broadcast_incident',
  ].map((t) => (
- <span key={t} className="px-2 py-0.5 rounded-md bg-white border border-[#E5D7C5] text-[10px] font-mono text-stone-700">
+ <span key={t} className="px-2 py-0.5 rounded-md bg-white border border-[#E5D7C5] text-xs font-mono text-stone-700">
  {t}
  </span>
  ))}
- <span className="px-2 py-0.5 rounded-md bg-stone-200 text-[10px] font-mono text-stone-600 font-bold">
+ <span className="px-2 py-0.5 rounded-md bg-stone-200 text-xs font-mono text-stone-600 font-semibold">
  +6 more
  </span>
  </div>
  </div>
  </div>
 
- <div className="pt-2 border-t border-[#E5D7C5] text-[10px] text-[#8A7B6D] flex items-center justify-between">
+ <div className="pt-2 border-t border-[#E5D7C5] text-xs text-[#6E6258] flex items-center justify-between">
  <span>Inbound Webhook: /api/v1/incidents/webhook</span>
- <Link to="/docs" className="text-[#0047AB] font-bold hover:underline flex items-center gap-0.5">
+ <Link to="/docs" className="text-[#0047AB] font-semibold hover:underline flex items-center gap-0.5">
  Docs <ExternalLink className="w-2.5 h-2.5" />
  </Link>
  </div>

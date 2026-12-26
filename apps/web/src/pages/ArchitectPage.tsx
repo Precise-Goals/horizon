@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { motion, type BezierDefinition } from "framer-motion";
@@ -6,6 +7,7 @@ import {
   type DecodedArchitecture,
   type ChatMessage,
 } from "../engine/dagArchitectAgent";
+import { PageArt } from "../components/tech/PageArt";
 import { sarvamAgent } from "../engine/sarvamAgent";
 import { clusterState } from "../engine/state";
 import { MarkdownRenderer } from "../components/common/MarkdownRenderer";
@@ -107,7 +109,7 @@ const AGENT_SUGGESTIONS: PromptSuggestion[] = [
   {
     id: "fintech",
     title: "FinTech Core Ledger & Multi-Sig",
-    category: "Banking & Web3",
+    category: "Banking",
     prompt:
       "FinTech core banking with PostgreSQL immutable ledger, Kafka event bus, real-time fraud detection engine, core accounts API, and PCI-DSS edge gateway.",
     icon: ShieldCheck,
@@ -180,11 +182,11 @@ const ASK_SUGGESTIONS: PromptSuggestion[] = [
     icon: Sparkles,
   },
   {
-    id: "eip712-approval",
-    title: "BridgeKey EIP-712 Approval Gates",
-    category: "Web3 Governance",
+    id: "human-approval",
+    title: "Human approval gates",
+    category: "Safety",
     prompt:
-      "Why do high-risk SRE failover actions require hardware-backed BridgeKey EIP-712 multi-signature approvals?",
+      "Why do high-risk SRE failover actions wait for a person to approve them?",
     icon: KeyRound,
   },
   {
@@ -464,7 +466,7 @@ export const ArchitectPage: React.FC = () => {
   return (
     <motion.div
       variants={containerVariants}
-      initial="hidden"
+      initial={false}
       animate="visible"
       className="horizon-agent-app w-full flex-1 flex flex-col font-sans relative py-3 sm:py-5"
     >
@@ -480,22 +482,24 @@ export const ArchitectPage: React.FC = () => {
           {chatMessages.length === 0 ? (
             /* ── Minimal Blank Screen State ── */
 
-            <div className="minimalblankscreen text-center space-y-2 mb-5 sm:mb-7 shrink-0">
+            <div className="relative my-auto shrink-0 space-y-2 py-10 text-center">
+              <PageArt kind="graph" className="absolute left-0 top-1/2 hidden w-52 -translate-y-1/2 stroke-[#0047AB] opacity-40 lg:block" />
+              <PageArt kind="layers" className="absolute right-0 top-1/2 hidden w-52 -translate-y-1/2 stroke-[#0047AB] opacity-40 lg:block" />
               <div className="flex items-center justify-center gap-3">
-                <h1 className="bblacnkherotit text-3xl sm:text-4xl font-black text-[#1A1A1A] tracking-tight uppercase font-sans">
+                <h1 className="titlehero !text-6xl sm:!text-8xl select-none uppercase tracking-tight">
                   HORIZON
                 </h1>
               </div>
 
               {/* Descriptive Subtitle */}
               <p className="text-xs sm:text-sm text-[#6E6258] font-medium max-w-lg mx-auto leading-relaxed">
-                Autonomous Multi-Agent Infrastructure Recovery &amp; DAG Flow
-                Architect
+                Describe your system. Get its dependency map and
+                recovery steps.
               </p>
 
               {/* Subtle Skeuomorphic Version Pill */}
               <div className="flex items-center justify-center gap-2 pt-0.5">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/80 backdrop-blur-xs border border-[#E5D7C5] text-[11px] font-mono font-semibold text-[#0047AB] shadow-[0_2px_6px_rgba(0,0,0,0.04)]">
+                <div className="inline-flex flex-wrap justify-center items-center gap-x-2 px-3.5 py-1 rounded-2xl bg-white/80 backdrop-blur-xs border border-[#E5D7C5] text-xs font-mono font-semibold text-[#0047AB] shadow-[0_2px_6px_rgba(0,0,0,0.04)]">
                   <span>v2.0</span>
                   <span className="text-[#C2B29F]">&bull;</span>
                   <span>Sarvam AI (105B Conversations)</span>
@@ -506,18 +510,18 @@ export const ArchitectPage: React.FC = () => {
 
               {/* ── Segmented Mode Switcher: Soft Skeuomorphic Pill ── */}
               <div className="flex items-center justify-center gap-3 pt-2.5">
-                <div className="inline-flex p-1.5 rounded-2xl bg-[#EFE6DB]/70 border border-[#DFD3C3] shadow-[inset_0_2px_4px_rgba(0,0,0,0.06)]">
+                <div className="inline-flex flex-wrap justify-center p-1.5 rounded-2xl bg-[#EFE6DB]/70 border border-[#DFD3C3] shadow-[inset_0_2px_4px_rgba(0,0,0,0.06)]">
                   <button
                     onClick={() => setChatMode("agent")}
                     className={cn(
                       "px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2",
                       chatMode === "agent"
-                        ? "bg-white text-[#0047AB] font-bold shadow-[0_3px_8px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] border border-[#E0D4C4]"
+                        ? "bg-white text-[#0047AB] font-semibold shadow-[0_3px_8px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] border border-[#E0D4C4]"
                         : "text-[#6E6258] hover:text-[#1A1A1A]",
                     )}
                   >
                     <Zap className="w-3.5 h-3.5 text-[#0047AB]" />
-                    <span>Agent Mode (DAG &amp; Actuators)</span>
+                    <span>Build a map</span>
                   </button>
 
                   <button
@@ -525,12 +529,12 @@ export const ArchitectPage: React.FC = () => {
                     className={cn(
                       "px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2",
                       chatMode === "ask"
-                        ? "bg-white text-[#0047AB] font-bold shadow-[0_3px_8px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] border border-[#E0D4C4]"
+                        ? "bg-white text-[#0047AB] font-semibold shadow-[0_3px_8px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] border border-[#E0D4C4]"
                         : "text-[#6E6258] hover:text-[#1A1A1A]",
                     )}
                   >
                     <MessageSquare className="w-3.5 h-3.5 text-[#0047AB]" />
-                    <span>Ask Mode (SRE Copilot)</span>
+                    <span>Ask a question</span>
                   </button>
                 </div>
 
@@ -572,7 +576,7 @@ export const ArchitectPage: React.FC = () => {
                   )}
                 >
                   {/* Header label */}
-                  <div className="flex items-center gap-2 text-[11px] font-mono font-medium text-[#8A7B6D] px-1">
+                  <div className="flex items-center gap-2 text-xs font-mono font-medium text-[#6E6258] px-1">
                     {msg.sender === "agent" && (
                       <div className="w-4 h-4 rounded-md overflow-hidden bg-[#0A1128] border border-black/10 flex items-center justify-center p-0.5 shrink-0 shadow-2xs">
                         <img
@@ -590,7 +594,7 @@ export const ArchitectPage: React.FC = () => {
                     <span>&bull;</span>
                     <span>{msg.timestamp}</span>
                     {msg.mode && (
-                      <span className="text-[9px] px-2 py-0.5 rounded-full font-mono bg-[#FAF3EA] text-[#6E6258] border border-[#E5D7C5]">
+                      <span className="text-xs px-2 py-0.5 rounded-full font-mono bg-[#FAF3EA] text-[#6E6258] border border-[#E5D7C5]">
                         {msg.mode}
                       </span>
                     )}
@@ -614,8 +618,8 @@ export const ArchitectPage: React.FC = () => {
 
                     {/* Thinking Process Accordion (if present) */}
                     {msg.reasoning && (
-                      <div className="p-3.5 rounded-xl bg-[#FAF3EA]/80 border border-[#E5D7C5] text-[11px] font-mono space-y-1.5 shadow-2xs">
-                        <div className="flex items-center gap-2 text-[#0047AB] font-bold">
+                      <div className="p-3.5 rounded-xl bg-[#FAF3EA]/80 border border-[#E5D7C5] text-xs font-mono space-y-1.5 shadow-2xs">
+                        <div className="flex items-center gap-2 text-[#0047AB] font-semibold">
                           <img
                             src="/logo.png"
                             alt="Horizon Icon"
@@ -623,7 +627,7 @@ export const ArchitectPage: React.FC = () => {
                           />
                           <span>Kahn’s Topological Reasoning Stream</span>
                         </div>
-                        <p className="text-[#5A4E44] text-[11px] leading-relaxed font-sans font-medium">
+                        <p className="text-[#5A4E44] text-xs leading-relaxed font-sans font-medium">
                           {msg.reasoning}
                         </p>
                       </div>
@@ -651,7 +655,7 @@ export const ArchitectPage: React.FC = () => {
                                     }))
                                   }
                                   className={cn(
-                                    "px-3.5 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer flex items-center gap-1.5",
+                                    "px-3.5 py-1.5 rounded-lg font-semibold text-xs transition-all cursor-pointer flex items-center gap-1.5",
                                     currentTab === "dag"
                                       ? "bg-white text-[#0047AB] shadow-[0_2px_6px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] border border-[#DACBB8]"
                                       : "text-[#6E6258] hover:text-[#1A1A1A]",
@@ -669,7 +673,7 @@ export const ArchitectPage: React.FC = () => {
                                     }))
                                   }
                                   className={cn(
-                                    "px-3.5 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer flex items-center gap-1.5",
+                                    "px-3.5 py-1.5 rounded-lg font-semibold text-xs transition-all cursor-pointer flex items-center gap-1.5",
                                     currentTab === "yaml"
                                       ? "bg-white text-[#0047AB] shadow-[0_2px_6px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] border border-[#DACBB8]"
                                       : "text-[#6E6258] hover:text-[#1A1A1A]",
@@ -687,7 +691,7 @@ export const ArchitectPage: React.FC = () => {
                                     }))
                                   }
                                   className={cn(
-                                    "px-3.5 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer flex items-center gap-1.5",
+                                    "px-3.5 py-1.5 rounded-lg font-semibold text-xs transition-all cursor-pointer flex items-center gap-1.5",
                                     currentTab === "rollout"
                                       ? "bg-white text-[#0047AB] shadow-[0_2px_6px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] border border-[#DACBB8]"
                                       : "text-[#6E6258] hover:text-[#1A1A1A]",
@@ -702,7 +706,7 @@ export const ArchitectPage: React.FC = () => {
                               <div className="flex flex-wrap items-center gap-2">
                                 {/* Auto-Remedy Toggle */}
                                 <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF3EA] border border-[#E5D7C5]">
-                                  <span className="text-[10px] font-bold text-[#5A4E44]">Auto-Remedy:</span>
+                                  <span className="text-xs font-semibold text-[#5A4E44]">Auto-Remedy:</span>
                                   <button
                                     onClick={() => {
                                       const next = !autoRemediate;
@@ -723,19 +727,19 @@ export const ArchitectPage: React.FC = () => {
                                       )}
                                     />
                                   </button>
-                                  <span className={cn('text-[9px] font-mono font-bold', autoRemediate ? 'text-emerald-700' : 'text-stone-500')}>
+                                  <span className={cn('text-xs font-mono font-semibold', autoRemediate ? 'text-emerald-700' : 'text-stone-500')}>
                                     {autoRemediate ? 'ON' : 'OFF'}
                                   </span>
                                 </div>
 
                                 {decoded.cycleDetected ? (
-                                  <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-red-50 text-red-800 border border-red-300 shadow-2xs flex items-center gap-1">
+                                  <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-red-50 text-red-800 border border-red-300 shadow-2xs flex items-center gap-1">
                                     <AlertTriangle className="w-3 h-3 text-red-600" />
                                     <span>Deadlock Trap</span>
                                   </span>
                                 ) : (
-                                  <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs flex items-center gap-1">
-                                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                  <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs flex items-center gap-1">
+                                    <CheckCircle2 className="w-3 h-3 text-emerald-700" />
                                     <span>Acyclic Verified</span>
                                   </span>
                                 )}
@@ -745,7 +749,7 @@ export const ArchitectPage: React.FC = () => {
                                   onClick={() => handleDeployToCluster(decoded)}
                                   disabled={decoded.cycleDetected || activeDeployingArch === decoded.architectureName}
                                   className={cn(
-                                    "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-[0_2px_6px_rgba(0,71,171,0.2),inset_0_1px_0_rgba(255,255,255,0.3)]",
+                                    "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 shadow-[0_2px_6px_rgba(0,71,171,0.2),inset_0_1px_0_rgba(255,255,255,0.3)]",
                                     deployedArchName === decoded.architectureName
                                       ? "bg-emerald-600 text-white border border-emerald-500"
                                       : activeDeployingArch === decoded.architectureName
@@ -778,7 +782,7 @@ export const ArchitectPage: React.FC = () => {
                                     e.stopPropagation();
                                     handleImportToObservability(decoded);
                                   }}
-                                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 bg-[#FFF8F0] hover:bg-[#F5ECE0] text-[#1A1A1A] border border-[#D5C7B5] hover:border-[#1A1A1A] shadow-[0_2px_6px_rgba(26,26,26,0.06)]"
+                                  className="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 bg-[#FFF8F0] hover:bg-[#F5ECE0] text-[#1A1A1A] border border-[#D5C7B5] hover:border-[#1A1A1A] shadow-[0_2px_6px_rgba(26,26,26,0.06)]"
                                   title="Import DAG directly into Observability Hub to simulate failure & blast radius"
                                 >
                                   <ExternalLink className="w-3.5 h-3.5 text-[#0047AB]" />
@@ -794,7 +798,7 @@ export const ArchitectPage: React.FC = () => {
                                   title="Copy YAML"
                                 >
                                   {copiedYamlId === msg.id ? (
-                                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                    <Check className="w-3.5 h-3.5 text-emerald-700" />
                                   ) : (
                                     <Copy className="w-3.5 h-3.5" />
                                   )}
@@ -820,10 +824,10 @@ export const ArchitectPage: React.FC = () => {
                                   ? 'bg-emerald-50/90 border-emerald-500 shadow-md'
                                   : 'bg-blue-50/80 border-blue-400 shadow-sm'
                               )}>
-                                <div className="flex items-center justify-between text-xs font-mono font-bold border-b border-black/10 pb-2">
+                                <div className="flex items-center justify-between text-xs font-mono font-semibold border-b border-black/10 pb-2">
                                   <div className="flex items-center gap-2">
                                     {archDeployProgress.phase === 'running' && <div className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />}
-                                    {archDeployProgress.phase === 'completed' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
+                                    {archDeployProgress.phase === 'completed' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />}
                                     {archDeployProgress.phase === 'paused_on_failure' && <AlertTriangle className="w-3.5 h-3.5 text-red-600" />}
                                     <span>
                                       {archDeployProgress.phase === 'running' && `SYNCHRONOUS NODE CHECKSUM VERIFICATION (${archDeployProgress.currentIndex + 1}/${archDeployProgress.totalNodes})`}
@@ -831,7 +835,7 @@ export const ArchitectPage: React.FC = () => {
                                       {archDeployProgress.phase === 'completed' && `🎉 ALL ${archDeployProgress.totalNodes} NODES VERIFIED & DEPLOYED (100% GREEN)`}
                                     </span>
                                   </div>
-                                  <span className="text-[11px] text-emerald-800 bg-white px-2 py-0.5 rounded-full border border-[#D8C7B4]">
+                                  <span className="text-xs text-emerald-800 bg-white px-2 py-0.5 rounded-full border border-[#D8C7B4]">
                                     {archDeployProgress.nodes.filter(n => n.status === 'verified_green').length} / {archDeployProgress.totalNodes} Green
                                   </span>
                                 </div>
@@ -843,7 +847,7 @@ export const ArchitectPage: React.FC = () => {
                                     </span>
                                     <button
                                       onClick={() => pipelineDeployer.triggerManualRemedy()}
-                                      className="px-3 py-1 rounded-lg text-xs font-bold bg-[#0047AB] text-white hover:bg-blue-800 transition-colors"
+                                      className="px-3 py-1 rounded-lg text-xs font-semibold bg-[#0047AB] text-white hover:bg-blue-800 transition-colors"
                                     >
                                       Manually Fix & Resume
                                     </button>
@@ -862,7 +866,7 @@ export const ArchitectPage: React.FC = () => {
                                         key={node.nodeId}
                                         animate={isGreen ? { scale: [0.95, 1.05, 1] } : { scale: 1 }}
                                         className={cn(
-                                          "p-2 rounded-xl border text-[10px] font-mono transition-all flex flex-col justify-between",
+                                          "p-2 rounded-xl border text-xs font-mono transition-all flex flex-col justify-between",
                                           isGreen
                                             ? "bg-emerald-50 border-2 border-emerald-500 text-emerald-950 shadow-xs"
                                             : isChecking
@@ -875,21 +879,21 @@ export const ArchitectPage: React.FC = () => {
                                         )}
                                       >
                                         <div className="flex items-center justify-between">
-                                          <span className="text-[9px] text-[#6E6258]">#{nIdx + 1}</span>
-                                          {isGreen && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
+                                          <span className="text-xs text-[#6E6258]">#{nIdx + 1}</span>
+                                          {isGreen && <CheckCircle2 className="w-3 h-3 text-emerald-700" />}
                                           {isChecking && <Loader2 className="w-3 h-3 text-amber-600 animate-spin" />}
                                           {isFailed && <AlertTriangle className="w-3 h-3 text-red-600" />}
                                           {isRestarting && <RotateCcw className="w-3 h-3 text-cyan-600 animate-spin" />}
                                         </div>
-                                        <div className="font-bold truncate mt-0.5" title={node.nodeName}>
+                                        <div className="font-semibold truncate mt-0.5" title={node.nodeName}>
                                           {node.nodeName}
                                         </div>
-                                        <div className="truncate text-[9px] opacity-80">
+                                        <div className="truncate text-xs opacity-80">
                                           {isGreen ? (
                                             <div className="space-y-0.5">
                                               <span>{`0x${node.checksum?.slice(2, 6)}...`}</span>
                                               {node.remedyChecksum && (
-                                                <span className="text-[8px] text-purple-700 font-bold block" title={`Remedy: ${node.remedyChecksum}`}>
+                                                <span className="text-xs text-purple-700 font-semibold block" title={`Remedy: ${node.remedyChecksum}`}>
                                                   🔧 {`0x${node.remedyChecksum.slice(2, 6)}`}
                                                 </span>
                                               )}
@@ -924,7 +928,7 @@ export const ArchitectPage: React.FC = () => {
                               {/* ── TAB 2: YAML SPEC CODE ── */}
                               {currentTab === "yaml" && (
                                 <div className="space-y-2">
-                                  <div className="flex items-center justify-between text-[11px] font-mono text-[#6E6258] bg-[#F4EBE0]/80 px-3 py-1.5 rounded-xl border border-[#E5D7C5]">
+                                  <div className="flex items-center justify-between text-xs font-mono text-[#6E6258] bg-[#F4EBE0]/80 px-3 py-1.5 rounded-xl border border-[#E5D7C5]">
                                     <span>
                                       Spec: horizon.recovery.io/v1alpha1 &bull;
                                       AutonomousRecoveryPipeline
@@ -936,10 +940,10 @@ export const ArchitectPage: React.FC = () => {
                                           decoded.yamlPipeline,
                                         )
                                       }
-                                      className="text-[#0047AB] font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                                      className="text-[#0047AB] font-semibold hover:underline flex items-center gap-1 cursor-pointer"
                                     >
                                       {copiedYamlId === msg.id ? (
-                                        <Check className="w-3 h-3 text-emerald-600" />
+                                        <Check className="w-3 h-3 text-emerald-700" />
                                       ) : (
                                         <Copy className="w-3 h-3" />
                                       )}
@@ -951,7 +955,7 @@ export const ArchitectPage: React.FC = () => {
                                     </button>
                                   </div>
 
-                                  <pre className="p-4 rounded-2xl bg-[#1A1A1A] border border-black/20 text-[11px] font-mono text-cyan-300 leading-relaxed overflow-x-auto select-all shadow-inner">
+                                  <pre className="p-4 rounded-2xl bg-[#1A1A1A] border border-black/20 text-xs font-mono text-cyan-300 leading-relaxed overflow-x-auto select-all shadow-inner">
                                     <code>{decoded.yamlPipeline}</code>
                                   </pre>
                                 </div>
@@ -961,13 +965,13 @@ export const ArchitectPage: React.FC = () => {
                               {currentTab === "rollout" && (
                                 <div className="space-y-2.5">
                                   <div className="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 text-xs text-[#1A1A1A] space-y-1">
-                                    <span className="font-bold flex items-center gap-1.5 text-[#0047AB]">
+                                    <span className="font-semibold flex items-center gap-1.5 text-[#0047AB]">
                                       <RotateCcw className="w-3.5 h-3.5" />
                                       <span>
                                         Kahn’s Topological Recovery Sequence
                                       </span>
                                     </span>
-                                    <p className="text-[11px] text-[#5A4E44] font-medium leading-relaxed">
+                                    <p className="text-xs text-[#5A4E44] font-medium leading-relaxed">
                                       Deterministic bottom-up execution.
                                       Databases restore and satisfy health
                                       readiness probes before application pods
@@ -982,15 +986,15 @@ export const ArchitectPage: React.FC = () => {
                                         className="p-3.5 rounded-xl bg-white border border-[#E5D7C5] flex items-center justify-between shadow-2xs"
                                       >
                                         <div className="flex items-center gap-3">
-                                          <div className="w-6 h-6 rounded-full bg-[#0047AB]/10 text-[#0047AB] border border-[#0047AB]/20 text-xs font-mono font-bold flex items-center justify-center shrink-0">
+                                          <div className="w-6 h-6 rounded-full bg-[#0047AB]/10 text-[#0047AB] border border-[#0047AB]/20 text-xs font-mono font-semibold flex items-center justify-center shrink-0">
                                             {idx + 1}
                                           </div>
                                           <div>
-                                            <div className="text-xs font-bold text-[#1A1A1A]">
+                                            <div className="text-xs font-semibold text-[#1A1A1A]">
                                               Stage {idx + 1}: Restore{" "}
                                               {levelNodes.join(", ")}
                                             </div>
-                                            <div className="text-[10px] text-[#6E6258] font-mono">
+                                            <div className="text-xs text-[#6E6258] font-mono">
                                               Parallel batch execution &bull;
                                               Health probe: HTTP 200 / SQL Ping
                                             </div>
@@ -999,12 +1003,12 @@ export const ArchitectPage: React.FC = () => {
 
                                         <div>
                                           {idx === 0 ? (
-                                            <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 flex items-center gap-1">
+                                            <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 flex items-center gap-1">
                                               <KeyRound className="w-3 h-3 text-amber-700" />
-                                              <span>BridgeKey Gate</span>
+                                              <span>Needs approval</span>
                                             </span>
                                           ) : (
-                                            <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-300">
+                                            <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-300">
                                               Autonomous
                                             </span>
                                           )}
@@ -1027,7 +1031,7 @@ export const ArchitectPage: React.FC = () => {
           {/* Live Thinking Stream Animation */}
           {isProcessing && (
             <div className="p-4 rounded-2xl bg-white/95 border border-[#CCD8EB] shadow-[0_4px_16px_rgba(0,0,0,0.04)] space-y-2.5 w-full max-w-[95%]">
-              <div className="flex items-center gap-2 text-xs text-[#0047AB] font-bold">
+              <div className="flex items-center gap-2 text-xs text-[#0047AB] font-semibold">
                 <div className="w-5 h-5 rounded-md overflow-hidden bg-[#0A1128] border border-black/10 flex items-center justify-center p-0.5 shrink-0 animate-pulse">
                   <img
                     src="/logo.png"
@@ -1037,7 +1041,7 @@ export const ArchitectPage: React.FC = () => {
                 </div>
                 <span>Sarvam AI Processing (sarvam-105b-conversations)...</span>
               </div>
-              <div className="text-[11px] font-mono text-[#5A4E44] flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF3EA] border border-[#E5D7C5]">
+              <div className="text-xs font-mono text-[#5A4E44] flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF3EA] border border-[#E5D7C5]">
                 <span className="w-2 h-2 rounded-full bg-[#0047AB] animate-ping shrink-0" />
                 <span>{thinkingStep}</span>
               </div>
@@ -1050,7 +1054,7 @@ export const ArchitectPage: React.FC = () => {
           {/* Quick Scenario / Question Chips: ONLY INCLUDED IF CHAT BOX IS EMPTY */}
           {chatMessages.length === 0 && (
             <div className="space-y-2 py-1">
-              <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono text-[#8A7B6D]">
+              <div className="flex items-center justify-center gap-1.5 text-xs font-mono text-[#6E6258]">
                 <Zap className="w-3 h-3 text-[#0047AB]" />
                 <span>
                   {chatMode === "agent"
@@ -1067,7 +1071,7 @@ export const ArchitectPage: React.FC = () => {
                     key={sug.id}
                     onClick={() => handleSendMessage(sug.prompt)}
                     disabled={isProcessing}
-                    className="px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white border border-[#E0D4C4] hover:border-[#0047AB]/40 text-[10px] font-semibold text-[#1A1A1A] shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-xs hover:-translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
+                    className="px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white border border-[#E0D4C4] hover:border-[#0047AB]/40 text-xs font-semibold text-[#1A1A1A] shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-xs hover:-translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
                   >
                     <sug.icon className="w-3 h-3 text-[#0047AB]" />
                     <span>{sug.title}</span>
@@ -1095,7 +1099,7 @@ export const ArchitectPage: React.FC = () => {
               </div>
             </div>
 
-            <textarea
+            <textarea aria-label="Describe your system"
               value={inputPrompt}
               onChange={(e) => setInputPrompt(e.target.value)}
               placeholder={
@@ -1117,7 +1121,7 @@ export const ArchitectPage: React.FC = () => {
             <button
               type="submit"
               disabled={!inputPrompt.trim() || isProcessing}
-              className="rounded-xl px-4 py-2 text-xs font-bold border border-[#00388A] bg-gradient-to-b from-[#0047AB] to-[#00388A] text-white shadow-[0_2px_6px_rgba(0,71,171,0.25),inset_0_1px_0_rgba(255,255,255,0.3)] hover:brightness-105 active:brightness-95 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rounded-xl px-4 py-2 text-xs font-semibold border border-[#00388A] bg-gradient-to-b from-[#0047AB] to-[#00388A] text-white shadow-[0_2px_6px_rgba(0,71,171,0.25),inset_0_1px_0_rgba(255,255,255,0.3)] hover:brightness-105 active:brightness-95 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{chatMode === "agent" ? "Synthesize" : "Ask"}</span>

@@ -104,8 +104,8 @@ const STATIC_NODE_METAS: Record<string, NodeLayoutMeta> = {
     icon: ShieldCheck,
     iconColor: 'text-emerald-700',
     iconBg: 'bg-emerald-50 border-emerald-200',
-    engine: 'EIP-712 / Go Auth Engine',
-    description: 'Session state validation, HMAC token signing, and Web3 key authorization.',
+    engine: 'Go Auth Engine',
+    description: 'Session state validation, and HMAC token signing.',
     x: 180,
     y: 295,
   },
@@ -123,8 +123,8 @@ const STATIC_NODE_METAS: Record<string, NodeLayoutMeta> = {
     icon: CreditCard,
     iconColor: 'text-purple-700',
     iconBg: 'bg-purple-50 border-purple-200',
-    engine: 'MST Escrow / Stripe Gateway',
-    description: 'NFT subscription license checking and fiat/crypto payment settlement.',
+    engine: 'Payment Gateway',
+    description: 'Subscription checks and payment settlement.',
     x: 420,
     y: 295,
   },
@@ -398,7 +398,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                 <Network className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-black text-[#1A1A1A] tracking-tight">
+                <h2 className="text-base font-semibold text-[#1A1A1A] tracking-tight">
                   Autonomous Dependency DAG
                 </h2>
                 <p className="text-xs text-[#6E6258] font-medium mt-0.5">
@@ -416,7 +416,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                   className={cn(
                     'px-3 py-1.5 rounded-lg transition-all duration-150 flex items-center gap-1.5 cursor-pointer',
                     viewMode === 'traffic'
-                      ? 'bg-white text-[#0047AB] font-bold shadow-xs border border-[#E0D0BE]'
+                      ? 'bg-white text-[#0047AB] font-semibold shadow-xs border border-[#E0D0BE]'
                       : 'text-[#6E6258] hover:text-[#1A1A1A]'
                   )}
                 >
@@ -429,7 +429,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                   className={cn(
                     'px-3 py-1.5 rounded-lg transition-all duration-150 flex items-center gap-1.5 cursor-pointer',
                     viewMode === 'recovery'
-                      ? 'bg-white text-[#0047AB] font-bold shadow-xs border border-[#E0D0BE]'
+                      ? 'bg-white text-[#0047AB] font-semibold shadow-xs border border-[#E0D0BE]'
                       : 'text-[#6E6258] hover:text-[#1A1A1A]'
                   )}
                 >
@@ -455,7 +455,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-3.5 pb-1 text-xs relative z-10">
             {/* Filter pills with primary node auto-selection */}
             <div className="flex items-center gap-1.5 text-xs">
-              <span className="text-[10px] font-mono tracking-wider text-[#8A7B6D] font-bold mr-1">
+              <span className="text-xs font-mono tracking-wider text-[#6E6258] font-semibold mr-1">
                 Filter:
               </span>
               {[
@@ -475,7 +475,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                     }
                   }}
                   className={cn(
-                    'px-2.5 py-1 rounded-lg font-mono text-[10px] tracking-wider font-bold transition-colors cursor-pointer',
+                    'px-2.5 py-1 rounded-lg font-mono text-xs tracking-wider font-semibold transition-colors cursor-pointer',
                     filter === f.id
                       ? 'bg-[#0047AB] text-white shadow-xs'
                       : 'bg-white border border-[#E5D7C5] text-[#6E6258] hover:bg-[#FAF3EA]'
@@ -488,15 +488,15 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
 
             {/* Outage status pill */}
             {downNodes.length > 0 ? (
-              <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-red-50 border border-red-300 text-red-700 text-xs font-bold animate-pulse">
+              <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-red-50 border border-red-300 text-red-700 text-xs font-semibold animate-pulse">
                 <AlertTriangle className="w-3.5 h-3.5 text-red-600 shrink-0" />
-                <span className="font-mono text-[11px] tracking-wider">
+                <span className="font-mono text-xs tracking-wider">
                   {downNodes.length} OUTAGE ACTIVE: {downNodes.map((n) => n.name).join(', ')}
                 </span>
                 <button
                   type="button"
                   onClick={handleRestoreAll}
-                  className="ml-1 underline hover:text-red-900 cursor-pointer font-mono text-[10px] font-bold"
+                  className="ml-1 underline hover:text-red-900 cursor-pointer font-mono text-xs font-semibold"
                 >
                   Heal All
                 </button>
@@ -504,7 +504,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
             ) : (
               <div className="flex items-center gap-2 text-xs font-mono tracking-wider text-emerald-800">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-xs" />
-                <span className="font-semibold text-[11px]">ALL 7 NODES OPERATIONAL &bull; 0 CYCLES</span>
+                <span className="font-semibold text-xs">ALL 7 NODES OPERATIONAL &bull; 0 CYCLES</span>
               </div>
             )}
           </div>
@@ -512,7 +512,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
           {/* Stage Area: Interactive DAG Canvas + Fitted Service Inspector Side-by-Side */}
           <div className="flex flex-col xl:flex-row items-stretch gap-4 w-full">
             {/* Left: Interactive Topological DAG Canvas with Dedicated Left Rail */}
-            <div className="flex-1 min-w-0 overflow-x-auto overflow-y-hidden rounded-2xl bg-[#FFFDF9] border border-[#E8DCCE] p-3 shadow-inner flex items-center justify-center">
+            <div className="flex-1 min-w-0 overflow-x-auto overflow-y-hidden rounded-2xl bg-[#FFFDF9] border border-[#E8DCCE] p-3 shadow-inner flex items-center justify-center-safe">
               <div className="relative w-[710px] h-[500px] select-none flex shrink-0">
                 {/* Dedicated Left-Side Rail Gutter (Interactive Clickable Tier Parameters) */}
                 <div className="w-[110px] h-full flex flex-col justify-between py-2 border-r border-[#EADCC9]/60 shrink-0 select-none z-10 pr-2">
@@ -532,14 +532,14 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                     title="Click Tier 3 Ingress to inspect on right"
                   >
                     <div className="flex items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded bg-[#0047AB]/10 text-[#0047AB] font-mono tracking-wider text-[9px] font-black border border-[#0047AB]/20">
+                      <span className="px-1.5 py-0.5 rounded bg-[#0047AB]/10 text-[#0047AB] font-mono tracking-wider text-xs font-semibold border border-[#0047AB]/20">
                         L3
                       </span>
-                      <span className="font-mono tracking-wider text-[10px] font-bold text-[#1A1A1A] group-hover:text-[#0047AB]">
+                      <span className="font-mono tracking-wider text-xs font-semibold text-[#1A1A1A] group-hover:text-[#0047AB]">
                         Ingress
                       </span>
                     </div>
-                    <span className="font-mono text-[9px] text-[#8A7B6D] tracking-wide mt-1 pl-0.5">
+                    <span className="font-mono text-xs text-[#6E6258] tracking-wide mt-1 pl-0.5">
                       Client Edge
                     </span>
                   </button>
@@ -560,14 +560,14 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                     title="Click Tier 2 Gateway to inspect on right"
                   >
                     <div className="flex items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono tracking-wider text-[9px] font-black border border-indigo-200">
+                      <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono tracking-wider text-xs font-semibold border border-indigo-200">
                         L2
                       </span>
-                      <span className="font-mono tracking-wider text-[10px] font-bold text-[#1A1A1A] group-hover:text-indigo-700">
+                      <span className="font-mono tracking-wider text-xs font-semibold text-[#1A1A1A] group-hover:text-indigo-700">
                         Gateway
                       </span>
                     </div>
-                    <span className="font-mono text-[9px] text-[#8A7B6D] tracking-wide mt-1 pl-0.5">
+                    <span className="font-mono text-xs text-[#6E6258] tracking-wide mt-1 pl-0.5">
                       Route & TLS
                     </span>
                   </button>
@@ -588,14 +588,14 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                     title="Click Tier 1 Core to inspect on right"
                   >
                     <div className="flex items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono tracking-wider text-[9px] font-black border border-emerald-200">
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono tracking-wider text-xs font-semibold border border-emerald-200">
                         L1
                       </span>
-                      <span className="font-mono tracking-wider text-[10px] font-bold text-[#1A1A1A] group-hover:text-emerald-800">
+                      <span className="font-mono tracking-wider text-xs font-semibold text-[#1A1A1A] group-hover:text-emerald-800">
                         Core
                       </span>
                     </div>
-                    <span className="font-mono text-[9px] text-[#8A7B6D] tracking-wide mt-1 pl-0.5">
+                    <span className="font-mono text-xs text-[#6E6258] tracking-wide mt-1 pl-0.5">
                       Application
                     </span>
                   </button>
@@ -616,14 +616,14 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                     title="Click Tier 0 Data to inspect on right"
                   >
                     <div className="flex items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded bg-[#0047AB]/10 text-[#0047AB] font-mono tracking-wider text-[9px] font-black border border-[#0047AB]/25">
+                      <span className="px-1.5 py-0.5 rounded bg-[#0047AB]/10 text-[#0047AB] font-mono tracking-wider text-xs font-semibold border border-[#0047AB]/25">
                         L0
                       </span>
-                      <span className="font-mono tracking-wider text-[10px] font-bold text-[#0047AB] group-hover:underline">
+                      <span className="font-mono tracking-wider text-xs font-semibold text-[#0047AB] group-hover:underline">
                         Data
                       </span>
                     </div>
-                    <span className="font-mono text-[9px] text-[#8A7B6D] tracking-wide mt-1 pl-0.5">
+                    <span className="font-mono text-xs text-[#6E6258] tracking-wide mt-1 pl-0.5">
                       Root ACID
                     </span>
                   </button>
@@ -817,27 +817,27 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
 
                           {/* Mode Tag / Sequence Pill */}
                           <div className="flex items-center justify-between gap-1 mb-1.5">
-                            <span className="text-[9px] font-mono tracking-widest font-black px-1.5 py-0.5 rounded bg-[#F4EBE0] border border-[#E0D0BE] text-[#5A4E44] ">
+                            <span className="text-xs font-mono tracking-widest font-semibold px-1.5 py-0.5 rounded bg-[#F4EBE0] border border-[#E0D0BE] text-[#5A4E44] ">
                               {viewMode === 'recovery' ? `STEP ${meta.recoveryStep}` : meta.tierLabel}
                             </span>
 
                             {/* Status Indicator Pill */}
                             {isDown ? (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono tracking-wider font-bold bg-red-100 text-red-800 border border-red-300">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-mono tracking-wider font-semibold bg-red-100 text-red-800 border border-red-300">
                                 <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping" />
                                 <span>DOWN</span>
                               </span>
                             ) : isSimulatedBlast ? (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono tracking-wider font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-mono tracking-wider font-semibold bg-amber-100 text-amber-900 border border-amber-300">
                                 <AlertTriangle className="w-2.5 h-2.5 text-amber-700" />
                                 <span>RISK</span>
                               </span>
                             ) : isUpstream ? (
-                              <span className="text-[9px] font-mono tracking-wider font-bold text-[#0047AB] bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
+                              <span className="text-xs font-mono tracking-wider font-semibold text-[#0047AB] bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
                                 PREREQ
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono tracking-wider font-bold bg-[#EBF7EE] text-[#0A6C3D] border border-[#0F8E52]/25">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-mono tracking-wider font-semibold bg-[#EBF7EE] text-[#0A6C3D] border border-[#0B7A45]/25">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-xs" />
                                 <span>HEALTHY</span>
                               </span>
@@ -850,10 +850,10 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                               <IconComponent className={cn('w-4 h-4', meta.iconColor)} />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="text-xs font-black text-[#1A1A1A] truncate leading-tight">
+                              <div className="text-xs font-semibold text-[#1A1A1A] truncate leading-tight">
                                 {meta.name}
                               </div>
-                              <div className="text-[10px] text-[#6E6258] font-mono tracking-wider font-bold truncate">
+                              <div className="text-xs text-[#6E6258] font-mono tracking-wider font-semibold truncate">
                                 {meta.port} &bull; {meta.latency}
                               </div>
                             </div>
@@ -868,14 +868,14 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
 
             {/* Right: Fitted Service Inspector Cockpit (Side in the graph parameters, in there, fit size!) */}
             {isInspectorOpen && selectedNode && selectedNodeMeta ? (
-              <div className="w-full xl:w-[400px] shrink-0 rounded-2xl bg-[#FFFDF9] border border-[#E8DCCE] p-3.5 shadow-inner flex flex-col justify-between h-[526px] font-sans">
+              <div className="w-full xl:w-[310px] shrink-0 rounded-2xl bg-[#FFFDF9] border border-[#E8DCCE] p-3.5 shadow-inner flex flex-col justify-between h-[526px] font-sans">
                 {/* 1. Target Service Overview */}
                 <div className="p-3 rounded-xl skeuo-well border-[#E5D7C5]">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[9px] text-[#8A7B6D] font-mono tracking-wider font-bold">
+                    <span className="text-xs text-[#6E6258] font-mono tracking-wider font-semibold">
                       TARGET SERVICE
                     </span>
-                    <span className="text-[9px] font-mono tracking-widest px-2 py-0.5 rounded bg-[#0047AB]/10 text-[#0047AB] font-black border border-[#0047AB]/20 ">
+                    <span className="text-xs font-mono tracking-widest px-2 py-0.5 rounded bg-[#0047AB]/10 text-[#0047AB] font-semibold border border-[#0047AB]/20 ">
                       {selectedNodeMeta.tierLabel} &bull; {selectedNodeMeta.tierName}
                     </span>
                   </div>
@@ -887,29 +887,29 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                       })}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-black text-[#1A1A1A] truncate leading-tight">
+                      <div className="text-sm font-semibold text-[#1A1A1A] truncate leading-tight">
                         {selectedNodeMeta.name}
                       </div>
-                      <div className="text-[10px] text-[#6E6258] font-mono truncate">
+                      <div className="text-xs text-[#6E6258] font-mono truncate">
                         {selectedNodeMeta.engine}
                       </div>
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-[#5A4E44] mt-1.5 leading-snug line-clamp-2">
+                  <p className="text-xs text-[#5A4E44] mt-1.5 leading-snug line-clamp-2">
                     {selectedNodeMeta.description}
                   </p>
 
                   <div className="grid grid-cols-2 gap-1.5 mt-2 pt-2 border-t border-[#E5D7C5]/60 text-xs font-mono">
                     <div className="p-1.5 rounded-lg bg-white/80 border border-[#D9C8B5]">
-                      <span className="text-[8px] text-[#8A7B6D] block tracking-wider font-bold">Port / Protocol</span>
-                      <span className="font-bold text-[#1A1A1A] text-[9.5px] truncate block">
+                      <span className="text-xs text-[#6E6258] block tracking-wider font-semibold">Port / Protocol</span>
+                      <span className="font-semibold text-[#1A1A1A] text-xs truncate block">
                         {selectedNodeMeta.port} ({selectedNodeMeta.protocol})
                       </span>
                     </div>
                     <div className="p-1.5 rounded-lg bg-white/80 border border-[#D9C8B5]">
-                      <span className="text-[8px] text-[#8A7B6D] block tracking-wider font-bold">Telemetry P99</span>
-                      <span className="font-bold text-[#0047AB] text-[9.5px] block">
+                      <span className="text-xs text-[#6E6258] block tracking-wider font-semibold">Telemetry P99</span>
+                      <span className="font-semibold text-[#0047AB] text-xs block">
                         {selectedNodeMeta.latency}
                       </span>
                     </div>
@@ -919,17 +919,17 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                 {/* 2. Upstream Prerequisites */}
                 <div className="p-2.5 rounded-xl bg-white border border-[#E5D7C5] shadow-xs">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-[#1A1A1A] flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-[#1A1A1A] flex items-center gap-1.5">
                       <Radio className="w-3.5 h-3.5 text-[#0047AB]" />
                       <span>Upstream Prerequisites</span>
                     </span>
-                    <span className="text-[9px] font-mono tracking-wider font-bold text-[#6E6258] ">
+                    <span className="text-xs font-mono tracking-wider font-semibold text-[#6E6258] ">
                       {upstreamDependencies.length} REQUIRED
                     </span>
                   </div>
 
                   {upstreamDependencies.length === 0 ? (
-                    <div className="p-1.5 rounded-lg bg-[#FAF3EA] border border-[#E5D7C5] text-[10px] text-[#6E6258] italic font-medium">
+                    <div className="p-1.5 rounded-lg bg-[#FAF3EA] border border-[#E5D7C5] text-xs text-[#6E6258] italic font-medium">
                       Root foundation service. Has zero upstream dependencies.
                     </div>
                   ) : (
@@ -945,7 +945,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                           >
                             <div className="flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-[#0047AB]" />
-                              <span className="font-bold text-[#1A1A1A] text-[11px]">
+                              <span className="font-semibold text-[#1A1A1A] text-xs">
                                 {depMeta?.name || depId}
                               </span>
                             </div>
@@ -962,22 +962,22 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                 {/* 3. Cascaded Blast Radius (Cobalt Patch, 2-column fitted grid) */}
                 <div className="p-2.5 rounded-xl cobalt-patch shadow-md shadow-[#0047AB]/20 text-white">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-white flex items-center gap-1.5">
                       <Flame className="w-3.5 h-3.5 text-amber-300" />
                       <span>Cascaded Blast Radius</span>
                     </span>
-                    <span className="text-[9px] font-mono tracking-wider font-bold px-1.5 py-0.5 rounded-full bg-white/20 text-white border border-white/30 ">
+                    <span className="text-xs font-mono tracking-wider font-semibold px-1.5 py-0.5 rounded-full bg-white/20 text-white border border-white/30 ">
                       {blastRadius.length} DOWNSTREAM
                     </span>
                   </div>
 
-                  <p className="text-[10px] text-white/80 font-medium">
+                  <p className="text-xs text-white/80 font-medium">
                     If <strong className="text-white underline">{selectedNodeMeta.name}</strong> fails:
                   </p>
 
                   <div className="mt-1.5">
                     {blastRadius.length === 0 ? (
-                      <div className="text-[10px] text-emerald-200 flex items-center gap-1.5 py-1 font-semibold">
+                      <div className="text-xs text-emerald-200 flex items-center gap-1.5 py-1 font-semibold">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                         <span>Edge leaf node: 0 downstream cascaded.</span>
                       </div>
@@ -989,12 +989,12 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                             <div
                               key={depId}
                               onClick={() => setSelectedNodeId(depId)}
-                              className="flex items-center justify-between p-1 px-1.5 rounded-md bg-black/25 border border-white/10 hover:border-white/30 text-[10px] cursor-pointer transition-colors"
+                              className="flex items-center justify-between p-1 px-1.5 rounded-md bg-black/25 border border-white/10 hover:border-white/30 text-xs cursor-pointer transition-colors"
                             >
                               <span className="text-white font-semibold truncate mr-1">
                                 {depMeta ? depMeta.name : depId}
                               </span>
-                              <span className="text-[8px] font-mono tracking-wider text-amber-300 font-bold px-1 py-0.2 rounded bg-amber-500/20 border border-amber-400/30 shrink-0">
+                              <span className="text-xs font-mono tracking-wider text-amber-300 font-semibold px-1 py-0.2 rounded bg-amber-500/20 border border-amber-400/30 shrink-0">
                                 {isSelectedDown ? 'IMPAIRED' : 'AT RISK'}
                               </span>
                             </div>
@@ -1007,13 +1007,13 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
 
                 {/* 4. Autonomous Playbook Assignment */}
                 <div className="p-2.5 rounded-xl skeuo-well border-[#E5D7C5]">
-                  <div className="flex items-center gap-1.5 font-bold text-[#1A1A1A] mb-1 text-xs">
+                  <div className="flex items-center gap-1.5 font-semibold text-[#1A1A1A] mb-1 text-xs">
                     <Activity className="w-3.5 h-3.5 text-[#0047AB]" />
                     <span>Autonomous Playbook:</span>
                   </div>
-                  <p className="leading-snug text-[10px] text-[#5A4E44]">
+                  <p className="leading-snug text-xs text-[#5A4E44]">
                     {selectedNode.type === 'database'
-                      ? 'Playbook #PB-01: High-Risk Database Failover to read replica. EIP-712 Multi-Sig Commander approval required.'
+                      ? 'Playbook #PB-01: High-Risk Database Failover to read replica. A person must approve it.'
                       : selectedNode.type === 'cache'
                       ? 'Playbook #PB-02: Automated Redis cache flush, container restart, and client pool reconnection.'
                       : selectedNode.type === 'gateway'
@@ -1028,7 +1028,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
                     variant={selectedNode.status === 'down' ? 'primary' : 'danger'}
                     size="sm"
                     onClick={() => handleToggleState(selectedNode.id, selectedNode.status)}
-                    className="w-full text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                    className="w-full text-xs font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                   >
                     {selectedNode.status === 'down' ? (
                       <>
@@ -1050,29 +1050,29 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({ className = '' }) 
 
         {/* Legend Footer */}
         <div className="mt-4 pt-3 border-t border-[#EADCC9] flex flex-wrap items-center justify-between text-xs text-[#6E6258] relative z-10 gap-3">
-          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] tracking-wider ">
-            <span className="flex items-center gap-1.5 font-bold">
+          <div className="flex flex-wrap items-center gap-3 font-mono text-xs tracking-wider ">
+            <span className="flex items-center gap-1.5 font-semibold">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-xs" /> Healthy
             </span>
-            <span className="flex items-center gap-1.5 font-bold text-red-700">
+            <span className="flex items-center gap-1.5 font-semibold text-red-700">
               <span className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-xs animate-pulse" /> Outage
             </span>
-            <span className="flex items-center gap-1.5 font-bold text-amber-700">
+            <span className="flex items-center gap-1.5 font-semibold text-amber-700">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500 border border-amber-600 shadow-xs" /> Cascade Risk
             </span>
-            <span className="flex items-center gap-1.5 font-bold text-[#0047AB]">
+            <span className="flex items-center gap-1.5 font-semibold text-[#0047AB]">
               <span className="w-2.5 h-2.5 rounded-full bg-[#0047AB] shadow-xs" /> Prerequisite
             </span>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[10px] tracking-wider text-[#8A7B6D] font-bold hidden sm:inline">
+            <span className="font-mono text-xs tracking-wider text-[#6E6258] font-semibold hidden sm:inline">
               Select any tier or node to inspect blast radius & playbook &rarr;
             </span>
             <button
               type="button"
               onClick={() => setIsInspectorOpen((prev) => !prev)}
-              className="px-2.5 py-1 rounded-lg bg-[#FAF3EA] border border-[#E5D7C5] hover:border-[#0047AB]/40 text-[#1A1A1A] font-mono text-[10px] font-bold tracking-wider transition-colors cursor-pointer flex items-center gap-1.5"
+              className="px-2.5 py-1 rounded-lg bg-[#FAF3EA] border border-[#E5D7C5] hover:border-[#0047AB]/40 text-[#1A1A1A] font-mono text-xs font-semibold tracking-wider transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <SlidersHorizontal className="w-3 h-3 text-[#0047AB]" />
               <span>{isInspectorOpen ? 'Hide Inspector' : 'Show Inspector'}</span>

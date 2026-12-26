@@ -18,7 +18,7 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   const statusMap: Record<BadgeStatus, { bg: string; dot: string; text: string }> = {
     healthy: {
-      bg: 'bg-[#EBF7EE] border-[#0F8E52]/25 text-[#0A6C3D] shadow-[inset_0_1px_2px_rgba(15,142,82,0.08)]',
+      bg: 'bg-[#EBF7EE] border-[#0B7A45]/25 text-[#0A6C3D] shadow-[inset_0_1px_2px_rgba(15,142,82,0.08)]',
       dot: 'bg-emerald-500 shadow-[0_0_6px_#10B981,inset_0_1px_1px_rgba(255,255,255,0.8)]',
       text: 'text-[#0A6C3D]',
     },

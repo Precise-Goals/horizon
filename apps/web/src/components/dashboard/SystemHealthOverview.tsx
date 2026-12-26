@@ -88,10 +88,10 @@ export const SystemHealthOverview: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[rgba(26,26,26,0.08)] mb-6">
           <div>
             <div className="flex items-center gap-2.5">
-              <h3 className="text-lg sm:text-xl font-black text-[#1A1A1A]">
+              <h3 className="text-lg sm:text-xl font-semibold text-[#1A1A1A]">
                 Infrastructure Services Matrix
               </h3>
-              <span className="horizon-badge text-[11px] text-[#0047AB] bg-[#EBF1FA] border-[#0047AB]/20">
+              <span className="horizon-badge text-xs text-[#0047AB] bg-[#EBF1FA] border-[#0047AB]/20">
                 {nodes.length} Nodes Active
               </span>
             </div>
@@ -106,7 +106,7 @@ export const SystemHealthOverview: React.FC = () => {
               <button
                 onClick={() => setFilter('all')}
                 className={cn(
-                  'px-3 py-1.5 rounded-lg transition-all text-xs font-bold cursor-pointer',
+                  'px-3 py-1.5 rounded-lg transition-all text-xs font-semibold cursor-pointer',
                   filter === 'all'
                     ? 'bg-white text-[#0047AB] shadow-[0_1px_3px_rgba(26,26,26,0.08),inset_0_1px_0_#FFFFFF]'
                     : 'text-[#666666] hover:text-[#1A1A1A]'
@@ -117,7 +117,7 @@ export const SystemHealthOverview: React.FC = () => {
               <button
                 onClick={() => setFilter('database')}
                 className={cn(
-                  'px-3 py-1.5 rounded-lg transition-all text-xs font-bold cursor-pointer',
+                  'px-3 py-1.5 rounded-lg transition-all text-xs font-semibold cursor-pointer',
                   filter === 'database'
                     ? 'bg-white text-[#0047AB] shadow-[0_1px_3px_rgba(26,26,26,0.08),inset_0_1px_0_#FFFFFF]'
                     : 'text-[#666666] hover:text-[#1A1A1A]'
@@ -128,7 +128,7 @@ export const SystemHealthOverview: React.FC = () => {
               <button
                 onClick={() => setFilter('service')}
                 className={cn(
-                  'px-3 py-1.5 rounded-lg transition-all text-xs font-bold cursor-pointer',
+                  'px-3 py-1.5 rounded-lg transition-all text-xs font-semibold cursor-pointer',
                   filter === 'service'
                     ? 'bg-white text-[#0047AB] shadow-[0_1px_3px_rgba(26,26,26,0.08),inset_0_1px_0_#FFFFFF]'
                     : 'text-[#666666] hover:text-[#1A1A1A]'
@@ -185,14 +185,14 @@ export const SystemHealthOverview: React.FC = () => {
                         <Icon className="w-5 h-5" />
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold text-[#1A1A1A] leading-tight">
+                        <h4 className="text-sm font-semibold text-[#1A1A1A] leading-tight">
                           {node.name}
                         </h4>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className="text-xs font-mono text-[#666666]">
                             :{telemetry.port}
                           </span>
-                          <span className="text-xs text-[#999999]">•</span>
+                          <span className="text-xs text-[#6E6258]">•</span>
                           <span className="text-xs font-mono text-[#666666]">
                             {telemetry.region}
                           </span>
@@ -210,7 +210,7 @@ export const SystemHealthOverview: React.FC = () => {
                       <Clock className="w-3 h-3 text-[#0047AB]" />
                       Probe Latency:
                     </span>
-                    <span className={cn('font-mono font-bold', isDown ? 'text-[#DC2626]' : 'text-[#0F8E52]')}>
+                    <span className={cn('font-mono font-semibold', isDown ? 'text-[#DC2626]' : 'text-[#0B7A45]')}>
                       {isDown ? 'TIMEOUT' : telemetry.latency}
                     </span>
                   </div>
@@ -224,7 +224,7 @@ export const SystemHealthOverview: React.FC = () => {
                         &larr; {node.dependencies.length} deps
                       </span>
                     ) : (
-                      <span className="text-[#0047AB] font-bold">Root Service</span>
+                      <span className="text-[#0047AB] font-semibold">Root Service</span>
                     )}
                   </div>
 
@@ -232,9 +232,9 @@ export const SystemHealthOverview: React.FC = () => {
                     onClick={() => handleToggleFailure(node)}
                     disabled={mutatingId === node.id}
                     className={cn(
-                      'text-xs font-bold px-3 py-1.5 rounded-xl transition-all cursor-pointer border select-none',
+                      'text-xs font-semibold px-3 py-1.5 rounded-xl transition-all cursor-pointer border select-none',
                       isDown
-                        ? 'bg-[#EBF7EE] text-[#0A6C3D] border-[#0F8E52]/40 hover:bg-[#D8F0DE] shadow-[0_1px_2px_rgba(15,142,82,0.15)]'
+                        ? 'bg-[#EBF7EE] text-[#0A6C3D] border-[#0B7A45]/40 hover:bg-[#D8F0DE] shadow-[0_1px_2px_rgba(15,142,82,0.15)]'
                         : 'bg-[#FDF2F2] text-[#B91C1C] border-[#DC2626]/25 hover:bg-[#FDE8E8]'
                     )}
                   >
@@ -259,7 +259,7 @@ export const SystemHealthOverview: React.FC = () => {
           <Zap className="w-4 h-4 text-[#0047AB] shrink-0" />
           <span>
             {downCount > 0 ? (
-              <strong className="text-[#D97706] font-bold">{downCount} service(s) impacted: autonomous recovery sequence initialized.</strong>
+              <strong className="text-[#D97706] font-semibold">{downCount} service(s) impacted: autonomous recovery sequence initialized.</strong>
             ) : (
               'Chaos engineering switch active: toggle failover on any node to verify blast radius.'
             )}
@@ -267,7 +267,7 @@ export const SystemHealthOverview: React.FC = () => {
         </div>
         <Link
           to="/topology"
-          className="inline-flex items-center gap-1.5 font-bold text-[#0047AB] hover:underline"
+          className="inline-flex items-center gap-1.5 font-semibold text-[#0047AB] hover:underline"
         >
           <span>Open Full Dependency DAG</span>
           <ArrowUpRight className="w-4 h-4" />

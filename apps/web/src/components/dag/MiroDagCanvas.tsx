@@ -363,13 +363,13 @@ export const MiroDagCanvas: React.FC<MiroDagCanvasProps> = ({
         <div className="flex items-center gap-2 pointer-events-auto">
           <div className="px-3.5 py-1.5 rounded-xl bg-white/95 backdrop-blur-xs border border-[#E5D7C5] shadow-[0_2px_8px_rgba(0,0,0,0.06)] flex items-center gap-2.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#0047AB] animate-pulse" />
-            <span className="text-xs font-bold text-[#1A1A1A] max-w-[220px] sm:max-w-xs truncate">
+            <span className="text-xs font-semibold text-[#1A1A1A] max-w-[220px] sm:max-w-xs truncate">
               {architecture.architectureName}
             </span>
-            <span className="text-[10px] font-mono text-[#8A7B6D] hidden sm:inline">
+            <span className="text-xs font-mono text-[#6E6258] hidden sm:inline">
               ({architecture.nodes.length} nodes &bull; {architecture.topologicalLevels.length} tiers)
             </span>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#FAF3EA] border border-[#E5D7C5] text-[#0047AB] font-bold">
+            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-[#FAF3EA] border border-[#E5D7C5] text-[#0047AB] font-semibold">
               {Math.round(zoom * 100)}%
             </span>
           </div>
@@ -383,7 +383,7 @@ export const MiroDagCanvas: React.FC<MiroDagCanvasProps> = ({
               e.stopPropagation();
               fitToView();
             }}
-            className="px-2 py-1.5 rounded-lg hover:bg-[#FAF3EA] text-[#0047AB] hover:text-[#00388A] transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-bold border border-transparent hover:border-[#E5D7C5]"
+            className="px-2 py-1.5 rounded-lg hover:bg-[#FAF3EA] text-[#0047AB] hover:text-[#00388A] transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold border border-transparent hover:border-[#E5D7C5]"
             title="Auto-Fit entire DAG into canvas view"
           >
             <Scan className="w-3.5 h-3.5 text-[#0047AB]" />
@@ -424,7 +424,7 @@ export const MiroDagCanvas: React.FC<MiroDagCanvasProps> = ({
               e.stopPropagation();
               computeInitialTreeLayout();
             }}
-            className="p-1.5 rounded-lg hover:bg-[#FAF3EA] text-[#6E6258] hover:text-[#1A1A1A] transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-medium"
+            className="p-1.5 rounded-lg hover:bg-[#FAF3EA] text-[#6E6258] hover:text-[#1A1A1A] transition-colors cursor-pointer flex items-center gap-1 text-xs font-medium"
             title="Reset to default tree layout"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -440,7 +440,7 @@ export const MiroDagCanvas: React.FC<MiroDagCanvasProps> = ({
               setIsFullscreen((prev) => !prev);
             }}
             className={cn(
-              'p-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1 text-xs font-bold',
+              'p-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1 text-xs font-semibold',
               isFullscreen
                 ? 'bg-[#0047AB] text-white hover:bg-[#00388A]'
                 : 'hover:bg-[#FAF3EA] text-[#6E6258] hover:text-[#1A1A1A]'
@@ -471,37 +471,37 @@ export const MiroDagCanvas: React.FC<MiroDagCanvasProps> = ({
           <div className="flex items-center justify-between gap-2 border-b border-[#F0E6D8] pb-2">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-[#0047AB]" />
-              <span className="text-xs font-bold text-[#1A1A1A] truncate">
+              <span className="text-xs font-semibold text-[#1A1A1A] truncate">
                 {blastInfo.selectedNode.name}
               </span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#FAF3EA] text-[#6E6258] font-bold">
+              <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-[#FAF3EA] text-[#6E6258] font-semibold">
                 {blastInfo.selectedNode.type}
               </span>
             </div>
             <button
               onClick={() => onSelectNode(null)}
-              className="p-1 rounded-lg hover:bg-[#FAF3EA] text-[#8A7B6D] hover:text-[#1A1A1A] cursor-pointer"
+              className="p-1 rounded-lg hover:bg-[#FAF3EA] text-[#6E6258] hover:text-[#1A1A1A] cursor-pointer"
               title="Close inspection"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+          <div className="grid grid-cols-2 gap-2 text-xs font-mono">
             <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
-              <span className="text-[9px] font-bold text-emerald-800 block">
+              <span className="text-xs font-semibold text-emerald-800 block">
                 Upstream Deps
               </span>
-              <span className="text-emerald-950 font-bold">
+              <span className="text-emerald-950 font-semibold">
                 {blastInfo.upstreamDeps.length} Services
               </span>
             </div>
 
             <div className="p-2 rounded-xl bg-rose-50 border border-rose-200">
-              <span className="text-[9px] font-bold text-rose-800 block">
+              <span className="text-xs font-semibold text-rose-800 block">
                 Blast Radius
               </span>
-              <span className="text-rose-950 font-bold">
+              <span className="text-rose-950 font-semibold">
                 {blastInfo.downstreamBlast.length} Impaired
               </span>
             </div>
@@ -670,10 +670,10 @@ export const MiroDagCanvas: React.FC<MiroDagCanvasProps> = ({
                     <Icon className="w-3.5 h-3.5" />
                   </div>
                   <div className="overflow-hidden">
-                    <span className="text-xs font-bold text-[#1A1A1A] block truncate leading-tight">
+                    <span className="text-xs font-semibold text-[#1A1A1A] block truncate leading-tight">
                       {node.name}
                     </span>
-                    <span className="text-[9px] font-mono text-[#8A7B6D] block truncate">
+                    <span className="text-xs font-mono text-[#6E6258] block truncate">
                       {node.type}
                     </span>
                   </div>
@@ -690,13 +690,13 @@ export const MiroDagCanvas: React.FC<MiroDagCanvasProps> = ({
               </div>
 
               {/* Dependency indicator footer */}
-              <div className="mt-2 pt-1.5 border-t border-[#F0E6D8] flex items-center justify-between text-[10px] font-mono text-[#6E6258]">
+              <div className="mt-2 pt-1.5 border-t border-[#F0E6D8] flex items-center justify-between text-xs font-mono text-[#6E6258]">
                 <span>
                   {node.dependencies.length === 0
                     ? 'Root Service'
                     : `Deps: ${node.dependencies.length}`}
                 </span>
-                <span className="text-[9px] text-[#A39281] flex items-center gap-0.5">
+                <span className="text-xs text-[#A39281] flex items-center gap-0.5">
                   <Move className="w-2.5 h-2.5" />
                   <span>drag</span>
                 </span>
@@ -707,7 +707,7 @@ export const MiroDagCanvas: React.FC<MiroDagCanvasProps> = ({
       </div>
 
       {/* ── Miro Canvas Footer Guidance Bar ── */}
-      <div className="absolute bottom-2.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between text-[10px] font-mono text-[#8A7B6D] pointer-events-none z-20 gap-2">
+      <div className="absolute bottom-2.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between text-xs font-mono text-[#6E6258] pointer-events-none z-20 gap-2">
         <span className="bg-white/80 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-[#E5D7C5]">
           💡 <strong>Pan:</strong> Click & drag background &bull; <strong>Zoom:</strong> Scroll or &plusmn; &bull; <strong>Reposition:</strong> Drag cards
         </span>

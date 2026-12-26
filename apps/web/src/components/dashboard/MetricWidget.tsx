@@ -64,7 +64,7 @@ export const MetricWidget: React.FC<MetricWidgetProps> = ({
       {/* Top row: title + icon */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-label text-[#555555] font-bold mb-0.5">{title}</p>
+          <p className="text-label text-[#555555] font-semibold mb-0.5">{title}</p>
           {badge && (
             <span className="horizon-badge text-[#0047AB] bg-[#EBF1FA] border-[#0047AB]/20 mt-1">
               {badge}
@@ -81,7 +81,7 @@ export const MetricWidget: React.FC<MetricWidgetProps> = ({
       {/* Value + skeuomorphic sparkline well */}
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div
-          className="text-3xl sm:text-4xl font-black tracking-tight text-[#1A1A1A] font-mono leading-none tabular-nums"
+          className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1A1A1A] font-mono leading-none tabular-nums"
           aria-live="polite"
         >
           {value}
@@ -117,9 +117,9 @@ export const MetricWidget: React.FC<MetricWidgetProps> = ({
         {trend ? (
           <div
             className={cn(
-              'inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-md border shadow-[inset_0_1px_1px_rgba(0,0,0,0.04)]',
+              'inline-flex items-center gap-1 font-semibold px-2 py-0.5 rounded-md border shadow-[inset_0_1px_1px_rgba(0,0,0,0.04)]',
               isPositive
-                ? 'text-[#0F8E52] bg-[#EBF7EE] border-[#0F8E52]/25'
+                ? 'text-[#0B7A45] bg-[#EBF7EE] border-[#0B7A45]/25'
                 : 'text-[#DC2626] bg-[#FDF2F2] border-[#DC2626]/25'
             )}
           >
