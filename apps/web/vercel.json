@@ -2,8 +2,36 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/api/:path*",
+      "destination": "https://horizon-mcp-server-phf8.onrender.com/api/:path*"
+    }
+  ],
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/detection",
+      "destination": "/observability",
+      "permanent": true
+    },
+    {
+      "source": "/monitoring",
+      "destination": "/observability",
+      "permanent": true
+    },
+    {
+      "source": "/mcp",
+      "destination": "/docs",
+      "permanent": true
+    },
+    {
+      "source": "/governance/patents",
+      "destination": "/patents",
+      "permanent": true
+    },
+    {
+      "source": "/governance/policies",
+      "destination": "/policies",
+      "permanent": true
     }
   ]
 }

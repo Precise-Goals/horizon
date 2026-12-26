@@ -3,69 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    <!-- Primary SEO Metadata -->
-    <title>Horizon: Autonomous Enterprise Infrastructure Recovery Platform</title>
-    <meta name="title" content="Horizon: Autonomous Enterprise Infrastructure Recovery Platform" />
-    <meta name="description" content="Autonomous SaaS resilience engine detecting enterprise infrastructure failures and orchestrating deterministic recovery across distributed systems in exact dependency order. Features MST Testnet Web3 BridgeKey security and Sarvam AI Copilot." />
-    <meta name="keywords" content="Autonomous Infrastructure Recovery, Disaster Recovery, SRE Automation, Dependency Graph Orchestration, DevOps Resilience, Kubernetes Failover, MST Blockchain, BridgeKey Wallet, Sarvam AI, High Availability SaaS" />
-    <meta name="author" content="Horizon Platform" />
-    <meta name="robots" content="index, follow" />
+
+    <!-- Page tags. Values come from src/lib/seo.ts: vite.config.ts fills them in at build time, RouteMeta on navigation. -->
+    <title>%TITLE%</title>
+    <meta name="description" content="%DESCRIPTION%" />
+    <meta name="robots" content="%ROBOTS%" />
+    <link rel="canonical" href="%URL%" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Horizon" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="%URL%" />
+    <meta property="og:title" content="%TITLE%" />
+    <meta property="og:description" content="%DESCRIPTION%" />
+    <meta property="og:image" content="%IMAGE%" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Horizon: every service back, in the right order" />
+    <meta name="twitter:card" content="summary_large_image" />
+
     <meta name="theme-color" content="#FFF8F0" />
     <meta name="color-scheme" content="light" />
-    <link rel="canonical" href="https://horizon-resilience.vercel.app/" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://horizon-resilience.vercel.app/" />
-    <meta property="og:site_name" content="Horizon Platform" />
-    <meta property="og:title" content="Horizon: Autonomous Enterprise Infrastructure Recovery" />
-    <meta property="og:description" content="Self-healing cloud infrastructure recovery engine. Topological DAG failover, Web3 BridgeKey cryptographic credentials, and multi-agent AI copilot." />
-    <meta property="og:image" content="https://horizon-resilience.vercel.app/hero.jpg" />
-
-    <!-- Twitter / X -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://horizon-resilience.vercel.app/" />
-    <meta property="twitter:title" content="Horizon: Autonomous Enterprise Infrastructure Recovery" />
-    <meta property="twitter:description" content="Self-healing cloud infrastructure recovery engine with topological DAG failover and BridgeKey Web3 security." />
-    <meta property="twitter:image" content="https://horizon-resilience.vercel.app/hero.jpg" />
-
-    <!-- Favicon & Icons -->
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <link rel="apple-touch-icon" href="/logo.png" />
-
-        <!-- Typography: Montserrat, Poppins & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Schema.org JSON-LD Structured Data -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Horizon",
-        "operatingSystem": "Linux, Cloud, Kubernetes, Docker",
-        "applicationCategory": "DevOpsApplication, BusinessApplication",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
-        "description": "Autonomous Enterprise Infrastructure Recovery Platform providing topological dependency analysis, automated playbook execution, BridgeKey Web3 authentication, and Sarvam AI copilot assistance.",
-        "featureList": [
-          "Topological Dependency Graph Resolution",
-          "Blast Radius Analysis and Cascading Failure Prevention",
-          "Deterministic Self-Healing Recovery Playbooks",
-          "BridgeKey Web3 Cryptographic Approval Gate on MST Testnet",
-          "Sarvam AI SRE Copilot & Multi-Agent Natural Language Command Bar",
-          "Immutable On-Chain Hash-Chained Audit Trail"
-        ]
-      }
-    </script>
+    <!-- Montserrat and Poppins ship with the app -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!--STRUCTURED_DATA-->
   </head>
   <body class="bg-[#FFF8F0] text-[#1A1A1A] antialiased selection:bg-[#0047AB]/20 selection:text-[#0047AB]">
-    <div id="root"></div>
+    <div id="root"><!--PAGE_TEXT--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
