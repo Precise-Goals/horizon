@@ -25,7 +25,9 @@ class Settings(BaseModel):
     PORT: int = Field(default_factory=lambda: int(os.getenv("PORT", "10000")))
     HOST: str = Field(default_factory=lambda: os.getenv("HOST", "0.0.0.0"))
     ENVIRONMENT: str = Field(default_factory=lambda: os.getenv("ENVIRONMENT", "production"))
-    CORS_ORIGINS: str = Field(default_factory=lambda: os.getenv("CORS_ORIGINS", "*"))
+    CORS_ORIGINS: str = Field(default_factory=lambda: os.getenv(
+        "CORS_ORIGINS", "https://horizon-aiops.vercel.app,http://localhost:5173,http://localhost:4173"
+    ))
 
     # Sarvam AI
     SARVAM_API_KEY: str = Field(

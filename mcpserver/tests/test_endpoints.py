@@ -203,7 +203,10 @@ async def test_cors_headers(async_client: AsyncClient):
     res = await async_client.options("/api/v1/incidents/webhook", headers=headers)
     assert res.status_code == 200
     assert "access-control-allow-origin" in res.headers
-    assert res.headers["access-control-allow-origin"] in ["*", "http://localhost:5173"]
+    assert res.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+    res = await async_client.options("/api/v1/incidents/webhook", headers={**headers, "Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in res.headers
 
 
 @pytest.mark.asyncio

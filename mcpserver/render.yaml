@@ -25,5 +25,5 @@ services:
       - key: ENVIRONMENT
         value: "production"
       - key: CORS_ORIGINS
-        value: "*"
+        value: "https://horizon-aiops.vercel.app"
     healthCheckPath: /health

@@ -36,15 +36,12 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# Enable CORS for external agents and web clients (permits all origins, methods, and headers)
+# Browsers may only call this server from our own sites. MCP clients are not browsers, so CORS does not affect them.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_origin_regex=".*",
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-    expose_headers=["*"],
+    allow_origins=settings.get_allowed_origins_list(),
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.include_router(ai_router)
