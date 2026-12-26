@@ -91,7 +91,7 @@ async def test_tool_verify_audit_log_catches_an_edit():
     assert ok["verified"] is True
     assert any(r["details"].get("approver") == "Asha Rao" for r in ok["records"])
 
-    engine._audit_log[0]["message"] = "edited"
+    engine._store.db.execute("UPDATE audit SET body = replace(body, 'timestamp', 'time') WHERE seq = 1")
     assert engine.verify_audit_log()["brokenAt"] == 0
 
 

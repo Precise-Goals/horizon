@@ -408,7 +408,7 @@ Records the named person who approved a waiting high-risk step, then completes t
 - **Parameters**:
   - `job_id` (*string*, required): Recovery job or incident ID.
   - `step_id` (*integer*, required): The step that is waiting.
-  - `approver` (*string*, required): Name of the person who approved it. The server does not check sign-in yet, so agents must not fill this in on their own.
+  - `approver` (*string*, stdio only): Name of the person who approved it. Over the network the signed-in name is recorded and this is ignored.
 
 ---
 

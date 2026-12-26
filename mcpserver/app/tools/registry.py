@@ -2,6 +2,7 @@ import json
 from typing import Any, Dict, List, Optional
 from app.models import McpToolDefinition, McpToolParameter, McpToolResult, McpTextContent
 from app.engine.topology import topology_engine
+from app.auth import LOCAL_USER, User
 from app.engine.sarvam import sarvam_engine
 
 
@@ -158,10 +159,10 @@ MCP_TOOLS: List[McpToolDefinition] = [
                 },
                 "approver": {
                     "type": "string",
-                    "description": "Name of the person who approved this step. An agent must not approve on its own."
+                    "description": "Name of the person who approved. Only used on this machine over stdio. Over the network the signed-in name is recorded"
                 }
             },
-            required=["job_id", "step_id", "approver"]
+            required=["job_id", "step_id"]
         )
     ),
     McpToolDefinition(
@@ -229,14 +230,31 @@ MCP_TOOLS: List[McpToolDefinition] = [
 ]
 
 
+# Tools that change something need a role. The rest are open.
+TOOL_ROLES: Dict[str, str] = {
+    "horizon_simulate_failure": "engineer",
+    "horizon_trigger_recovery": "engineer",
+    "horizon_probe_health": "engineer",
+    "horizon_broadcast_incident": "engineer",
+    "horizon_apply_custom_dag_pipeline": "engineer",
+    "horizon_submit_gate_approval": "approver",
+}
+
+
 def get_tool_definitions() -> List[Dict[str, Any]]:
     """Returns the list of tool definitions formatted for MCP tools/list protocol."""
     return [tool.model_dump() for tool in MCP_TOOLS]
 
 
-async def execute_tool(name: str, arguments: Optional[Dict[str, Any]] = None) -> McpToolResult:
+async def execute_tool(name: str, arguments: Optional[Dict[str, Any]] = None, user: User = LOCAL_USER) -> McpToolResult:
     """Dispatches and executes an MCP tool by name."""
     args = arguments or {}
+    role = TOOL_ROLES.get(name, "viewer")
+    if not user.can(role):
+        return McpToolResult(
+            content=[McpTextContent(type="text", text=f"Error: '{name}' needs the {role} role. Send a sign-in token in the Authorization header.")],
+            isError=True,
+        )
 
     try:
         if name == "horizon_get_topology":
@@ -386,7 +404,8 @@ async def execute_tool(name: str, arguments: Optional[Dict[str, Any]] = None) ->
         elif name == "horizon_submit_gate_approval":
             job_id = args.get("job_id") or args.get("incident_id") or args.get("job_id_or_incident_id")
             step_id = args.get("step_id")
-            approver = args.get("approver")
+            # Over the network the name comes from the sign-in, never from the caller
+            approver = args.get("approver") if user is LOCAL_USER else user.name
             if not job_id or step_id is None or not approver:
                 return McpToolResult(
                     content=[McpTextContent(type="text", text="Error: 'job_id', 'step_id', and 'approver' are required.")],

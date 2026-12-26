@@ -23,6 +23,14 @@ services:
         value: "production"
       - key: INCIDENT_WEBHOOK_SECRET
         generateValue: true
+      - key: AUDIT_SIGNING_KEY
+        generateValue: true
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: FIREBASE_WEB_API_KEY
+        sync: false
+      - key: APPROVER_EMAILS
+        sync: false
       - key: CORS_ORIGINS
         value: "https://horizon-aiops.vercel.app"
     healthCheckPath: /health

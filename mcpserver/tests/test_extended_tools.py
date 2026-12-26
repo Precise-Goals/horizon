@@ -338,23 +338,11 @@ async def test_tool_submit_gate_approval_needs_a_real_name(async_client: AsyncCl
     )
     job_id = rec_res["jobId"]
 
-    payload = {
-        "jsonrpc": "2.0",
-        "id": 110,
-        "method": "tools/call",
-        "params": {
-            "name": "horizon_submit_gate_approval",
-            "arguments": {
-                "job_id": job_id,
-                "step_id": 1,
-                "approver": "  ",
-            },
-        },
-    }
-    res = await async_client.post("/mcp", json=payload)
-    assert res.status_code == 200
-    data = res.json()
-    assert data["result"]["isError"] is True
+    from app.tools.registry import execute_tool
+
+    # Only the local operator types a name. Over the network it comes from the sign-in
+    result = await execute_tool("horizon_submit_gate_approval", {"job_id": job_id, "step_id": 1, "approver": "  "})
+    assert result.isError is True
     assert "approver name is required" in data["result"]["content"][0]["text"]
 
 

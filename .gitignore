@@ -39,6 +39,9 @@ __pycache__/
 .Python
 .pytest_cache/
 
+# Server database
+mcpserver/data/
+
 # Virtual Environments
 venv/
 .venv/

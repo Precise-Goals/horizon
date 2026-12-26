@@ -170,13 +170,12 @@
         },
         "approver": {
           "type": "string",
-          "description": "Name of the person who approved this step. An agent must not approve on its own."
+          "description": "Name of the person who approved. Only used on this machine over stdio. Over the network the signed-in name is recorded"
         }
       },
       "required": [
         "job_id",
-        "step_id",
-        "approver"
+        "step_id"
       ]
     }
   },

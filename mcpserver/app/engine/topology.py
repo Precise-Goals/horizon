@@ -1,5 +1,3 @@
-import hashlib
-import json
 import logging
 from collections import deque
 from datetime import datetime, timezone
@@ -9,21 +7,19 @@ import httpx
 
 from app.config import settings
 from app.models import DependencyEdge, PlaybookStep, ProbeResult, SystemNode
+from app.store import Store, store
 
 logger = logging.getLogger("horizon.topology")
 
-GENESIS_HASH = "0" * 64
-
 
 class TopologyEngine:
-    def __init__(self):
+    def __init__(self, audit_store: Optional[Store] = None):
+        self._store = audit_store or Store()
         self._nodes: Dict[str, SystemNode] = {}
         self._incidents: List[Dict[str, Any]] = []
         self._consecutive_failures: Dict[str, int] = {}
         self._recovery_jobs: Dict[str, Dict[str, Any]] = {}
         self._timeline_events: Dict[str, List[Dict[str, Any]]] = {}
-        # shortcut: kept in memory, move to SQLite so the log survives a restart
-        self._audit_log: List[Dict[str, Any]] = []
         self._mttr_history: List[float] = [38.5, 42.0, 48.5, 36.2, 44.0]
         self._reset_to_default_topology()
 
@@ -127,7 +123,7 @@ class TopologyEngine:
                 self._nodes[down_id].latency_ms += 150.0
                 self._nodes[down_id].error_rate = 0.45
 
-        incident_id = f"INC-{len(self._incidents) + 8820}"
+        incident_id = f"INC-{self._store.next_number('incident', 8820)}"
         incident = {
             "id": incident_id,
             "targetNode": node_id,
@@ -521,7 +517,7 @@ class TopologyEngine:
         if matching_incidents:
             incident_id = matching_incidents[-1]["id"]
         else:
-            incident_id = f"INC-{len(self._incidents) + 8820}"
+            incident_id = f"INC-{self._store.next_number('incident', 8820)}"
             self._incidents.append({
                 "id": incident_id,
                 "targetNode": target_node_id,
@@ -532,7 +528,7 @@ class TopologyEngine:
             })
 
         # Generate unique recovery job ID
-        job_id = f"REC-{len(self._recovery_jobs) + 9940}"
+        job_id = f"REC-{self._store.next_number('recovery', 9940)}"
 
         # If low-risk and not gated, execute immediately and restore healthy cluster state
         if auto_approve_low_risk and not is_gated:
@@ -634,7 +630,6 @@ class TopologyEngine:
         if not job:
             raise ValueError(f"Recovery job or incident '{job_id}' not found.")
 
-        # shortcut: the name is what the caller typed, check it against the signed-in user once the server has sign-in
         approver = (approver or "").strip()
         if len(approver) < 2:
             raise ValueError("An approver name is required.")
@@ -892,7 +887,7 @@ class TopologyEngine:
         step_id: Optional[int] = None,
         details: Optional[Dict[str, Any]] = None,
     ):
-        event = {
+        event = self._store.add_audit({
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "eventType": event_type,
             "message": message,
@@ -900,10 +895,7 @@ class TopologyEngine:
             "details": details or {},
             "jobId": job_id,
             "incidentId": incident_id,
-            "prevHash": self._audit_log[-1]["hash"] if self._audit_log else GENESIS_HASH,
-        }
-        event["hash"] = self._hash_event(event)
-        self._audit_log.append(event)
+        })
         keys = []
         if job_id:
             keys.append(job_id)
@@ -914,29 +906,14 @@ class TopologyEngine:
                 self._timeline_events[k] = []
             self._timeline_events[k].append(event)
 
-    @staticmethod
-    def _hash_event(event: Dict[str, Any]) -> str:
-        body = {k: v for k, v in event.items() if k != "hash"}
-        return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
-
     def verify_audit_log(self, log_id: Optional[str] = None) -> Dict[str, Any]:
-        """Recomputes every link of the log. Finds edits, removals and reordering, except removal of the newest records."""
-        prev, broken_at = GENESIS_HASH, None
-        for i, event in enumerate(self._audit_log):
-            if event["prevHash"] != prev or event["hash"] != self._hash_event(event):
-                broken_at = i
-                break
-            prev = event["hash"]
-        records = [e for e in self._audit_log if log_id is None or log_id in (e["jobId"], e["incidentId"])]
-        if log_id and not records:
-            raise ValueError(f"No audit records found for '{log_id}'.")
-        return {
-            "verified": broken_at is None,
-            "brokenAt": broken_at,
-            "totalRecords": len(self._audit_log),
-            "headHash": self._audit_log[-1]["hash"] if self._audit_log else GENESIS_HASH,
-            "records": records,
-        }
+        """Checks the whole log and returns the newest records, or the ones for one job, incident or run."""
+        records = self._store.audit_records()
+        if log_id:
+            records = [e for e in records if log_id in (e.get("jobId"), e.get("incidentId"), e.get("runId"))]
+            if not records:
+                raise ValueError(f"No audit records found for '{log_id}'.")
+        return {**self._store.check_audit(), "records": records}
 
     def _get_timeline_events(self, key: str) -> List[Dict[str, Any]]:
         return self._timeline_events.get(key, [])
@@ -988,4 +965,4 @@ class TopologyEngine:
         return [nid for nid, n in self._nodes.items() if getattr(n.type, 'value', str(n.type)).lower() in ('database', 'cache')]
 
 
-topology_engine = TopologyEngine()
+topology_engine = TopologyEngine(store)

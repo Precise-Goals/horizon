@@ -34,6 +34,21 @@ class Settings(BaseModel):
     # The only address incident alerts are ever sent to
     ALERT_WEBHOOK_URL: str = Field(default_factory=lambda: os.getenv("ALERT_WEBHOOK_URL", ""))
 
+    # Storage. AUDIT_SIGNING_KEY signs audit records. Without it they are linked but not signed
+    HORIZON_DB: str = Field(default_factory=lambda: os.getenv("HORIZON_DB") or str(current_dir / "data" / "horizon.db"))
+    AUDIT_SIGNING_KEY: str = Field(default_factory=lambda: os.getenv("AUDIT_SIGNING_KEY", ""))
+
+    # Sign-in. See app/auth.py
+    FIREBASE_WEB_API_KEY: str = Field(default_factory=lambda: os.getenv("FIREBASE_WEB_API_KEY", ""))
+    APPROVER_EMAILS: str = Field(default_factory=lambda: os.getenv("APPROVER_EMAILS", ""))
+    DEFAULT_ROLE: str = Field(default_factory=lambda: os.getenv("DEFAULT_ROLE", "engineer"))
+    AUTH_SECRET: str = Field(default_factory=lambda: os.getenv("AUTH_SECRET", ""))
+    OPERATORS: str = Field(default_factory=lambda: os.getenv("OPERATORS", ""))
+
+    # Local embedding server with an OpenAI-style /v1/embeddings route. Search uses keywords only while empty
+    EMBEDDINGS_URL: str = Field(default_factory=lambda: os.getenv("EMBEDDINGS_URL", "").rstrip("/"))
+    EMBEDDINGS_MODEL: str = Field(default_factory=lambda: os.getenv("EMBEDDINGS_MODEL", "bge-m3"))
+
     # Sarvam AI
     SARVAM_API_KEY: str = Field(
         default_factory=lambda: os.getenv(

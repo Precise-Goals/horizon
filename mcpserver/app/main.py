@@ -9,12 +9,13 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from sse_starlette.sse import EventSourceResponse
 
 from app.ai_routes import router as ai_router
+from app.auth import LOCAL_USER, User, current_user, require, router as auth_router
 from app.config import settings
 from app.models import JsonRpcRequest, JsonRpcResponse, JsonRpcErrorDetails, WebhookIncidentPayload
 from app.tools.registry import get_tool_definitions, execute_tool
@@ -24,7 +25,8 @@ from app.engine.topology import topology_engine
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-    handlers=[logging.StreamHandler(sys.stdout)],
+    # stdout carries MCP messages in stdio mode
+    handlers=[logging.StreamHandler(sys.stderr)],
 )
 logger = logging.getLogger("horizon.mcpserver")
 
@@ -46,6 +48,7 @@ app.add_middleware(
 )
 
 app.include_router(ai_router)
+app.include_router(auth_router)
 
 # In-Memory Active SSE Sessions Map: session_id -> asyncio.Queue
 active_sessions: Dict[str, asyncio.Queue] = {}
@@ -55,7 +58,7 @@ active_sessions: Dict[str, asyncio.Queue] = {}
 # Protocol Handler: Universal JSON-RPC 2.0 Engine
 # ==============================================================================
 
-async def handle_jsonrpc(payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+async def handle_jsonrpc(payload: Dict[str, Any], user: User = LOCAL_USER) -> Optional[Dict[str, Any]]:
     """
     Core MCP JSON-RPC 2.0 processor.
     Shared across SSE (/messages), Direct HTTP (/mcp), and CLI Stdio (--stdio).
@@ -106,7 +109,7 @@ async def handle_jsonrpc(payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                 }
 
             logger.info(f"Executing MCP tool call: {tool_name} with args: {list(tool_args.keys())}")
-            tool_result = await execute_tool(tool_name, tool_args)
+            tool_result = await execute_tool(tool_name, tool_args, user)
             return {"jsonrpc": "2.0", "id": req_id, "result": tool_result.model_dump()}
 
         else:
@@ -219,7 +222,7 @@ async def probe_custom_pipeline_endpoint():
 
 
 @app.post("/api/v1/topology/custom-pipeline", tags=["Topology"])
-async def apply_custom_pipeline_endpoint(request: Request):
+async def apply_custom_pipeline_endpoint(request: Request, _: User = Depends(require("engineer"))):
     """
     Mounts a user-defined custom DAG pipeline of nodes into the cluster topology in memory.
     Validates acyclic structure via Kahn's algorithm O(V+E) and computes blast radiuses.
@@ -257,7 +260,7 @@ async def probe_reset_topology_endpoint():
 
 
 @app.post("/api/v1/topology/reset", tags=["Topology"])
-async def reset_topology_endpoint():
+async def reset_topology_endpoint(_: User = Depends(require("engineer"))):
     """Restores baseline default 7-node enterprise cluster topology."""
     return topology_engine.reset_to_default_cluster()
 
@@ -278,7 +281,7 @@ async def probe_chaos_endpoint():
 
 
 @app.post("/api/v1/chaos", tags=["Chaos"])
-async def trigger_chaos_endpoint(request: Request):
+async def trigger_chaos_endpoint(request: Request, _: User = Depends(require("engineer"))):
     """Triggers simulated node failure or reset for chaos drills."""
     try:
         body = await request.json()
@@ -512,7 +515,7 @@ async def probe_messages_endpoint():
 
 
 @app.post("/messages", tags=["MCP SSE Transport"])
-async def messages_endpoint(request: Request):
+async def messages_endpoint(request: Request, user: User = Depends(current_user)):
     """
     Standard Model Context Protocol POST endpoint for SSE clients.
     Receives JSON-RPC request and routes response back into the SSE stream.
@@ -530,7 +533,7 @@ async def messages_endpoint(request: Request):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid JSON body.")
 
     # Process JSON-RPC request
-    response_msg = await handle_jsonrpc(body)
+    response_msg = await handle_jsonrpc(body, user)
 
     if response_msg:
         # Push response back down the SSE stream
@@ -580,7 +583,7 @@ async def tick_orchestrator_endpoint():
 
 @app.post("/mcp", tags=["MCP HTTP Transport"])
 @app.post("/api/v1/mcp", tags=["MCP HTTP Transport"])
-async def direct_mcp_endpoint(request: Request):
+async def direct_mcp_endpoint(request: Request, user: User = Depends(current_user)):
     """
     Direct HTTP JSON-RPC 2.0 endpoint for stateless agents, curl, and custom workflows.
     Bypasses SSE and returns synchronous JSON-RPC responses immediately.
@@ -593,7 +596,7 @@ async def direct_mcp_endpoint(request: Request):
             content={"jsonrpc": "2.0", "error": {"code": -32700, "message": "Parse error: Invalid JSON."}},
         )
 
-    response_payload = await handle_jsonrpc(body)
+    response_payload = await handle_jsonrpc(body, user)
     if response_payload is None:
         return Response(status_code=204)
 
